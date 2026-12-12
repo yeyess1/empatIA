@@ -1,7 +1,8 @@
 """Semilla de demostración: entidades, convenios (Ruta A), programas y usuarios demo (idempotente).
 
 - Entidades: upsert por NIT (ficticios, con dígito de verificación DIAN válido), is_synthetic=true.
-- Convenios: upsert por número. Programas: upsert por (entidad, nombre).
+- Convenios: upsert por número. Programas (con su oferta: monto, cupos, comunas, vigencia):
+  upsert por (entidad, nombre).
 - Usuarios: Supabase Auth vía Admin API (email confirmado; si ya existe se reutiliza su id) + fila en
   app_user con rol y entidad. La contraseña sale de DEMO_USER_PASSWORD (entorno o backend/.env);
   si no está definida, se omiten los usuarios y se avisa. Nunca se imprime.
@@ -85,6 +86,19 @@ PROGRAMS = [
      "Donaciones privadas (convenio N.° 051-2026)", 250_000_000, ["transfer"], ["66001"]),
 ]
 
+# Oferta publicable (Flujo 11). nombre: (monto por persona COP, cupos, desde, hasta,
+# (municipio, nombres de comuna) o None = todo el municipio). cupos <= presupuesto / monto.
+PROGRAM_OFFERS = {
+    "Reactívate Pereira – Capital de trabajo": (1_000_000, 1_500, date(2026, 10, 1), date(2027, 3, 31), None),
+    "Kit humanitario de emergencia Pereira": (
+        250_000, 1_400, date(2026, 9, 15), date(2027, 1, 31), ("66001", ["Cuba", "Ferrocarril", "Centro"])),
+    "Auxilio de arriendo Manizales": (357_000, 1_600, date(2026, 10, 1), date(2027, 2, 28), None),
+    "Cali Reactiva – Reparación de locales": (3_000_000, 300, date(2026, 11, 1), date(2027, 4, 30), None),
+    "Fundación Ejemplo – Transferencia solidaria Pereira": (
+        500_000, 800, date(2026, 9, 1), date(2027, 3, 31), None),
+    "Fundación Z – Apoyo económico a comerciantes": (400_000, 600, date(2026, 9, 15), date(2027, 3, 31), None),
+}
+
 # email: (entidad, rol)
 USERS = {
     "funcionario.pereira@demo.gov.co": (PEREIRA, "entity_operator"),
@@ -120,12 +134,19 @@ INSERT_AGREEMENT = text("""
 
 UPDATE_PROGRAM = text("""
     UPDATE program SET funding_source = :funding_source, budget_cop = :budget_cop,
-        support_types = :support_types, municipalities = :municipalities, is_open = true, updated_at = now()
+        support_types = :support_types, municipalities = :municipalities, is_open = true,
+        amount_per_person_cop = :amount, slots = :slots, comuna_ids = :comuna_ids,
+        valid_from = :valid_from, valid_to = :valid_to, updated_at = now()
     WHERE entity_id = :entity_id AND name = :name
 """)
 INSERT_PROGRAM = text("""
-    INSERT INTO program (entity_id, name, funding_source, budget_cop, support_types, municipalities, is_open)
-    VALUES (:entity_id, :name, :funding_source, :budget_cop, :support_types, :municipalities, true)
+    INSERT INTO program (entity_id, name, funding_source, budget_cop, support_types, municipalities, is_open,
+                         amount_per_person_cop, slots, comuna_ids, valid_from, valid_to)
+    VALUES (:entity_id, :name, :funding_source, :budget_cop, :support_types, :municipalities, true,
+            :amount, :slots, :comuna_ids, :valid_from, :valid_to)
+""")
+COMUNA_IDS = text("""
+    SELECT id FROM comuna WHERE municipality_code = :municipality_code AND name = ANY(:names) ORDER BY code
 """)
 
 UPSERT_APP_USER = text("""
@@ -164,9 +185,17 @@ def seed_catalog_rows(conn) -> dict[str, str]:
         })
 
     for entity, name, source, budget, types, munis in PROGRAMS:
+        amount, slots, valid_from, valid_to, comunas = PROGRAM_OFFERS[name]
+        comuna_ids = None
+        if comunas:
+            muni, names = comunas
+            comuna_ids = list(conn.scalars(COMUNA_IDS, {"municipality_code": muni, "names": names}).all())
+            if len(comuna_ids) != len(names):
+                sys.exit(f"Faltan comunas {names} de {muni}: corre primero `make seed`.")
         upsert_by_update(conn, UPDATE_PROGRAM, INSERT_PROGRAM, {
             "entity_id": ids[entity], "name": name, "funding_source": source, "budget_cop": budget,
-            "support_types": types, "municipalities": munis,
+            "support_types": types, "municipalities": munis, "amount": amount, "slots": slots,
+            "comuna_ids": comuna_ids, "valid_from": valid_from, "valid_to": valid_to,
         })
     return ids
 

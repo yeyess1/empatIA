@@ -9,7 +9,7 @@ from app.models import Comuna, Municipality
 def test_models_import():
     import app.models as models
 
-    assert len(models.__all__) == 20
+    assert len(models.__all__) == 21
 
 
 def test_catalogs_seeded():

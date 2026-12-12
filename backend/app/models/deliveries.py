@@ -50,7 +50,7 @@ class Delivery(Base):
         check_in("support_type", SUPPORT_TYPES),
         check_in("zone", ("urban", "rural")),
         check_in("legal_basis", ("public", "A", "B")),
-        check_in("status", ("active", "disputed", "cancelled")),
+        check_in("status", ("active", "confirmed", "disputed", "cancelled")),
         CheckConstraint("amount_cop >= 0", name="amount_cop"),
         Index("ix_delivery_person_key_support_type", "person_key", "support_type"),
     )
@@ -82,6 +82,8 @@ class Delivery(Base):
     batch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("batch.id"), index=True)
     request_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("request.id"), unique=True)
     status: Mapped[str] = mapped_column(Text, server_default=text("'active'"))
+    # El ciudadano tocó «Sí lo recibí» (Flujo 1, paso 3b) o se resolvió una disputa.
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     registered_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("app_user.id"))
     is_synthetic: Mapped[bool] = is_synthetic()
     created_at: Mapped[datetime] = created_at()

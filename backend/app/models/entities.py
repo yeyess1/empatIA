@@ -3,7 +3,7 @@
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, ForeignKey, Text, Uuid, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, ForeignKey, Integer, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -87,6 +87,9 @@ class Program(Base):
     __table_args__ = (
         check_subset("support_types", SUPPORT_TYPES),
         CheckConstraint("budget_cop >= 0", name="budget_cop"),
+        CheckConstraint("amount_per_person_cop >= 0", name="amount_per_person_cop"),
+        CheckConstraint("slots > 0", name="slots"),
+        CheckConstraint("valid_to >= valid_from", name="valid_range"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -97,5 +100,12 @@ class Program(Base):
     support_types: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
     municipalities: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=text("'{}'"))
     is_open: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # Oferta publicable (Flujo 11, Vista 2.8)
+    amount_per_person_cop: Mapped[int | None] = mapped_column(BigInteger)
+    slots: Mapped[int | None] = mapped_column(Integer)
+    # NULL = todo el municipio. Sin FK (Postgres no admite FK sobre arreglos).
+    comuna_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(Uuid))
+    valid_from: Mapped[date | None] = mapped_column(Date)
+    valid_to: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
