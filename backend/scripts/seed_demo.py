@@ -103,6 +103,7 @@ PROGRAM_OFFERS = {
 USERS = {
     "funcionario.pereira@demo.gov.co": (PEREIRA, "entity_operator"),
     "funcionario.manizales@demo.gov.co": (MANIZALES, "entity_operator"),
+    "funcionario.cali@demo.gov.co": (CALI, "entity_operator"),
     "ana@fundacionejemplo.org": (FUND_EJEMPLO, "entity_operator"),
     "operador@fundacionz.org": (FUND_Z, "entity_operator"),
     "control@demo.gov.co": (PROCURADURIA, "control"),

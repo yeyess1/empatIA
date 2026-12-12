@@ -1,4 +1,4 @@
-.PHONY: install dev migrate seed seed-demo test openapi
+.PHONY: install dev migrate seed seed-demo seed-people test openapi
 
 install:
 	python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -14,6 +14,9 @@ seed:
 
 seed-demo:
 	.venv/bin/python -m scripts.seed_demo
+
+seed-people:
+	.venv/bin/python -m scripts.seed_people
 
 test:
 	.venv/bin/pytest -q
