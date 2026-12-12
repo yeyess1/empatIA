@@ -1,4 +1,4 @@
-.PHONY: install dev migrate test
+.PHONY: install dev migrate test openapi
 
 install:
 	python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -11,3 +11,7 @@ migrate:
 
 test:
 	.venv/bin/pytest -q
+
+openapi:
+	mkdir -p ../contracts
+	.venv/bin/python -c "import json; from app.main import app; open('../contracts/openapi.json', 'w').write(json.dumps(app.openapi(), indent=2, ensure_ascii=False) + '\\n')"
