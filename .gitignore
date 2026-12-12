@@ -1,0 +1,24 @@
+# Secretos
+.env
+.env.*
+!.env.example
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Node / Next
+node_modules/
+.next/
+# Agentes
+.qa/
+.claude/worktrees/
+.claude/settings.local.json
+# Datos pesados
+backend/data/raw/**/*.zip
+backend/data/raw/**/*.shp
+backend/data/raw/**/*.gpkg
+# IDE
+.idea/workspace.xml
+# IDE
+.idea/
