@@ -15,11 +15,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthError, decode_token
+from app.core.citizen_token import CitizenTokenError, decode_citizen_token
 from app.db.session import get_db
 from app.models import AppUser
 from app.models.common import USER_ROLES
 
-__all__ = ["get_db", "get_current_user", "require_roles"]
+__all__ = ["get_db", "get_current_user", "require_roles", "get_current_citizen"]
 
 _bearer = HTTPBearer(auto_error=False, description="Access token de Supabase Auth")
 
@@ -70,3 +71,20 @@ def require_roles(*roles: str) -> Callable[..., AppUser]:
         return user
 
     return _dependency
+
+
+# --- Sesión ciudadana (consulta sin cuenta, «Mi espacio») ------------------------------------
+
+_citizen_bearer = HTTPBearer(auto_error=False, description="citizen_token de POST /api/v1/consulta (15 min)")
+
+
+def get_current_citizen(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_citizen_bearer),
+) -> dict:
+    """Claims del token ciudadano (`sub` = person_key). 401 si falta, es inválido o venció."""
+    if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
+        raise _unauthorized("Consulta con tu documento para entrar a Mi espacio.")
+    try:
+        return decode_citizen_token(credentials.credentials)
+    except CitizenTokenError as exc:
+        raise _unauthorized(exc.message) from exc

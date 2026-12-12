@@ -260,6 +260,138 @@
         }
       }
     },
+    "/api/v1/consulta": {
+      "post": {
+        "tags": [
+          "ciudadano"
+        ],
+        "summary": "Consultar apoyos con documento y fecha de expedición (sin cuenta)",
+        "operationId": "consulta_api_v1_consulta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultaOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mensaje genérico: no revela si el documento existe"
+          },
+          "429": {
+            "description": "Más de 5 intentos fallidos en 15 minutos desde la misma red"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mi-espacio": {
+      "get": {
+        "tags": [
+          "ciudadano"
+        ],
+        "summary": "Recargar Mi espacio con el token ciudadano",
+        "operationId": "mi_espacio_api_v1_mi_espacio_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenSpace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/mis-entregas/{folio}/confirmar": {
+      "post": {
+        "tags": [
+          "ciudadano"
+        ],
+        "summary": "«Sí lo recibí»: confirmar una entrega propia",
+        "operationId": "confirmar_entrega_api_v1_mis_entregas__folio__confirmar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitizenDelivery"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "La entrega no existe o no es de esta persona"
+          },
+          "409": {
+            "description": "La entrega no está activa (ya confirmada, en disputa o cancelada)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -726,6 +858,430 @@
         ],
         "title": "Body_upload_batch_api_v1_lotes_post"
       },
+      "CitizenDelivery": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "ENT-2026-004512"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type",
+            "examples": [
+              "transfer"
+            ]
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Transferencia"
+            ]
+          },
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop",
+            "examples": [
+              1000000
+            ]
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered At"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name",
+            "examples": [
+              "Alcaldía de Pereira"
+            ]
+          },
+          "program_name": {
+            "type": "string",
+            "title": "Program Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "confirmed",
+              "disputed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Recibido"
+            ]
+          },
+          "can_confirm": {
+            "type": "boolean",
+            "title": "Can Confirm",
+            "description": "Mostrar «Sí lo recibí»"
+          },
+          "can_dispute": {
+            "type": "boolean",
+            "title": "Can Dispute",
+            "description": "Mostrar «No lo recibí»"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "support_type",
+          "support_type_label",
+          "amount_cop",
+          "delivered_at",
+          "entity_name",
+          "program_name",
+          "status",
+          "status_label",
+          "can_confirm",
+          "can_dispute"
+        ],
+        "title": "CitizenDelivery"
+      },
+      "CitizenProductiveUnit": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "trade": {
+            "type": "string",
+            "title": "Trade",
+            "examples": [
+              "juices"
+            ]
+          },
+          "trade_label": {
+            "type": "string",
+            "title": "Trade Label",
+            "examples": [
+              "Jugos"
+            ]
+          },
+          "comuna": {
+            "type": "string",
+            "title": "Comuna",
+            "examples": [
+              "Centro"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "trade",
+          "trade_label",
+          "comuna"
+        ],
+        "title": "CitizenProductiveUnit"
+      },
+      "CitizenReport": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REP-2026-000045"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "examples": [
+              "not_received"
+            ]
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label",
+            "examples": [
+              "No lo recibí"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "received"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Recibido"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "kind",
+          "kind_label",
+          "status",
+          "status_label",
+          "created_at"
+        ],
+        "title": "CitizenReport"
+      },
+      "CitizenRequest": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "SOL-2026-000123"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "in_review"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "En revisión"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "status",
+          "status_label",
+          "support_type",
+          "support_type_label",
+          "created_at"
+        ],
+        "title": "CitizenRequest"
+      },
+      "CitizenSpace": {
+        "properties": {
+          "masked": {
+            "type": "string",
+            "title": "Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "registered": {
+            "type": "boolean",
+            "title": "Registered",
+            "description": "Tiene registro en EmpatIA"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenDelivery"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenRequest"
+            },
+            "type": "array",
+            "title": "Requests"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenReport"
+            },
+            "type": "array",
+            "title": "Reports",
+            "description": "Reportes hechos con datos (no los anónimos sin persona)"
+          },
+          "productive_units": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenProductiveUnit"
+            },
+            "type": "array",
+            "title": "Productive Units",
+            "description": "Vacío si no está registrado"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session Expires At",
+            "description": "Vencimiento de la sesión (15 minutos desde la consulta)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "masked",
+          "registered",
+          "deliveries",
+          "requests",
+          "reports",
+          "productive_units",
+          "session_expires_at"
+        ],
+        "title": "CitizenSpace",
+        "description": "«Mi espacio»: lo que la persona tiene a su nombre."
+      },
+      "ConsultaIn": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "enum": [
+              "CC",
+              "CE",
+              "PPT",
+              "PEP"
+            ],
+            "title": "Doc Type",
+            "description": "Tipo de documento",
+            "default": "CC"
+          },
+          "doc_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Doc Number",
+            "examples": [
+              "1088000101"
+            ]
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date",
+            "description": "Fecha de expedición del documento (AAAA-MM-DD)",
+            "examples": [
+              "2005-03-14"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_number",
+          "issue_date"
+        ],
+        "title": "ConsultaIn"
+      },
+      "ConsultaOut": {
+        "properties": {
+          "masked": {
+            "type": "string",
+            "title": "Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "registered": {
+            "type": "boolean",
+            "title": "Registered",
+            "description": "Tiene registro en EmpatIA"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenDelivery"
+            },
+            "type": "array",
+            "title": "Deliveries"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenRequest"
+            },
+            "type": "array",
+            "title": "Requests"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenReport"
+            },
+            "type": "array",
+            "title": "Reports",
+            "description": "Reportes hechos con datos (no los anónimos sin persona)"
+          },
+          "productive_units": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenProductiveUnit"
+            },
+            "type": "array",
+            "title": "Productive Units",
+            "description": "Vacío si no está registrado"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session Expires At",
+            "description": "Vencimiento de la sesión (15 minutos desde la consulta)"
+          },
+          "citizen_token": {
+            "type": "string",
+            "title": "Citizen Token",
+            "description": "Enviar como `Authorization: Bearer <token>` a Mi espacio. Dura 15 min"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "masked",
+          "registered",
+          "deliveries",
+          "requests",
+          "reports",
+          "productive_units",
+          "session_expires_at",
+          "citizen_token"
+        ],
+        "title": "ConsultaOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -838,7 +1394,7 @@
     "securitySchemes": {
       "HTTPBearer": {
         "type": "http",
-        "description": "Access token de Supabase Auth",
+        "description": "citizen_token de POST /api/v1/consulta (15 min)",
         "scheme": "bearer"
       }
     }
