@@ -5,6 +5,261 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/lotes": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "summary": "Subir un CSV de entregas y obtener la vista previa",
+        "operationId": "upload_batch_api_v1_lotes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_batch_api_v1_lotes_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "Lote o programa no encontrado en su entidad"
+          },
+          "200": {
+            "description": "Idempotency-Key repetida: devuelve el lote ya creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency-Key usada por otra entidad"
+          },
+          "413": {
+            "description": "Archivo demasiado grande"
+          },
+          "422": {
+            "description": "Archivo o mapeo de columnas no válido"
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{batch_id}": {
+      "get": {
+        "tags": [
+          "lotes"
+        ],
+        "summary": "Resumen de un lote",
+        "operationId": "read_batch_api_v1_lotes__batch_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "Lote o programa no encontrado en su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{batch_id}/errores.csv": {
+      "get": {
+        "tags": [
+          "lotes"
+        ],
+        "summary": "Informe de errores y posibles duplicados (CSV, sin cédulas en claro)",
+        "operationId": "batch_errors_csv_api_v1_lotes__batch_id__errores_csv_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV separado por ;",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "Lote o programa no encontrado en su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotes/{batch_id}/confirmar": {
+      "post": {
+        "tags": [
+          "lotes"
+        ],
+        "summary": "Confirmar el lote: registra las entregas y decide los duplicados",
+        "operationId": "confirm_batch_api_v1_lotes__batch_id__confirmar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchConfirmIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "Lote o programa no encontrado en su entidad"
+          },
+          "409": {
+            "description": "El lote no se puede confirmar en su estado actual"
+          },
+          "422": {
+            "description": "Decisión no válida (p. ej. registrar sin justificación)"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -36,6 +291,454 @@
   },
   "components": {
     "schemas": {
+      "BatchConfirmIn": {
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/RowDecisionIn"
+            },
+            "type": "array",
+            "title": "Decisions",
+            "description": "Decisión por cada posible duplicado. Los duplicados sin decisión se excluyen."
+          }
+        },
+        "type": "object",
+        "title": "BatchConfirmIn"
+      },
+      "BatchConfirmation": {
+        "properties": {
+          "deliveries_created": {
+            "type": "integer",
+            "title": "Deliveries Created"
+          },
+          "duplicates_registered": {
+            "type": "integer",
+            "title": "Duplicates Registered"
+          },
+          "duplicates_excluded": {
+            "type": "integer",
+            "title": "Duplicates Excluded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deliveries_created",
+          "duplicates_registered",
+          "duplicates_excluded"
+        ],
+        "title": "BatchConfirmation"
+      },
+      "BatchDuplicateRow": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "examples": [
+              "Esta persona ya recibió este tipo de apoyo."
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "db",
+              "file"
+            ],
+            "title": "Source",
+            "description": "db: entrega ya registrada · file: repetida en el archivo"
+          },
+          "first_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Row",
+            "description": "Si source=file, la fila del archivo que repite"
+          },
+          "previous_folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Folio",
+            "description": "Folio de la entrega previa, solo si es de la misma entidad"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exclude",
+                  "register"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision",
+            "description": "Se llena al confirmar"
+          },
+          "justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "document_masked",
+          "support_type",
+          "support_type_label",
+          "reason",
+          "source"
+        ],
+        "title": "BatchDuplicateRow"
+      },
+      "BatchErrorRow": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row",
+            "description": "Número de fila como en Excel (la fila 1 es el encabezado)"
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "messages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "document_masked",
+          "messages"
+        ],
+        "title": "BatchErrorRow"
+      },
+      "BatchFileInfo": {
+        "properties": {
+          "encoding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encoding",
+            "description": "utf-8, utf-8-sig o latin-1"
+          },
+          "delimiter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delimiter",
+            "description": "; o ,"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers",
+            "description": "Encabezados tal como vienen en el archivo"
+          }
+        },
+        "type": "object",
+        "title": "BatchFileInfo"
+      },
+      "BatchOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "LOTE-2026-0012"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "validating",
+              "previewed",
+              "confirmed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "api",
+              "mcp"
+            ],
+            "title": "Source"
+          },
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BatchTotals"
+          },
+          "file": {
+            "$ref": "#/components/schemas/BatchFileInfo"
+          },
+          "column_mapping": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Column Mapping",
+            "description": "Mapeo usado {columna canónica: encabezado del archivo}"
+          },
+          "suggested_mapping": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Suggested Mapping",
+            "description": "Mapeo sugerido por similitud de nombres"
+          },
+          "unmapped_headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unmapped Headers",
+            "description": "Encabezados del archivo que no se usaron"
+          },
+          "error_rows": {
+            "items": {
+              "$ref": "#/components/schemas/BatchErrorRow"
+            },
+            "type": "array",
+            "title": "Error Rows"
+          },
+          "duplicate_rows": {
+            "items": {
+              "$ref": "#/components/schemas/BatchDuplicateRow"
+            },
+            "type": "array",
+            "title": "Duplicate Rows"
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Resultado, solo si está confirmado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "folio",
+          "status",
+          "source",
+          "program_id",
+          "created_at",
+          "confirmed_at",
+          "totals",
+          "file",
+          "column_mapping",
+          "suggested_mapping",
+          "unmapped_headers",
+          "error_rows",
+          "duplicate_rows"
+        ],
+        "title": "BatchOut"
+      },
+      "BatchTotals": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Filas con datos en el archivo"
+          },
+          "ok": {
+            "type": "integer",
+            "title": "Ok",
+            "description": "Listas para registrar"
+          },
+          "error": {
+            "type": "integer",
+            "title": "Error",
+            "description": "Con errores (no se registran)"
+          },
+          "duplicate": {
+            "type": "integer",
+            "title": "Duplicate",
+            "description": "Posibles duplicados (se deciden fila por fila)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "ok",
+          "error",
+          "duplicate"
+        ],
+        "title": "BatchTotals"
+      },
+      "Body_upload_batch_api_v1_lotes_post": {
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Archivo",
+            "description": "CSV (; o ,) en utf-8 o latin-1, máx. 5.000 filas"
+          },
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id",
+            "description": "Programa por defecto de las filas"
+          },
+          "column_mapping": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Mapping",
+            "description": "JSON {columna canónica: encabezado}, p. ej. {\"numero_documento\": \"CEDULA\"}"
+          }
+        },
+        "type": "object",
+        "required": [
+          "archivo"
+        ],
+        "title": "Body_upload_batch_api_v1_lotes_post"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthOut": {
         "properties": {
           "status": {
@@ -53,6 +756,90 @@
           "db"
         ],
         "title": "HealthOut"
+      },
+      "RowDecisionIn": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "title": "Row",
+            "description": "Número de fila del posible duplicado"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "exclude",
+              "register"
+            ],
+            "title": "Action",
+            "description": "exclude = excluir · register = registrar de todas formas"
+          },
+          "justification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justification",
+            "description": "Obligatoria si action=register; la verá el ente de control"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "action"
+        ],
+        "title": "RowDecisionIn"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Access token de Supabase Auth",
+        "scheme": "bearer"
       }
     }
   }

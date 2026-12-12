@@ -26,3 +26,32 @@ def find_previous_delivery(db: Session, person_key: str, support_type: str) -> D
         .limit(1)
     )
     return db.scalars(stmt).first()
+
+
+def find_previous_deliveries(
+    db: Session, pairs: set[tuple[str, str]]
+) -> dict[tuple[str, str], Delivery]:
+    """Versión en bloque de `find_previous_delivery` (misma regla) para lotes de miles de filas.
+
+    Devuelve {(person_key, support_type): entrega vigente más reciente} solo para los pares con duplicado.
+    """
+    if not pairs:
+        return {}
+    keys = sorted({pk for pk, _ in pairs})
+    types = sorted({st for _, st in pairs})
+    found: dict[tuple[str, str], Delivery] = {}
+    for start in range(0, len(keys), 1000):
+        stmt = (
+            select(Delivery)
+            .where(
+                Delivery.person_key.in_(keys[start:start + 1000]),
+                Delivery.support_type.in_(types),
+                Delivery.status != "cancelled",
+            )
+            .order_by(Delivery.delivered_at.desc(), Delivery.created_at.desc())
+        )
+        for d in db.scalars(stmt):
+            pair = (d.person_key, d.support_type)
+            if pair in pairs and pair not in found:
+                found[pair] = d
+    return found
