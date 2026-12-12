@@ -4,3 +4,4 @@ psycopg[binary]==3.3.10
 geoalchemy2==0.21.0
 pydantic-settings==2.16.4
 pyjwt[crypto]==2.15.1
+cryptography==51.0.1
