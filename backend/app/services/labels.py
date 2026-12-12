@@ -4,7 +4,8 @@ from app.services.batches import SUPPORT_TYPE_LABELS
 
 __all__ = [
     "SUPPORT_TYPE_LABELS", "DELIVERY_STATUS_LABELS", "REQUEST_STATUS_LABELS", "REPORT_STATUS_LABELS",
-    "REPORT_KIND_LABELS", "TRADE_LABELS", "label",
+    "REPORT_KIND_LABELS", "TRADE_LABELS", "MODALITY_LABELS", "FORMALITY_LABELS", "LOSS_LABELS",
+    "LOSS_RANGE_LABELS", "DOC_TYPE_LABELS", "ORIGIN_LABELS", "label",
 ]
 
 # Lo que ve el ciudadano en «Mis apoyos» (Vista 1.2).
@@ -47,6 +48,45 @@ TRADE_LABELS = {
     "phone_minutes": "Minutos",
     "clothing": "Ropa",
     "other": "Otro",
+}
+
+MODALITY_LABELS = {
+    "ambulant": "Ambulante",
+    "stationary": "Estacionario",
+    "semi_stationary": "Semiestacionario",
+}
+
+FORMALITY_LABELS = {
+    "informal": "Informal",
+    "formal": "Formal",
+}
+
+LOSS_LABELS = {
+    "stand": "Puesto o local",
+    "merchandise": "Mercancía",
+    "customers": "Clientela",
+    "tools": "Herramientas",
+    "displaced": "Me desplazaron de mi zona",
+}
+
+LOSS_RANGE_LABELS = {
+    "lt_1m": "Menos de $1.000.000",
+    "1m_5m": "Entre $1.000.000 y $5.000.000",
+    "5m_20m": "Entre $5.000.000 y $20.000.000",
+    "gt_20m": "Más de $20.000.000",
+}
+
+DOC_TYPE_LABELS = {
+    "CC": "Cédula de ciudadanía",
+    "CE": "Cédula de extranjería",
+    "PPT": "Permiso por Protección Temporal",
+    "PEP": "Permiso Especial de Permanencia",
+}
+
+ORIGIN_LABELS = {
+    "form": "Formulario",
+    "chat": "Chat",
+    "field_agent": "Gestor en campo",
 }
 
 

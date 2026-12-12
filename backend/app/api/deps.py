@@ -20,7 +20,7 @@ from app.db.session import get_db
 from app.models import AppUser
 from app.models.common import USER_ROLES
 
-__all__ = ["get_db", "get_current_user", "require_roles", "get_current_citizen"]
+__all__ = ["get_db", "get_current_user", "get_optional_user", "require_roles", "get_current_citizen"]
 
 _bearer = HTTPBearer(auto_error=False, description="Access token de Supabase Auth")
 
@@ -55,6 +55,24 @@ def get_current_user(
     if not user.active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Su usuario está inactivo. Contacte al administrador.")
     return user
+
+
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    db: Session = Depends(get_db),
+) -> AppUser | None:
+    """Para endpoints públicos que cambian si quien llama es un usuario de entidad (p. ej. registro
+    hecho por un gestor en campo). Sin token o con un citizen_token → None. Con un token de
+    Supabase inválido → 401 (no se trata en silencio como anónimo).
+    """
+    if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
+        return None
+    try:
+        decode_citizen_token(credentials.credentials)
+        return None
+    except CitizenTokenError:
+        pass
+    return get_current_user(credentials, db)
 
 
 def require_roles(*roles: str) -> Callable[..., AppUser]:

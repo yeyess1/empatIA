@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/v1", tags=["ciudadano"])
 _SESSION_ERRORS = {401: {"description": "Sin sesión ciudadana, token inválido o vencido (15 min)"}}
 
 
-def _client_ip(request: Request) -> str:
+def client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for", "")
     first = forwarded.split(",")[0].strip()
     if first:
@@ -41,7 +41,7 @@ def consulta(body: ConsultaIn, request: Request, db: Session = Depends(get_db)):
     try:
         person = svc.lookup(
             db, doc_type=body.doc_type, doc_number=body.doc_number, issue_date=body.issue_date,
-            ip=_client_ip(request),
+            ip=client_ip(request),
         )
     except svc.CitizenError as exc:
         db.commit()  # el intento fallido debe quedar contado

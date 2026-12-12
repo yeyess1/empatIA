@@ -61,9 +61,23 @@ def recent_failures(db: Session, fingerprint: str) -> int:
     ) or 0
 
 
-def _record_failure(db: Session, fingerprint: str) -> None:
+def record_failure(db: Session, fingerprint: str) -> None:
+    """Cuenta un intento fallido (consulta o registro con fecha distinta). El llamador hace commit."""
     db.add(AuditLog(action=FAILED_ACTION, table_name="person", record_id=fingerprint))
     db.flush()
+
+
+
+def check_rate_limit(db: Session, ip: str) -> str:
+    """Lanza 429 si la red ya tiene 5 fallos en 15 min. Devuelve la huella de la IP para contar fallos.
+
+    Lo comparten /consulta y /registro: un mismo contador por red, para que el registro no sirva
+    para adivinar fechas de expedición.
+    """
+    fingerprint = ip_fingerprint(ip)
+    if recent_failures(db, fingerprint) >= MAX_FAILED_ATTEMPTS:
+        raise CitizenError(429, TOO_MANY_MESSAGE)
+    return fingerprint
 
 
 # --- Consulta --------------------------------------------------------------------------------
@@ -74,9 +88,7 @@ def lookup(db: Session, *, doc_type: str, doc_number: str, issue_date: date, ip:
 
     El llamador debe hacer commit también en el caso de error (para que el fallo cuente).
     """
-    fingerprint = ip_fingerprint(ip)
-    if recent_failures(db, fingerprint) >= MAX_FAILED_ATTEMPTS:
-        raise CitizenError(429, TOO_MANY_MESSAGE)
+    fingerprint = check_rate_limit(db, ip)
 
     try:
         key = crypto.person_key(doc_type, doc_number)
@@ -87,7 +99,7 @@ def lookup(db: Session, *, doc_type: str, doc_number: str, issue_date: date, ip:
     stored = person.issue_date_hmac if person is not None and person.issue_date_hmac else _DUMMY_HMAC
     matches = hmac.compare_digest(expected, stored)
     if person is None or not person.issue_date_hmac or not matches:
-        _record_failure(db, fingerprint)
+        record_failure(db, fingerprint)
         raise CitizenError(404, NOT_FOUND_MESSAGE)
     return person
 

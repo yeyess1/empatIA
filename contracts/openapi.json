@@ -392,6 +392,181 @@
         }
       }
     },
+    "/api/v1/catalogos": {
+      "get": {
+        "tags": [
+          "registro"
+        ],
+        "summary": "Catálogos con etiquetas en español (formulario y chat)",
+        "operationId": "catalogos_api_v1_catalogos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/municipios": {
+      "get": {
+        "tags": [
+          "registro"
+        ],
+        "summary": "Municipios del MVP con sus comunas",
+        "operationId": "municipios_api_v1_municipios_get",
+        "parameters": [
+          {
+            "name": "con_geometria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Incluir centroide y geometría GeoJSON de cada comuna",
+              "default": false,
+              "title": "Con Geometria"
+            },
+            "description": "Incluir centroide y geometría GeoJSON de cada comuna"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MunicipalityOut"
+                  },
+                  "title": "Response Municipios Api V1 Municipios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registro": {
+      "post": {
+        "tags": [
+          "registro"
+        ],
+        "summary": "Registrar al comerciante y una unidad productiva (formulario, chat o gestor en campo)",
+        "description": "Público. Si llega `Authorization: Bearer <token de Supabase>` de un usuario de entidad (operador o administrador), el registro queda con origen `field_agent` y su usuario. Un `citizen_token` en Authorization se ignora.",
+        "operationId": "registrar_api_v1_registro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token de entidad inválido o vencido"
+          },
+          "403": {
+            "description": "El usuario de entidad no tiene un rol que pueda registrar"
+          },
+          "409": {
+            "description": "Mensaje genérico: los datos no coinciden con un registro existente"
+          },
+          "422": {
+            "description": "Datos incompletos o no válidos (mensajes en español por campo)"
+          },
+          "429": {
+            "description": "Más de 5 intentos fallidos en 15 minutos desde la misma red"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/registro/{folio}": {
+      "get": {
+        "tags": [
+          "registro"
+        ],
+        "summary": "Constancia de registro de una unidad productiva propia (citizen_token)",
+        "operationId": "constancia_api_v1_registro__folio__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationCertificate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "El registro no existe o no es de esta persona"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -858,6 +1033,344 @@
         ],
         "title": "Body_upload_batch_api_v1_lotes_post"
       },
+      "BusinessIn": {
+        "properties": {
+          "formality": {
+            "type": "string",
+            "enum": [
+              "informal",
+              "formal"
+            ],
+            "title": "Formality",
+            "examples": [
+              "informal"
+            ]
+          },
+          "trade": {
+            "type": "string",
+            "enum": [
+              "juices",
+              "fruits",
+              "food",
+              "phone_minutes",
+              "clothing",
+              "other"
+            ],
+            "title": "Trade",
+            "description": "Oficio (también para formales)",
+            "examples": [
+              "juices"
+            ]
+          },
+          "trade_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Other",
+            "description": "Obligatorio si trade = other"
+          },
+          "modality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ambulant",
+                  "stationary",
+                  "semi_stationary"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality",
+            "description": "Obligatoria si es informal",
+            "examples": [
+              "ambulant"
+            ]
+          },
+          "nit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nit",
+            "description": "NIT o RUT. Obligatorio si es formal"
+          },
+          "mercantile_registration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mercantile Registration",
+            "description": "Obligatoria si es formal"
+          },
+          "business_address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address",
+            "description": "Dirección del local. Obligatoria si es formal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "formality",
+          "trade"
+        ],
+        "title": "BusinessIn"
+      },
+      "BusinessSummary": {
+        "properties": {
+          "formality": {
+            "type": "string",
+            "enum": [
+              "informal",
+              "formal"
+            ],
+            "title": "Formality"
+          },
+          "formality_label": {
+            "type": "string",
+            "title": "Formality Label",
+            "examples": [
+              "Informal"
+            ]
+          },
+          "trade": {
+            "type": "string",
+            "enum": [
+              "juices",
+              "fruits",
+              "food",
+              "phone_minutes",
+              "clothing",
+              "other"
+            ],
+            "title": "Trade"
+          },
+          "trade_label": {
+            "type": "string",
+            "title": "Trade Label",
+            "description": "Si trade = other, el texto de trade_other",
+            "examples": [
+              "Jugos"
+            ]
+          },
+          "modality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ambulant",
+                  "stationary",
+                  "semi_stationary"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality"
+          },
+          "modality_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality Label",
+            "examples": [
+              "Ambulante"
+            ]
+          },
+          "losses": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "stand",
+                "merchandise",
+                "customers",
+                "tools",
+                "displaced"
+              ]
+            },
+            "type": "array",
+            "title": "Losses"
+          },
+          "losses_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Losses Labels",
+            "examples": [
+              [
+                "Puesto o local",
+                "Mercancía"
+              ]
+            ]
+          },
+          "estimated_loss_range": {
+            "type": "string",
+            "enum": [
+              "lt_1m",
+              "1m_5m",
+              "5m_20m",
+              "gt_20m"
+            ],
+            "title": "Estimated Loss Range"
+          },
+          "estimated_loss_range_label": {
+            "type": "string",
+            "title": "Estimated Loss Range Label",
+            "examples": [
+              "Entre $1.000.000 y $5.000.000"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "formality",
+          "formality_label",
+          "trade",
+          "trade_label",
+          "modality",
+          "modality_label",
+          "losses",
+          "losses_labels",
+          "estimated_loss_range",
+          "estimated_loss_range_label"
+        ],
+        "title": "BusinessSummary"
+      },
+      "CatalogItem": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "examples": [
+              "juices"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Jugos"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "CatalogItem"
+      },
+      "CatalogsOut": {
+        "properties": {
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Trades",
+            "description": "Oficios"
+          },
+          "modalities": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Modalities",
+            "description": "Modalidad del informal"
+          },
+          "losses": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Losses",
+            "description": "Qué perdió (selección múltiple)"
+          },
+          "loss_ranges": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Loss Ranges",
+            "description": "Pérdida estimada en rangos"
+          },
+          "formalities": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Formalities"
+          },
+          "doc_types": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Doc Types"
+          },
+          "support_types": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "type": "array",
+            "title": "Support Types",
+            "description": "Tipos de apoyo"
+          },
+          "consent_version": {
+            "type": "string",
+            "title": "Consent Version",
+            "description": "Versión vigente del texto de autorización; enviarla en consent.version",
+            "examples": [
+              "registro-v1"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "trades",
+          "modalities",
+          "losses",
+          "loss_ranges",
+          "formalities",
+          "doc_types",
+          "support_types",
+          "consent_version"
+        ],
+        "title": "CatalogsOut"
+      },
       "CitizenDelivery": {
         "properties": {
           "folio": {
@@ -1167,6 +1680,116 @@
         "title": "CitizenSpace",
         "description": "«Mi espacio»: lo que la persona tiene a su nombre."
       },
+      "ComunaOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "04"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Cuba"
+            ]
+          },
+          "centroid": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid",
+            "description": "[lon, lat] EPSG:4326. Solo con ?con_geometria=true",
+            "examples": [
+              [
+                -75.73,
+                4.79
+              ]
+            ]
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry",
+            "description": "Geometría GeoJSON (MultiPolygon, EPSG:4326). Solo con ?con_geometria=true"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "title": "ComunaOut"
+      },
+      "ComunaRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Cuba"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ComunaRef"
+      },
+      "ConsentIn": {
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted",
+            "description": "Debe ser true: autorización de tratamiento de datos"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version",
+            "examples": [
+              "registro-v1"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "version"
+        ],
+        "title": "ConsentIn"
+      },
       "ConsultaIn": {
         "properties": {
           "doc_type": {
@@ -1312,6 +1935,390 @@
           "db"
         ],
         "title": "HealthOut"
+      },
+      "IdentityIn": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "enum": [
+              "CC",
+              "CE",
+              "PPT",
+              "PEP"
+            ],
+            "title": "Doc Type",
+            "description": "Tipo de documento",
+            "default": "CC"
+          },
+          "doc_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Doc Number",
+            "examples": [
+              "1088000202"
+            ]
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date",
+            "description": "Fecha de expedición (AAAA-MM-DD)",
+            "examples": [
+              "2010-07-02"
+            ]
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Full Name",
+            "examples": [
+              "Jorge Iván Ramírez Ospina"
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 7,
+            "title": "Phone",
+            "description": "Celular colombiano (10 dígitos, empieza por 3)",
+            "examples": [
+              "3104567890"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_number",
+          "issue_date",
+          "full_name",
+          "phone"
+        ],
+        "title": "IdentityIn",
+        "description": "Va a la bóveda cifrada (salvo tipo y últimos 4 dígitos, que quedan en la capa seudonimizada)."
+      },
+      "ImpactIn": {
+        "properties": {
+          "losses": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "stand",
+                "merchandise",
+                "customers",
+                "tools",
+                "displaced"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Losses",
+            "description": "Qué perdió (al menos una opción)",
+            "examples": [
+              [
+                "stand",
+                "merchandise"
+              ]
+            ]
+          },
+          "estimated_loss_range": {
+            "type": "string",
+            "enum": [
+              "lt_1m",
+              "1m_5m",
+              "5m_20m",
+              "gt_20m"
+            ],
+            "title": "Estimated Loss Range",
+            "examples": [
+              "1m_5m"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "losses",
+          "estimated_loss_range"
+        ],
+        "title": "ImpactIn"
+      },
+      "LocationIn": {
+        "properties": {
+          "municipality_code": {
+            "type": "string",
+            "title": "Municipality Code",
+            "description": "DIVIPOLA (ver GET /api/v1/municipios)",
+            "examples": [
+              "66001"
+            ]
+          },
+          "comuna_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Comuna Id",
+            "description": "Comuna del municipio (ver GET /api/v1/municipios)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "municipality_code",
+          "comuna_id"
+        ],
+        "title": "LocationIn"
+      },
+      "MunicipalityOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Código DIVIPOLA",
+            "examples": [
+              "66001"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name",
+            "examples": [
+              "Risaralda"
+            ]
+          },
+          "comunas": {
+            "items": {
+              "$ref": "#/components/schemas/ComunaOut"
+            },
+            "type": "array",
+            "title": "Comunas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "department_name",
+          "comunas"
+        ],
+        "title": "MunicipalityOut"
+      },
+      "NamedRef": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Pereira"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "NamedRef"
+      },
+      "RegistrationCertificate": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "masked": {
+            "type": "string",
+            "title": "Masked",
+            "examples": [
+              "CC ****0202"
+            ]
+          },
+          "municipality": {
+            "$ref": "#/components/schemas/NamedRef"
+          },
+          "comuna": {
+            "$ref": "#/components/schemas/ComunaRef"
+          },
+          "business": {
+            "$ref": "#/components/schemas/BusinessSummary"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "form",
+              "chat",
+              "field_agent"
+            ],
+            "title": "Origin"
+          },
+          "origin_label": {
+            "type": "string",
+            "title": "Origin Label",
+            "examples": [
+              "Chat"
+            ]
+          },
+          "consent_version": {
+            "type": "string",
+            "title": "Consent Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "masked",
+          "municipality",
+          "comuna",
+          "business",
+          "origin",
+          "origin_label",
+          "consent_version",
+          "created_at"
+        ],
+        "title": "RegistrationCertificate",
+        "description": "Constancia de registro (mismo diseño y sello que la constancia de solicitud)."
+      },
+      "RegistrationIn": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "enum": [
+              "form",
+              "chat"
+            ],
+            "title": "Origin",
+            "description": "Canal del ciudadano",
+            "default": "form"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/IdentityIn"
+          },
+          "business": {
+            "$ref": "#/components/schemas/BusinessIn"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationIn"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactIn"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentIn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identity",
+          "business",
+          "location",
+          "impact",
+          "consent"
+        ],
+        "title": "RegistrationIn",
+        "description": "Mismo payload para formulario y chat. Si llega con token de un usuario de entidad, el origen\nqueda como `field_agent` sin importar `origin`."
+      },
+      "RegistrationOut": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "masked": {
+            "type": "string",
+            "title": "Masked",
+            "examples": [
+              "CC ****0202"
+            ]
+          },
+          "municipality": {
+            "$ref": "#/components/schemas/NamedRef"
+          },
+          "comuna": {
+            "$ref": "#/components/schemas/ComunaRef"
+          },
+          "business": {
+            "$ref": "#/components/schemas/BusinessSummary"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "form",
+              "chat",
+              "field_agent"
+            ],
+            "title": "Origin"
+          },
+          "origin_label": {
+            "type": "string",
+            "title": "Origin Label",
+            "examples": [
+              "Chat"
+            ]
+          },
+          "consent_version": {
+            "type": "string",
+            "title": "Consent Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "citizen_token": {
+            "type": "string",
+            "title": "Citizen Token",
+            "description": "Sesión ciudadana de 15 min para seguir a «¿Quieres pedir un apoyo ahora?» (`Authorization: Bearer <token>`)"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "masked",
+          "municipality",
+          "comuna",
+          "business",
+          "origin",
+          "origin_label",
+          "consent_version",
+          "created_at",
+          "citizen_token",
+          "session_expires_at"
+        ],
+        "title": "RegistrationOut"
       },
       "RowDecisionIn": {
         "properties": {
