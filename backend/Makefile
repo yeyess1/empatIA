@@ -1,4 +1,4 @@
-.PHONY: install dev migrate seed seed-demo seed-people comunas-reales ubicar export test openapi
+.PHONY: install dev migrate seed seed-demo seed-people comunas-reales ubicar export test openapi mcp
 
 install:
 	python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -35,3 +35,7 @@ test:
 openapi:
 	mkdir -p ../contracts
 	.venv/bin/python -c "import json; from app.main import app; open('../contracts/openapi.json', 'w').write(json.dumps(app.openapi(), indent=2, ensure_ascii=False) + '\\n')"
+
+# Servidor MCP por stdio (requirements-mcp.txt). Variables en mcp_server/README.md
+mcp:
+	.venv/bin/python -m mcp_server
