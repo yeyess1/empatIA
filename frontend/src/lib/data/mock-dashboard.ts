@@ -29,14 +29,16 @@ const TYPES = [
   { value: "humanitarian_kit", label: "Kit humanitario" },
 ];
 
-// [entidad, tipo, personas, monto]
-const ROWS: [string, string, number, number][] = [
-  ["alcaldia-pereira", "working_capital", 286, 286_000_000],
-  ["alcaldia-pereira", "humanitarian_kit", 44, 11_000_000],
-  ["fundacion-ejemplo", "transfer", 70, 35_000_000],
-  ["fundacion-ejemplo", "working_capital", 37, 18_500_000],
-  ["fundacion-z", "transfer", 6, 6_000_000],
+// [entidad, tipo, personas, monto (solo entregas con valor), entregas en especie (sin valor, no suman)]
+const ROWS: [string, string, number, number, number][] = [
+  ["alcaldia-pereira", "working_capital", 286, 286_000_000, 0],
+  ["alcaldia-pereira", "humanitarian_kit", 44, 8_000_000, 12],
+  ["fundacion-ejemplo", "transfer", 70, 35_000_000, 0],
+  ["fundacion-ejemplo", "working_capital", 37, 18_500_000, 0],
+  ["fundacion-z", "transfer", 6, 6_000_000, 0],
 ];
+
+const inKind = (n: number): Metric => people(n);
 
 const COMUNAS: [string, number][] = [
   ["Centro", 22], ["Boston", 19], ["Cuba", 31], ["Villa Santana", 27], ["El Oso", 8], ["Universidad", 15],
@@ -47,7 +49,7 @@ function bars(keyIndex: 0 | 1, options: { value: string; label: string }[], rows
     .map(({ value, label }) => {
       const match = rows.filter((r) => r[keyIndex] === value);
       const n = match.reduce((a, r) => a + r[2], 0);
-      return { key: value, label, people: people(n), amount: money(match.reduce((a, r) => a + r[3], 0), n) };
+      return { key: value, label, people: people(n), amount: money(match.reduce((a, r) => a + r[3], 0), n), inKind: inKind(match.reduce((a, r) => a + r[4], 0)) };
     })
     .filter((b) => b.people.suppressed || (b.people.value ?? 0) > 0);
 }
@@ -56,16 +58,18 @@ export function mockDashboard(filters: DashboardFilters): Dashboard {
   const rows = ROWS.filter((r) => (!filters.entidad || r[0] === filters.entidad) && (!filters.tipo || r[1] === filters.tipo));
   const total = rows.reduce((a, r) => a + r[2], 0);
   const amount = rows.reduce((a, r) => a + r[3], 0);
+  const inKindTotal = rows.reduce((a, r) => a + r[4], 0);
   const share = total / ROWS.reduce((a, r) => a + r[2], 0);
   const city = MUNICIPALITIES.find((m) => m.value === (filters.municipio ?? "66001"))?.label ?? "Pereira";
   const amountMetric = money(amount, total);
   return {
-    summary: `En ${city} se han apoyado ${people(total).display} personas con ${amountMetric.display}. 91 comerciantes registrados aún no reciben apoyo.`,
+    summary: `En ${city} se han apoyado ${people(total).display} personas con ${amountMetric.display}${inKindTotal >= K ? ` y ${inKindTotal} entregas en especie` : ""}. 91 comerciantes registrados aún no reciben apoyo.`,
     filters,
     options: { municipalities: MUNICIPALITIES, entities: ENTITIES, supportTypes: TYPES },
     indicators: {
       peopleSupported: people(total),
       moneyDelivered: amountMetric,
+      inKindDeliveries: inKind(inKindTotal),
       registeredFormal: people(76),
       registeredInformal: people(224),
       registeredWithoutSupport: people(91),
@@ -77,7 +81,7 @@ export function mockDashboard(filters: DashboardFilters): Dashboard {
     byEntity: bars(0, ENTITIES, rows),
     programs: [
       { id: "p1", name: "Reactívate Pereira – Capital de trabajo", entityName: "Alcaldía de Pereira", budget: 1_500_000_000, delivered: money(286_000_000, 286), people: people(286), executedPct: 19.1 },
-      { id: "p2", name: "Kit humanitario de emergencia Pereira", entityName: "Alcaldía de Pereira", budget: 350_000_000, delivered: money(11_000_000, 44), people: people(44), executedPct: 3.1 },
+      { id: "p2", name: "Kit humanitario de emergencia Pereira", entityName: "Alcaldía de Pereira", budget: 350_000_000, delivered: money(8_000_000, 44), people: people(44), executedPct: 3.1 },
     ],
     comunas: COMUNAS.map(([name, n], i) => ({
       id: `c${i}`,

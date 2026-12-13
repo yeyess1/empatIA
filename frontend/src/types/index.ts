@@ -20,7 +20,9 @@ export type DeliveryState = "vigente" | "confirmada" | "en_disputa" | "cancelada
 export interface Delivery {
   folio: string; // ENT-2026-004512
   supportType: SupportType;
-  amount: number; // pesos colombianos
+  amount: number; // pesos colombianos (0 si no tiene valor)
+  /** Donación en especie sin valor estimado: se muestra «En especie», nunca «$ 0». */
+  inKind?: boolean;
   entity: string;
   date: IsoDate;
   state: DeliveryState;

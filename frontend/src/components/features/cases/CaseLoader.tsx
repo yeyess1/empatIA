@@ -6,6 +6,7 @@ import { ArrowLeft, RotateCw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { EntityShell } from "@/components/layout/EntityShell";
+import { CASE_UPDATED_EVENT } from "@/components/features/entity/AssistantCards";
 import type { Repository } from "@/lib/data";
 
 type State<T> = { status: "loading" } | { status: "error" } | { status: "missing" } | { status: "ready"; data: T };
@@ -52,6 +53,13 @@ function CaseBody<T>({ load, children }: Pick<CaseLoaderProps<T>, "load" | "chil
   }, [attempt]);
 
   const reload = () => setAttempt((n) => n + 1);
+
+  // Si el caso se decide desde el asistente, la ficha abierta se vuelve a pedir.
+  useEffect(() => {
+    const onUpdated = () => setAttempt((n) => n + 1);
+    window.addEventListener(CASE_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(CASE_UPDATED_EVENT, onUpdated);
+  }, []);
 
   if (state.status === "loading") return <div className="mt-4"><Notice tone="loading" title="Abriendo el caso…" /></div>;
   if (state.status === "missing") {

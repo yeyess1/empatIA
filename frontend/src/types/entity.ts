@@ -63,6 +63,11 @@ export interface RequestFile {
 
 export type ReviewDecision = "approve" | "reject" | "request_info";
 
+/** Resultado de «Marcar como entregada»: la entrega quedó creada o salió una alerta de duplicado. */
+export type DeliverResult =
+  | { status: "delivered"; message: string }
+  | { status: "duplicate"; message: string; alertId: string };
+
 /** Disputa «No lo recibí» sobre una entrega de la entidad. */
 export interface DisputeFile {
   id: string;
@@ -92,7 +97,8 @@ export interface DuplicateFile {
 
 export interface EntityHome {
   deliveries: number;
-  amount: number;
+  amount: number; // suma solo las entregas con valor
+  inKindDeliveries?: number; // en especie: se cuentan aparte
   activePrograms: number;
   attention: AttentionItem[];
 }

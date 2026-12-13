@@ -16,6 +16,7 @@ import type {
   AttentionKind,
   BatchPreview,
   BatchResult,
+  DeliverResult,
   DemoRole,
   DisputeAnswer,
   DisputeFile,
@@ -61,6 +62,8 @@ export interface Repository {
   getRequestFile(folio: string): Promise<RequestFile | null>;
   /** Devuelve el mensaje de confirmación de la API. */
   reviewRequest(folio: string, decision: ReviewDecision, checklist: Record<string, boolean>, reason?: string): Promise<string>;
+  /** «Marcar como entregada» una solicitud aprobada (crea la entrega con el monto del programa). */
+  markDelivered(folio: string): Promise<DeliverResult>;
   getDispute(id: string): Promise<DisputeFile | null>;
   answerDispute(id: string, answer: DisputeAnswer, response: string): Promise<string>;
   getDuplicateAlert(id: string): Promise<DuplicateFile | null>;

@@ -1,7 +1,7 @@
 // Desplegables de Inicio y fichas de casos de la entidad sobre la API real
 // (bandeja, ficha, revisión, alertas, disputas, entregas y programas).
 
-import { apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch } from "@/lib/api/client";
 import { formatDate, formatMillions, formatNumber, localIso } from "@/lib/format";
 import type { AttentionCase, DisputeFile, DuplicateFile, KpiDetail, RequestFile } from "@/types/entity";
 import { entityToken } from "./api-entity";
@@ -9,7 +9,7 @@ import type { Repository } from "./repository";
 
 type CasesPart = Pick<
   Repository,
-  | "getKpiDetail" | "getAttentionCases" | "getRequestFile" | "reviewRequest"
+  | "getKpiDetail" | "getAttentionCases" | "getRequestFile" | "reviewRequest" | "markDelivered"
   | "getDispute" | "answerDispute" | "getDuplicateAlert" | "cancelDuplicate"
 >;
 
@@ -62,17 +62,20 @@ export const apiCasesRepository: CasesPart = {
         })),
       };
     }
-    const page = await apiFetch<{ items: { support_type_label: string; program_name: string; amount_cop: number | null }[]; total: number }>(
+    const page = await apiFetch<{ items: { support_type_label: string; program_name: string; amount_cop: number | null; in_kind?: boolean }[]; total: number }>(
       "/entregas", { token, query: { limit: "500" } },
     );
-    const groups = new Map<string, { count: number; amount: number }>();
+    // Los pesos suman solo las entregas con valor; las en especie se cuentan aparte.
+    const groups = new Map<string, { count: number; amount: number; inKind: number }>();
     for (const item of page.items) {
       const key = kind === "entregas" ? item.support_type_label : item.program_name;
-      const g = groups.get(key) ?? { count: 0, amount: 0 };
-      groups.set(key, { count: g.count + 1, amount: g.amount + (item.amount_cop ?? 0) });
+      const g = groups.get(key) ?? { count: 0, amount: 0, inKind: 0 };
+      groups.set(key, { count: g.count + 1, amount: g.amount + (item.amount_cop ?? 0), inKind: g.inKind + (item.in_kind ? 1 : 0) });
     }
+    const money = (g: { amount: number; inKind: number }) =>
+      g.inKind ? `${formatMillions(g.amount)} · ${formatNumber(g.inKind)} en especie` : formatMillions(g.amount);
     return {
-      rows: [...groups].map(([label, g]) => ({ label, value: kind === "entregas" ? formatNumber(g.count) : formatMillions(g.amount) })),
+      rows: [...groups].map(([label, g]) => ({ label, value: kind === "entregas" ? formatNumber(g.count) : money(g) })),
       note: page.total > page.items.length ? `Calculado con las ${formatNumber(page.items.length)} entregas más recientes.` : undefined,
     };
   },
@@ -125,6 +128,22 @@ export const apiCasesRepository: CasesPart = {
       method: "POST", token: entityToken(), body: { decision, checklist, reason: reason ?? null },
     });
     return out.message;
+  },
+
+  async markDelivered(folio) {
+    try {
+      const out = await apiFetch<{ message: string }>(`/solicitudes/${encodeURIComponent(folio)}/entregar`, {
+        method: "POST", token: entityToken(), body: {},
+      });
+      return { status: "delivered", message: out.message };
+    } catch (error) {
+      // 409 con alerta: la persona ya recibió este tipo de apoyo (sin revelar quién ni cuánto).
+      const alert = error instanceof ApiError ? (error.data as { alert_id?: string; message?: string } | undefined) : undefined;
+      if (error instanceof ApiError && error.status === 409 && alert?.alert_id) {
+        return { status: "duplicate", message: alert.message ?? error.message, alertId: alert.alert_id };
+      }
+      throw error;
+    }
   },
 
   async getDispute(id) {

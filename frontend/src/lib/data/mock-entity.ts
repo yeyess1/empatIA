@@ -8,7 +8,7 @@ import type { Repository } from "./repository";
 type EntityPart = Pick<
   Repository,
   | "entityLogin" | "entityDemoLogin" | "getEntityHome" | "previewBatch" | "confirmBatch"
-  | "getKpiDetail" | "getAttentionCases" | "getRequestFile" | "reviewRequest"
+  | "getKpiDetail" | "getAttentionCases" | "getRequestFile" | "reviewRequest" | "markDelivered"
   | "getDispute" | "answerDispute" | "getDuplicateAlert" | "cancelDuplicate"
 >;
 
@@ -97,6 +97,14 @@ export const mockEntityRepository: EntityPart = {
       : decision === "reject"
         ? "Solicitud rechazada. La persona verá el motivo en Mi espacio."
         : "Le pedimos más información a la persona. La verá en Mi espacio.";
+  },
+
+  async markDelivered(folio) {
+    await delay();
+    if (resolved.get(folio) !== "Aprobada") throw new Error("Primero aprueba la solicitud.");
+    resolved.set(folio, "Entregada");
+    const number = String(5000 + MOCK_REQUESTS.findIndex((r) => r.folio === folio) + 1).padStart(6, "0");
+    return { status: "delivered", message: `Entrega ENT-2026-${number} creada y ligada a la solicitud.` };
   },
 
   async getDispute(id) {

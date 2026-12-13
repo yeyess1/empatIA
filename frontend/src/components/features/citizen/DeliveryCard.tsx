@@ -43,7 +43,11 @@ export function DeliveryCard({ delivery, onDispute, onConfirm }: DeliveryCardPro
   return (
     <Receipt folio={delivery.folio} corner={<Seal variant="entregado" size="sm" />} labelledBy={titleId}>
       <h3 id={titleId} className="text-lg font-semibold">{delivery.supportLabel ?? SUPPORT_LABEL[delivery.supportType]}</h3>
-      <p className="tabular mt-1 text-3xl">{formatMoney(delivery.amount)}</p>
+      {delivery.inKind || !delivery.amount ? (
+        <p className="mt-1 text-xl font-semibold">{delivery.inKind ? "En especie · sin valor estimado" : "Sin valor registrado"}</p>
+      ) : (
+        <p className="tabular mt-1 text-3xl">{formatMoney(delivery.amount)}</p>
+      )}
       <p className="mt-1 text-muted">{delivery.entity}</p>
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="tabular">{formatDate(delivery.date)}</span>

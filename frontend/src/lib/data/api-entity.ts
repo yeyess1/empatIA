@@ -131,13 +131,14 @@ export const apiEntityRepository: EntityPart = {
     const s = await apiFetch<{
       deliveries: number;
       total_amount_cop: number;
+      in_kind_deliveries?: number;
       active_programs: number;
       pending_requests: number;
       pending_duplicate_alerts: number;
       open_disputes: number;
       agreement_days_to_expire?: number | null;
     }>("/mi-entidad/resumen", { token: entityToken() });
-    return { deliveries: s.deliveries, amount: s.total_amount_cop, activePrograms: s.active_programs, attention: attention(s) };
+    return { deliveries: s.deliveries, amount: s.total_amount_cop, inKindDeliveries: s.in_kind_deliveries ?? 0, activePrograms: s.active_programs, attention: attention(s) };
   },
 
   async previewBatch({ name, file }) {

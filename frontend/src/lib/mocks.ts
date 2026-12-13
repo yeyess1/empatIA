@@ -158,6 +158,7 @@ export const MOCK_ENTITY_USERS: Record<DemoRole, EntitySession> = {
 export const MOCK_ENTITY_HOME: EntityHome = {
   deliveries: 1240,
   amount: 890_000_000,
+  inKindDeliveries: 12,
   activePrograms: 3,
   attention: [
     { kind: "solicitudes", count: 12, text: "solicitudes ciudadanas por revisar", tag: "Pendiente", tone: "pending", actionLabel: "Ver solicitudes" },

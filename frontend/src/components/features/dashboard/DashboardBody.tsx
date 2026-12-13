@@ -8,7 +8,7 @@ export function DashboardBody({ data }: { data: Dashboard }) {
     <>
       <dl className="grid grid-cols-2 gap-3">
         <Kpi metric={i.peopleSupported} label="personas apoyadas" />
-        <Kpi metric={i.moneyDelivered} label="dinero entregado" />
+        <Kpi metric={i.moneyDelivered} label="dinero entregado" note={inKindNote(i.inKindDeliveries)} />
         <Kpi metric={i.duplicatesAvoided} label="duplicados evitados" />
         <Kpi
           metric={i.attendedPct == null ? { value: null, suppressed: false, display: "Sin dato" } : { value: i.attendedPct, suppressed: false, display: `${i.attendedPct} %` }}
@@ -78,6 +78,13 @@ export function DashboardBody({ data }: { data: Dashboard }) {
   );
 }
 
+/** «12 entregas en especie»: no suman pesos, se cuentan aparte (misma regla «<10»). */
+function inKindNote(m: Metric): string | undefined {
+  if (m.suppressed) return `${m.display} entregas en especie`;
+  if (!m.value) return undefined;
+  return `${m.display} ${m.value === 1 ? "entrega" : "entregas"} en especie`;
+}
+
 function Kpi({ metric, label, note }: { metric: Metric; label: string; note?: string }) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
@@ -108,7 +115,10 @@ function Bars({ id, title, bars }: { id: string; title: string; bars: DashboardB
           <li key={b.key}>
             <div className="flex justify-between gap-2 text-sm">
               <span className="font-semibold">{b.label}</span>
-              <span className="tabular">{b.people.display} personas · {b.amount.display}</span>
+              <span className="tabular">
+                {b.people.display} personas · {b.amount.display}
+                {b.inKind && inKindNote(b.inKind) ? ` · ${inKindNote(b.inKind)}` : ""}
+              </span>
             </div>
             <Meter pct={b.people.suppressed ? 0 : ((b.people.value ?? 0) / max) * 100} label={`${b.label}: personas apoyadas`} />
           </li>

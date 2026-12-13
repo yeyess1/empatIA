@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CASE_UPDATED_EVENT } from "./AssistantCards";
 import { ClipboardPlus, RotateCw, Upload } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -27,6 +28,13 @@ export function EntityHomeView({ session }: { session: EntitySession }) {
       active = false;
     };
   }, [attempt]);
+
+  // Las cifras y pendientes se actualizan cuando un caso se resuelve desde el asistente.
+  useEffect(() => {
+    const onUpdated = () => setAttempt((n) => n + 1);
+    window.addEventListener(CASE_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(CASE_UPDATED_EVENT, onUpdated);
+  }, []);
 
   if (session.kind !== "entidad") {
     return (
@@ -56,17 +64,18 @@ export function EntityHomeView({ session }: { session: EntitySession }) {
       <section aria-labelledby="acciones">
         <h2 id="acciones" className="sr-only">Acciones frecuentes</h2>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <span aria-disabled className="inline-flex min-h-touch items-center justify-center gap-2 rounded-lg border-2 border-border px-5 font-semibold text-muted">
-            <ClipboardPlus aria-hidden className="size-5" /> Registrar entrega
-            <span className="rounded-md border border-border px-1.5 text-xs">Pronto</span>
-          </span>
+          <ButtonLink href="/entidades/entregas/nueva" icon={<ClipboardPlus aria-hidden className="size-5" />}>Registrar entrega</ButtonLink>
           <ButtonLink href="/entidades/carga" variant="secondary" icon={<Upload aria-hidden className="size-5" />}>Cargar archivo</ButtonLink>
         </div>
       </section>
 
       <div className="mt-6 grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
         <KpiCard kind="entregas" value={formatNumber(home.deliveries)} label="entregas registradas" />
-        <KpiCard kind="monto" value={formatMillions(home.amount)} label="entregados" />
+        <KpiCard
+          kind="monto"
+          value={formatMillions(home.amount)}
+          label={home.inKindDeliveries ? `entregados · ${formatNumber(home.inKindDeliveries)} ${home.inKindDeliveries === 1 ? "entrega" : "entregas"} en especie` : "entregados"}
+        />
         <KpiCard kind="programas" value={String(home.activePrograms)} label="programas activos" />
       </div>
 

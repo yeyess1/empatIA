@@ -15,7 +15,7 @@ type NavItem = { label: string; Icon: typeof Home; href?: string; count?: number
 
 const NAV: NavItem[] = [
   { label: "Inicio", Icon: Home, href: "/entidades/inicio" },
-  { label: "Registrar entrega", Icon: ClipboardPlus },
+  { label: "Registrar entrega", Icon: ClipboardPlus, href: "/entidades/entregas/nueva" },
   { label: "Cargar archivo", Icon: Upload, href: "/entidades/carga" },
   { label: "Solicitudes", Icon: Inbox, count: 12 },
   { label: "Alertas", Icon: Bell, count: 5 },
@@ -108,7 +108,7 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
       <main id="contenido" className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8">
         <div className="mx-auto max-w-5xl">{children(session)}</div>
       </main>
-      <EntityAssistant />
+      <EntityAssistant session={session} />
     </div>
   );
 }
