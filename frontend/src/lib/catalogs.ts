@@ -1,6 +1,6 @@
 // Catálogos de la solicitud y del registro. El servidor rechaza valores fuera de catálogo (spec · Chat).
 
-import type { City, Loss, LossRange, Modality, SupportType, Trade } from "@/types";
+import type { City, Loss, LossRange, Modality, ReportKind, SupportType, Trade } from "@/types";
 
 export const LOSS_OPTIONS: { value: Loss; label: string }[] = [
   { value: "puesto", label: "Puesto o local" },
@@ -56,6 +56,21 @@ export const COMUNAS: Record<City, string[]> = {
   ],
   Cali: Array.from({ length: 22 }, (_, i) => `Comuna ${i + 1}`),
 };
+
+export const REPORT_KIND_OPTIONS: { value: ReportKind; label: string; description: string }[] = [
+  { value: "no_recibido", label: "No recibí un apoyo", description: "Aparece entregado o aprobado, pero no me llegó" },
+  { value: "recibio_menos", label: "Recibí menos de lo acordado", description: "Me entregaron un monto o ayuda incompleta" },
+  { value: "cobro", label: "Me cobraron por el apoyo", description: "Me pidieron plata para inscribirme o recibirlo" },
+  { value: "intermediario", label: "Intermediario o tramitador", description: "Alguien se quedó con parte de la ayuda" },
+  { value: "politico", label: "Condicionamiento político", description: "Me pidieron votos o apoyo a una campaña" },
+  { value: "no_afectados", label: "Entrega a no afectados", description: "Entregaron ayudas a personas sin negocio afectado" },
+  { value: "discriminacion", label: "Maltrato o discriminación", description: "Me negaron atención o me trataron mal" },
+  { value: "otro", label: "Otra irregularidad", description: "Otro problema con un trámite o entrega" },
+];
+
+export function reportKindLabel(value: ReportKind): string {
+  return REPORT_KIND_OPTIONS.find((o) => o.value === value)?.label ?? value;
+}
 
 export function lossLabel(value: Loss): string {
   return LOSS_OPTIONS.find((o) => o.value === value)?.label ?? value;

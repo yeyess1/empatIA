@@ -4,7 +4,7 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { localIso } from "@/lib/format";
 import { STORAGE_KEYS } from "@/lib/session";
-import type { Certificate, CitizenSession, City } from "@/types";
+import type { Certificate, CitizenSession, City, ReportEntityOption, ReportProgramOption } from "@/types";
 import {
   LOSS_RANGE_TO_API,
   lossesToApi,
@@ -208,19 +208,55 @@ export const apiRepository: Repository = {
     });
   },
 
+  async getReportTargets(city) {
+    try {
+      const municipality = city ? await findMunicipality(city) : undefined;
+      const [programsRes, dashboardRes] = await Promise.allSettled([
+        apiFetch<ApiProgram[]>("/programas", { query: { municipio: municipality?.code } }),
+        apiFetch<{ options: { entities: { value: string; label: string }[] } }>("/tablero", {
+          query: { municipio: municipality?.code },
+        }),
+      ]);
+      const entityMap = new Map<string, ReportEntityOption>();
+      if (dashboardRes.status === "fulfilled") {
+        for (const e of dashboardRes.value.options.entities) entityMap.set(e.value, { id: e.value, name: e.label });
+      }
+      const programs: ReportProgramOption[] = [];
+      if (programsRes.status === "fulfilled") {
+        for (const p of programsRes.value) {
+          entityMap.set(p.entity.id, { id: p.entity.id, name: p.entity.name });
+          programs.push({ id: p.id, name: p.name, entityId: p.entity.id });
+        }
+      }
+      const entities = [...entityMap.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
+      return { entities, programs };
+    } catch {
+      return { entities: [], programs: [] };
+    }
+  },
+
   async createReport(input) {
     // La API pide municipio: sin ciudad se asume Pereira (municipio de la demo).
     const municipality = await findMunicipality(input.city ?? "Pereira");
+    const comuna = input.comuna
+      ? municipality.comunas.find((c) => normalize(c.name) === normalize(input.comuna!))
+      : undefined;
+    const withSession = !input.anonymous && Boolean(input.token);
     const out = await apiFetch<{ folio: string; kind_label: string; created_at: string }>("/reportes", {
       method: "POST",
-      token: input.anonymous ? undefined : input.token,
+      token: withSession ? input.token : undefined,
       body: {
         kind: REPORT_KIND_TO_API[input.kind],
         municipality_code: municipality.code,
+        comuna_id: comuna?.id ?? null,
+        neighborhood: input.neighborhood?.trim() || null,
+        approx_date: input.approxDate || null,
+        reported_entity_id: input.entityId || null,
+        reported_program_id: input.programId || null,
         description: input.story,
         is_anonymous: input.anonymous,
-        delivery_folio: input.deliveryFolio ?? null,
-        channel: "chat",
+        delivery_folio: withSession ? input.deliveryFolio || null : null,
+        channel: input.origin === "chat" ? "chat" : "form",
       },
     });
     return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });

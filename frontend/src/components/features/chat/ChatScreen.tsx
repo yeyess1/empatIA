@@ -23,12 +23,10 @@ export function ChatScreen({ mode }: { mode: ChatMode }) {
           <ArrowLeft aria-hidden className="size-5" />
           <span>Atrás</span>
         </Link>
-        {mode === "pedir" && (
-          <Link href="/solicitar" className="inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
-            <NotebookPen aria-hidden className="size-5" />
-            <span>Ver formulario</span>
-          </Link>
-        )}
+        <Link href={mode === "pedir" ? "/solicitar" : "/reportar"} className="inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
+          <NotebookPen aria-hidden className="size-5" />
+          <span>Ver formulario</span>
+        </Link>
       </header>
 
       <main id="contenido" className="flex flex-1 flex-col pt-5 pb-4">

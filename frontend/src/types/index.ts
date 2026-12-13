@@ -160,8 +160,30 @@ export interface ReportInput {
   story: string;
   anonymous: boolean;
   city?: City;
+  comuna?: string;
+  neighborhood?: string;
+  approxDate?: IsoDate;
+  entityId?: string;
+  programId?: string;
   deliveryFolio?: string;
   token?: string;
+  origin?: Origin;
+}
+
+export interface ReportEntityOption {
+  id: string;
+  name: string;
+}
+
+export interface ReportProgramOption {
+  id: string;
+  name: string;
+  entityId: string;
+}
+
+export interface ReportTargets {
+  entities: ReportEntityOption[];
+  programs: ReportProgramOption[];
 }
 
 /** Folio emitido con su constancia (solicitud, registro, reporte o lote). */

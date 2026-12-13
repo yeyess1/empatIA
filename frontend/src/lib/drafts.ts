@@ -2,7 +2,7 @@
 // Se guardan en localStorage para no perder nada si se cae la señal.
 // Con la API real, además se sincronizan con POST/PATCH /borradores.
 
-import type { City, Loss, LossRange, Modality, SupportType, Trade } from "@/types";
+import type { City, Loss, LossRange, Modality, ReportKind, SupportType, Trade } from "@/types";
 import { saveLocalValue, STORAGE_KEYS } from "./session";
 
 export interface RequestDraft {
@@ -50,6 +50,32 @@ export const EMPTY_REGISTRATION_DRAFT: RegistrationDraft = {
   fromChat: [],
 };
 
+export interface ReportDraft {
+  step: number; // 1..3
+  kind?: ReportKind;
+  story: string;
+  city?: City;
+  comuna: string;
+  neighborhood: string;
+  approxDate: { day: string; month: string; year: string };
+  entityId: string;
+  programId: string;
+  anonymous: boolean;
+  deliveryFolio: string;
+}
+
+export const EMPTY_REPORT_DRAFT: ReportDraft = {
+  step: 1,
+  story: "",
+  comuna: "",
+  neighborhood: "",
+  approxDate: { day: "", month: "", year: "" },
+  entityId: "",
+  programId: "",
+  anonymous: true,
+  deliveryFolio: "",
+};
+
 function read<T>(key: string, empty: T): T {
   try {
     const raw = window.localStorage.getItem(key);
@@ -65,6 +91,15 @@ export const saveRequestDraft = (draft: RequestDraft | null) => saveLocalValue(S
 export const readRegistrationDraft = () => read(STORAGE_KEYS.registrationDraft, EMPTY_REGISTRATION_DRAFT);
 export const saveRegistrationDraft = (draft: RegistrationDraft | null) =>
   saveLocalValue(STORAGE_KEYS.registrationDraft, draft);
+
+export function readReportDraft(): ReportDraft {
+  const draft = read(STORAGE_KEYS.reportDraft, EMPTY_REPORT_DRAFT);
+  return {
+    ...draft,
+    approxDate: { ...EMPTY_REPORT_DRAFT.approxDate, ...(draft.approxDate ?? {}) },
+  };
+}
+export const saveReportDraft = (draft: ReportDraft | null) => saveLocalValue(STORAGE_KEYS.reportDraft, draft);
 
 /** Celular colombiano: 10 dígitos que empiezan por 3. */
 export function isValidMobile(phone: string): boolean {
