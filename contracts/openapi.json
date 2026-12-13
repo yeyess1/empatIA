@@ -1639,6 +1639,1071 @@
         }
       }
     },
+    "/api/v1/bandeja/solicitudes": {
+      "get": {
+        "tags": [
+          "bandeja de solicitudes"
+        ],
+        "summary": "Bandeja de solicitudes de la entidad",
+        "operationId": "inbox_api_v1_bandeja_solicitudes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "received",
+                    "missing_evidence",
+                    "in_review",
+                    "info_pending",
+                    "approved",
+                    "rejected",
+                    "delivered"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Estado (received, in_review, approved, ...)",
+              "title": "Estado"
+            },
+            "description": "Estado (received, in_review, approved, ...)"
+          },
+          {
+            "name": "programa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id del programa",
+              "title": "Programa"
+            },
+            "description": "Id del programa"
+          },
+          {
+            "name": "comuna",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id de la comuna",
+              "title": "Comuna"
+            },
+            "description": "Id de la comuna"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La solicitud no es de un programa de su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/solicitudes/{folio}/ficha": {
+      "get": {
+        "tags": [
+          "bandeja de solicitudes"
+        ],
+        "summary": "Ficha del caso (queda en el log de visualizaciones)",
+        "operationId": "case_file_api_v1_solicitudes__folio__ficha_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La solicitud no es de un programa de su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/solicitudes/{folio}/revision": {
+      "post": {
+        "tags": [
+          "bandeja de solicitudes"
+        ],
+        "summary": "Decidir la solicitud con la lista de verificación",
+        "operationId": "review_api_v1_solicitudes__folio__revision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La solicitud no es de un programa de su entidad"
+          },
+          "409": {
+            "description": "La solicitud ya fue decidida"
+          },
+          "422": {
+            "description": "Rechazo sin motivo"
+          }
+        }
+      }
+    },
+    "/api/v1/solicitudes/{folio}/entregar": {
+      "post": {
+        "tags": [
+          "bandeja de solicitudes"
+        ],
+        "summary": "«Marcar como entregada»: crea la entrega ligada a la solicitud aprobada",
+        "operationId": "deliver_api_v1_solicitudes__folio__entregar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliverIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliverOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La solicitud no es de un programa de su entidad"
+          },
+          "409": {
+            "description": "La persona ya recibió este tipo de apoyo (alerta de duplicado), o la solicitud no está aprobada (detail)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateAlertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos de la entrega no válidos"
+          }
+        }
+      }
+    },
+    "/api/v1/mis-entregas/{folio}/disputa": {
+      "post": {
+        "tags": [
+          "reportes y disputas"
+        ],
+        "summary": "«No lo recibí»: crea el reporte y deja la entrega en disputa",
+        "operationId": "dispute_api_v1_mis_entregas__folio__disputa_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DisputeIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeCreatedOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "La entrega no es de esta persona"
+          },
+          "409": {
+            "description": "La entrega ya está en disputa o cancelada"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reportes": {
+      "post": {
+        "tags": [
+          "reportes y disputas"
+        ],
+        "summary": "Reportar una irregularidad (anónimo sin token o con citizen_token)",
+        "operationId": "create_report_api_v1_reportes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ciudadano inválido, o delivery_folio sin sesión"
+          },
+          "404": {
+            "description": "La entrega no es de esta persona"
+          },
+          "422": {
+            "description": "Datos no válidos"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reportes/{folio}": {
+      "get": {
+        "tags": [
+          "reportes y disputas"
+        ],
+        "summary": "Etapa de un reporte propio",
+        "operationId": "get_report_api_v1_reportes__folio__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "El reporte no es de esta persona"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "reportes y disputas"
+        ],
+        "summary": "Completar un reporte propio (p. ej. contar más tras «No lo recibí»)",
+        "operationId": "patch_report_api_v1_reportes__folio__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "El reporte no es de esta persona"
+          },
+          "409": {
+            "description": "El reporte está cerrado"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alertas": {
+      "get": {
+        "tags": [
+          "reportes y disputas"
+        ],
+        "summary": "Alertas de la entidad: disputas, duplicados pendientes y avisos de reportes (sin texto)",
+        "operationId": "alerts_api_v1_alertas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityAlertsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/disputas/{dispute_id}/respuesta": {
+      "post": {
+        "tags": [
+          "reportes y disputas"
+        ],
+        "summary": "Responder una disputa «No lo recibí»",
+        "operationId": "respond_api_v1_disputas__dispute_id__respuesta_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dispute_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dispute Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeResponseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeResponseOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La disputa no es de su entidad"
+          },
+          "409": {
+            "description": "Ya fue respondida"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/control/resumen": {
+      "get": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "Inicio del ente de control",
+        "operationId": "summary_api_v1_control_resumen_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/control/reportes": {
+      "get": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "Reportes ciudadanos agrupados por municipio, barrio y programa",
+        "operationId": "reports_api_v1_control_reportes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "received",
+                    "in_review",
+                    "referred",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlReportsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/control/reportes/{folio}": {
+      "patch": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "Corregir clasificación, prioridad, ente o estado («referred» = Remitido a ...)",
+        "operationId": "update_report_api_v1_control_reportes__folio__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlReportPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          },
+          "404": {
+            "description": "No existe el reporte"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/control/disputas": {
+      "get": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "Disputas «No lo recibí» (vencidas sin respuesta primero)",
+        "operationId": "disputes_api_v1_control_disputas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ControlDispute"
+                  },
+                  "title": "Response Disputes Api V1 Control Disputas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/control/duplicados": {
+      "get": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "Duplicados registrados con justificación",
+        "operationId": "duplicates_api_v1_control_duplicados_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ControlDuplicate"
+                  },
+                  "title": "Response Duplicates Api V1 Control Duplicados Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/control/riesgo-entidades": {
+      "get": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "Indicador de riesgo: (disputas + reportes) ÷ entregas",
+        "operationId": "risk_api_v1_control_riesgo_entidades_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RiskEntity"
+                  },
+                  "type": "array",
+                  "title": "Response Risk Api V1 Control Riesgo Entidades Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/control/identidad/{tipo}/{folio}/revelar": {
+      "post": {
+        "tags": [
+          "ente de control"
+        ],
+        "summary": "«Ver identidad» de UN registro (motivo obligatorio, queda en la bitácora)",
+        "description": "`tipo`: entrega (folio ENT), solicitud (folio SOL) o duplicado (id de la alerta).",
+        "operationId": "reveal_api_v1_control_identidad__tipo___folio__revelar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "entrega",
+                "solicitud",
+                "duplicado"
+              ],
+              "type": "string",
+              "title": "Tipo"
+            }
+          },
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevealIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevealOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Solo para el ente de control"
+          },
+          "404": {
+            "description": "Registro o bóveda inexistente"
+          },
+          "422": {
+            "description": "Falta el motivo"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -2464,6 +3529,432 @@
         ],
         "title": "BusinessSummary"
       },
+      "CaseCheck": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "registered",
+              "previous_support",
+              "open_same_type",
+              "rud"
+            ],
+            "title": "Code"
+          },
+          "ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ok",
+            "description": "True = ✓, False = alerta, None = sin datos"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Sin apoyos previos"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "ok",
+          "label"
+        ],
+        "title": "CaseCheck"
+      },
+      "CaseFile": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "SOL-2026-000123"
+            ]
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0202"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id"
+          },
+          "program_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Name"
+          },
+          "suggested_amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Amount Cop",
+            "description": "Monto por persona del programa",
+            "examples": [
+              1000000
+            ]
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "comuna_name": {
+            "type": "string",
+            "title": "Comuna Name",
+            "examples": [
+              "Cuba"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "channel_label": {
+            "type": "string",
+            "title": "Channel Label"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "days_waiting": {
+            "type": "integer",
+            "title": "Days Waiting"
+          },
+          "registration": {
+            "$ref": "#/components/schemas/CaseRegistration"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CaseCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative",
+            "examples": [
+              "Se me cayó el carrito de jugos en el sismo."
+            ]
+          },
+          "chat_trace": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Trace",
+            "description": "Traza del chat (aún no disponible: siempre null)"
+          },
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItem"
+            },
+            "type": "array",
+            "title": "Checklist"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/CaseTimelineEvent"
+            },
+            "type": "array",
+            "title": "Timeline"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/CaseReview"
+            },
+            "type": "array",
+            "title": "Reviews"
+          },
+          "delivery_folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Folio",
+            "description": "Entrega creada con «Marcar como entregada»"
+          },
+          "can_review": {
+            "type": "boolean",
+            "title": "Can Review"
+          },
+          "can_deliver": {
+            "type": "boolean",
+            "title": "Can Deliver"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "document_masked",
+          "status",
+          "status_label",
+          "support_type",
+          "support_type_label",
+          "program_id",
+          "program_name",
+          "municipality_name",
+          "comuna_name",
+          "channel",
+          "channel_label",
+          "created_at",
+          "days_waiting",
+          "registration",
+          "checks",
+          "checklist",
+          "timeline",
+          "reviews",
+          "can_review",
+          "can_deliver"
+        ],
+        "title": "CaseFile",
+        "description": "Ficha del caso (Vista 2.5). Su apertura queda en el log de visualizaciones."
+      },
+      "CaseRegistration": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "formality": {
+            "type": "string",
+            "title": "Formality"
+          },
+          "formality_label": {
+            "type": "string",
+            "title": "Formality Label",
+            "examples": [
+              "Informal"
+            ]
+          },
+          "modality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality"
+          },
+          "modality_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality Label",
+            "examples": [
+              "Ambulante"
+            ]
+          },
+          "trade": {
+            "type": "string",
+            "title": "Trade"
+          },
+          "trade_label": {
+            "type": "string",
+            "title": "Trade Label",
+            "examples": [
+              "Jugos"
+            ]
+          },
+          "losses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Losses",
+            "examples": [
+              [
+                "Puesto o local",
+                "Mercancía"
+              ]
+            ]
+          },
+          "estimated_loss_label": {
+            "type": "string",
+            "title": "Estimated Loss Label",
+            "examples": [
+              "Entre $1.000.000 y $5.000.000"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "formality",
+          "formality_label",
+          "modality",
+          "trade",
+          "trade_label",
+          "losses",
+          "estimated_loss_label"
+        ],
+        "title": "CaseRegistration"
+      },
+      "CaseReview": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "decision_label": {
+            "type": "string",
+            "title": "Decision Label",
+            "examples": [
+              "Aprobada"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "checklist": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Checklist"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "decision_label",
+          "reason",
+          "checklist",
+          "created_at"
+        ],
+        "title": "CaseReview"
+      },
+      "CaseTimelineEvent": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "status_label",
+          "note",
+          "at"
+        ],
+        "title": "CaseTimelineEvent"
+      },
       "CatalogItem": {
         "properties": {
           "value": {
@@ -2565,6 +4056,30 @@
           "consent_version"
         ],
         "title": "CatalogsOut"
+      },
+      "ChecklistItem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "existed_before"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "El puesto existía antes del sismo"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label"
+        ],
+        "title": "ChecklistItem"
       },
       "CitizenDelivery": {
         "properties": {
@@ -3335,6 +4850,629 @@
         ],
         "title": "ConsultaOut"
       },
+      "ControlDispute": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "delivery_folio": {
+            "type": "string",
+            "title": "Delivery Folio"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name"
+          },
+          "program_name": {
+            "type": "string",
+            "title": "Program Name"
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked"
+          },
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop"
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered At"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "comuna_name": {
+            "type": "string",
+            "title": "Comuna Name"
+          },
+          "citizen_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citizen Comment"
+          },
+          "entity_response": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Response"
+          },
+          "responded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responded At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "days_elapsed": {
+            "type": "integer",
+            "title": "Days Elapsed"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue",
+            "description": "Sin respuesta y con el plazo vencido, o respondida tarde"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "delivery_folio",
+          "entity_name",
+          "program_name",
+          "document_masked",
+          "amount_cop",
+          "delivered_at",
+          "municipality_name",
+          "comuna_name",
+          "citizen_comment",
+          "entity_response",
+          "responded_at",
+          "status",
+          "status_label",
+          "due_at",
+          "days_elapsed",
+          "overdue",
+          "created_at"
+        ],
+        "title": "ControlDispute"
+      },
+      "ControlDuplicate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name",
+            "description": "Entidad que registró de todas formas"
+          },
+          "decided_by_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Email",
+            "description": "Quién firmó la justificación"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "attempted_delivery_folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempted Delivery Folio"
+          },
+          "previous_delivery_folio": {
+            "type": "string",
+            "title": "Previous Delivery Folio"
+          },
+          "previous_entity_name": {
+            "type": "string",
+            "title": "Previous Entity Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "document_masked",
+          "support_type",
+          "support_type_label",
+          "entity_name",
+          "justification",
+          "decided_at",
+          "attempted_delivery_folio",
+          "previous_delivery_folio",
+          "previous_entity_name"
+        ],
+        "title": "ControlDuplicate"
+      },
+      "ControlReport": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REP-2026-000045"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "channel_label": {
+            "type": "string",
+            "title": "Channel Label",
+            "examples": [
+              "No lo recibí (botón)"
+            ]
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "comuna_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna Name"
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
+          "approx_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approx Date"
+          },
+          "entity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Name"
+          },
+          "program_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Name"
+          },
+          "delivery_folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Folio"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Texto completo: solo lo ve el ente de control"
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "title": "Is Anonymous"
+          },
+          "reporter_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporter Masked",
+            "description": "Solo si el reporte no es anónimo"
+          },
+          "suggested_classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Classification"
+          },
+          "suggested_classification_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Classification Label"
+          },
+          "suggested_control_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Control Body",
+            "examples": [
+              "Procuraduría"
+            ]
+          },
+          "final_classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Classification"
+          },
+          "final_classification_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Classification Label"
+          },
+          "assigned_control_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Control Body"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Remitido a Procuraduría"
+            ]
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "priority_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority Label",
+            "examples": [
+              "Alta"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "kind",
+          "kind_label",
+          "channel",
+          "channel_label",
+          "municipality_name",
+          "comuna_name",
+          "neighborhood",
+          "approx_date",
+          "entity_name",
+          "program_name",
+          "delivery_folio",
+          "description",
+          "is_anonymous",
+          "suggested_classification",
+          "suggested_classification_label",
+          "final_classification",
+          "final_classification_label",
+          "assigned_control_body",
+          "status",
+          "status_label",
+          "priority",
+          "created_at"
+        ],
+        "title": "ControlReport"
+      },
+      "ControlReportPatch": {
+        "properties": {
+          "final_classification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_received",
+                  "charge",
+                  "intermediary",
+                  "conditioning",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Classification"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "received",
+                  "in_review",
+                  "referred",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "assigned_control_body": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Procuraduría",
+                  "Contraloría",
+                  "Fiscalía",
+                  "Personería"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Control Body"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          }
+        },
+        "type": "object",
+        "title": "ControlReportPatch"
+      },
+      "ControlReportsOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ReportGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "groups"
+        ],
+        "title": "ControlReportsOut"
+      },
+      "ControlSummary": {
+        "properties": {
+          "open_reports": {
+            "type": "integer",
+            "title": "Open Reports"
+          },
+          "priority_reports": {
+            "type": "integer",
+            "title": "Priority Reports"
+          },
+          "disputes": {
+            "type": "integer",
+            "title": "Disputes"
+          },
+          "disputes_unanswered": {
+            "type": "integer",
+            "title": "Disputes Unanswered"
+          },
+          "disputes_overdue": {
+            "type": "integer",
+            "title": "Disputes Overdue",
+            "description": "Abiertas y con el plazo de 5 días hábiles vencido"
+          },
+          "justified_duplicates": {
+            "type": "integer",
+            "title": "Justified Duplicates"
+          },
+          "top_entities": {
+            "items": {
+              "$ref": "#/components/schemas/RiskEntity"
+            },
+            "type": "array",
+            "title": "Top Entities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open_reports",
+          "priority_reports",
+          "disputes",
+          "disputes_unanswered",
+          "disputes_overdue",
+          "justified_duplicates",
+          "top_entities"
+        ],
+        "title": "ControlSummary"
+      },
       "DashboardFilters": {
         "properties": {
           "municipio": {
@@ -3491,6 +5629,105 @@
           "privacy_note"
         ],
         "title": "DashboardOut"
+      },
+      "DeliverIn": {
+        "properties": {
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop",
+            "description": "Por defecto, el monto por persona del programa",
+            "examples": [
+              1000000
+            ]
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At",
+            "description": "Por defecto, hoy (hora de Colombia)"
+          },
+          "receipt_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Code",
+            "examples": [
+              "CE-2026-0931"
+            ]
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details",
+            "description": "Campos por tipo de apoyo; si faltan se completan con valores de la solicitud"
+          }
+        },
+        "type": "object",
+        "title": "DeliverIn"
+      },
+      "DeliverOut": {
+        "properties": {
+          "request_folio": {
+            "type": "string",
+            "title": "Request Folio",
+            "examples": [
+              "SOL-2026-000123"
+            ]
+          },
+          "request_status": {
+            "type": "string",
+            "title": "Request Status",
+            "examples": [
+              "delivered"
+            ]
+          },
+          "request_status_label": {
+            "type": "string",
+            "title": "Request Status Label",
+            "examples": [
+              "Entregada"
+            ]
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryOut"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Entrega ENT-2026-005001 creada y ligada a la solicitud."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_folio",
+          "request_status",
+          "request_status_label",
+          "delivery",
+          "message"
+        ],
+        "title": "DeliverOut"
       },
       "DeliveryCreateIn": {
         "properties": {
@@ -4065,6 +6302,147 @@
         ],
         "title": "DeliveryPage"
       },
+      "DisputeCreatedOut": {
+        "properties": {
+          "report_folio": {
+            "type": "string",
+            "title": "Report Folio",
+            "examples": [
+              "REP-2026-000045"
+            ]
+          },
+          "delivery_folio": {
+            "type": "string",
+            "title": "Delivery Folio",
+            "examples": [
+              "ENT-2026-004987"
+            ]
+          },
+          "delivery_status": {
+            "type": "string",
+            "title": "Delivery Status",
+            "examples": [
+              "disputed"
+            ]
+          },
+          "delivery_status_label": {
+            "type": "string",
+            "title": "Delivery Status Label",
+            "examples": [
+              "En disputa"
+            ]
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At",
+            "description": "Plazo de respuesta de la entidad (5 días hábiles)"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_folio",
+          "delivery_folio",
+          "delivery_status",
+          "delivery_status_label",
+          "due_at",
+          "message"
+        ],
+        "title": "DisputeCreatedOut"
+      },
+      "DisputeIn": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment",
+            "examples": [
+              "No reconozco esta entrega, nunca me llegó."
+            ]
+          }
+        },
+        "type": "object",
+        "title": "DisputeIn"
+      },
+      "DisputeResponseIn": {
+        "properties": {
+          "response": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Response",
+            "examples": [
+              "Adjuntamos el comprobante NQ-88412093."
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "corrected",
+              "acknowledged"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response",
+          "status"
+        ],
+        "title": "DisputeResponseIn"
+      },
+      "DisputeResponseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "responded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Responded At"
+          },
+          "on_time": {
+            "type": "boolean",
+            "title": "On Time"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "status_label",
+          "responded_at",
+          "on_time",
+          "message"
+        ],
+        "title": "DisputeResponseOut"
+      },
       "DraftCreate": {
         "properties": {
           "kind": {
@@ -4581,6 +6959,210 @@
         ],
         "title": "DuplicateResolutionIn"
       },
+      "EntityAlertsOut": {
+        "properties": {
+          "disputes": {
+            "items": {
+              "$ref": "#/components/schemas/EntityDispute"
+            },
+            "type": "array",
+            "title": "Disputes"
+          },
+          "duplicate_alerts": {
+            "items": {
+              "$ref": "#/components/schemas/EntityDuplicateAlert"
+            },
+            "type": "array",
+            "title": "Duplicate Alerts"
+          },
+          "report_notices": {
+            "items": {
+              "$ref": "#/components/schemas/ReportNotice"
+            },
+            "type": "array",
+            "title": "Report Notices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "disputes",
+          "duplicate_alerts",
+          "report_notices"
+        ],
+        "title": "EntityAlertsOut"
+      },
+      "EntityDispute": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "delivery_folio": {
+            "type": "string",
+            "title": "Delivery Folio",
+            "examples": [
+              "ENT-2026-004987"
+            ]
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "program_name": {
+            "type": "string",
+            "title": "Program Name"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label"
+          },
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop"
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered At"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "comuna_name": {
+            "type": "string",
+            "title": "Comuna Name"
+          },
+          "receipt_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Code"
+          },
+          "citizen_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citizen Comment",
+            "description": "Comentario del beneficiario (no el texto del reporte)"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Sin respuesta"
+            ]
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "business_days_left": {
+            "type": "integer",
+            "title": "Business Days Left",
+            "description": "Días hábiles que quedan (negativo si venció)"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "delivery_folio",
+          "document_masked",
+          "program_name",
+          "support_type_label",
+          "amount_cop",
+          "delivered_at",
+          "municipality_name",
+          "comuna_name",
+          "receipt_code",
+          "citizen_comment",
+          "status",
+          "status_label",
+          "due_at",
+          "business_days_left",
+          "overdue",
+          "created_at"
+        ],
+        "title": "EntityDispute"
+      },
+      "EntityDuplicateAlert": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked"
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Esta persona ya recibió este tipo de apoyo."
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "document_masked",
+          "support_type",
+          "support_type_label",
+          "message",
+          "created_at"
+        ],
+        "title": "EntityDuplicateAlert"
+      },
       "EntitySummaryOut": {
         "properties": {
           "deliveries": {
@@ -4837,6 +7419,178 @@
           "estimated_loss_range"
         ],
         "title": "ImpactIn"
+      },
+      "InboxItem": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "SOL-2026-000123"
+            ]
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0202"
+            ]
+          },
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id"
+          },
+          "program_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Name",
+            "examples": [
+              "Reactívate Pereira – Capital de trabajo"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "comuna_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Comuna Id"
+          },
+          "comuna_name": {
+            "type": "string",
+            "title": "Comuna Name",
+            "examples": [
+              "Cuba"
+            ]
+          },
+          "trade_label": {
+            "type": "string",
+            "title": "Trade Label",
+            "examples": [
+              "Jugos"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel",
+            "examples": [
+              "chat"
+            ]
+          },
+          "channel_label": {
+            "type": "string",
+            "title": "Channel Label",
+            "examples": [
+              "Chat"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "received"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Recibida"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "days_waiting": {
+            "type": "integer",
+            "title": "Days Waiting",
+            "description": "Días desde que llegó la solicitud"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "document_masked",
+          "program_id",
+          "support_type",
+          "support_type_label",
+          "municipality_name",
+          "comuna_id",
+          "comuna_name",
+          "trade_label",
+          "channel",
+          "channel_label",
+          "status",
+          "status_label",
+          "created_at",
+          "days_waiting"
+        ],
+        "title": "InboxItem"
+      },
+      "InboxPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InboxItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "InboxPage"
       },
       "Indicators": {
         "properties": {
@@ -6056,6 +8810,387 @@
         ],
         "title": "RegistrationOut"
       },
+      "ReportGroup": {
+        "properties": {
+          "group_key": {
+            "type": "string",
+            "title": "Group Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Pereira · Centro · Fundación Z – Apoyo económico a comerciantes"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ControlReport"
+            },
+            "type": "array",
+            "title": "Reports"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_key",
+          "label",
+          "count",
+          "reports"
+        ],
+        "title": "ReportGroup"
+      },
+      "ReportIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "not_received",
+              "charge",
+              "intermediary",
+              "conditioning",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{5}$",
+            "title": "Municipality Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "comuna_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna Id"
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood",
+            "examples": [
+              "Lago Uribe"
+            ]
+          },
+          "approx_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approx Date"
+          },
+          "reported_entity_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Entity Id"
+          },
+          "reported_program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Program Id"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Description",
+            "examples": [
+              "Un señor me pidió 50 mil para meterme en la lista"
+            ]
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "title": "Is Anonymous",
+            "default": true
+          },
+          "delivery_folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Folio",
+            "description": "Solo con sesión ciudadana",
+            "examples": [
+              "ENT-2026-004987"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "form",
+              "chat"
+            ],
+            "title": "Channel",
+            "default": "form"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "municipality_code",
+          "description"
+        ],
+        "title": "ReportIn"
+      },
+      "ReportNotice": {
+        "properties": {
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id"
+          },
+          "program_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Hay un reporte en revisión sobre tu programa."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_id",
+          "program_name",
+          "count",
+          "message"
+        ],
+        "title": "ReportNotice",
+        "description": "Aviso sin texto: hay reportes en revisión sobre un programa de la entidad."
+      },
+      "ReportOut": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REP-2026-000045"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label",
+            "examples": [
+              "No lo recibí"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Remitido a Procuraduría"
+            ]
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ReportStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "title": "Is Anonymous"
+          },
+          "delivery_folio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Folio"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "kind",
+          "kind_label",
+          "status",
+          "status_label",
+          "steps",
+          "is_anonymous",
+          "created_at"
+        ],
+        "title": "ReportOut",
+        "description": "Lo que ve quien reporta: solo la etapa, nunca la gestión interna."
+      },
+      "ReportPatch": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "examples": [
+              "Un intermediario se quedó con la mitad"
+            ]
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
+          "approx_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approx Date"
+          },
+          "is_anonymous": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Anonymous"
+          }
+        },
+        "type": "object",
+        "title": "ReportPatch",
+        "description": "El dueño completa su reporte (p. ej. tras «No lo recibí»). `description` se agrega al texto existente."
+      },
+      "ReportStep": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "label",
+          "done",
+          "current"
+        ],
+        "title": "ReportStep"
+      },
       "RequestCertificate": {
         "properties": {
           "folio": {
@@ -6275,6 +9410,276 @@
           "consent"
         ],
         "title": "RequestSubmit"
+      },
+      "RevealIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "examples": [
+              "Verificación de la disputa REP-2026-000045"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "RevealIn"
+      },
+      "RevealOut": {
+        "properties": {
+          "record_type": {
+            "type": "string",
+            "enum": [
+              "entrega",
+              "solicitud",
+              "duplicado"
+            ],
+            "title": "Record Type"
+          },
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "doc_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Number"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "accessed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Accessed At"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Este acceso quedó en la bitácora con su usuario, la fecha y el motivo."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_type",
+          "record_id",
+          "full_name",
+          "doc_type",
+          "doc_number",
+          "phone",
+          "accessed_at",
+          "message"
+        ],
+        "title": "RevealOut"
+      },
+      "ReviewIn": {
+        "properties": {
+          "checklist": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Checklist",
+            "examples": [
+              {
+                "damage_visible": true,
+                "existed_before": true
+              }
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject",
+              "request_info"
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "examples": [
+              "No se pudo verificar el puesto"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "ReviewIn"
+      },
+      "ReviewOut": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "decision_label": {
+            "type": "string",
+            "title": "Decision Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Solicitud aprobada. Ya puedes marcarla como entregada."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "decision",
+          "decision_label",
+          "status",
+          "status_label",
+          "message"
+        ],
+        "title": "ReviewOut"
+      },
+      "RiskEntity": {
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entity Id"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name",
+            "examples": [
+              "Fundación Z"
+            ]
+          },
+          "entity_kind_label": {
+            "type": "string",
+            "title": "Entity Kind Label",
+            "examples": [
+              "Fundación"
+            ]
+          },
+          "deliveries": {
+            "type": "integer",
+            "title": "Deliveries"
+          },
+          "disputes": {
+            "type": "integer",
+            "title": "Disputes"
+          },
+          "reports": {
+            "type": "integer",
+            "title": "Reports"
+          },
+          "risk_ratio": {
+            "type": "number",
+            "title": "Risk Ratio",
+            "description": "(disputas + reportes) ÷ entregas",
+            "examples": [
+              0.041
+            ]
+          },
+          "risk_pct": {
+            "type": "number",
+            "title": "Risk Pct",
+            "examples": [
+              4.1
+            ]
+          },
+          "disputes_on_time_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disputes On Time Pct",
+            "description": "% de disputas respondidas dentro del plazo (None = sin disputas)"
+          },
+          "last_delivery_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Delivery At",
+            "description": "Fecha del último registro de entrega"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_id",
+          "entity_name",
+          "entity_kind_label",
+          "deliveries",
+          "disputes",
+          "reports",
+          "risk_ratio",
+          "risk_pct"
+        ],
+        "title": "RiskEntity"
       },
       "RowDecisionIn": {
         "properties": {
