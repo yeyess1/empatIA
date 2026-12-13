@@ -34,17 +34,17 @@ export default function HomePage() {
       }
     >
       <h1 className="font-serif text-3xl font-semibold">Apoyos por el sismo</h1>
-      <p className="mt-3 text-lg leading-relaxed">
+      <p className="mt-3 text-xl leading-relaxed">
         EmpatIA es una herramienta para <strong>consultar y solicitar apoyos y subsidios</strong> para los
         comerciantes damnificados por el sismo de agosto de 2026.
       </p>
-      <ol className="mt-4 flex flex-col gap-2 text-lg">
+      <ol className="mt-4 flex flex-col gap-3 text-xl leading-snug">
         <li className="flex gap-3">
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white">1</span>
+          <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white">1</span>
           <span><strong>Consulta aquí abajo</strong> si ya tienes un subsidio, con tu cédula.</span>
         </li>
         <li className="flex gap-3">
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white">2</span>
+          <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white">2</span>
           <span>Si no lo tienes, <strong>regístrate y pide tu apoyo</strong> más abajo.</span>
         </li>
       </ol>
