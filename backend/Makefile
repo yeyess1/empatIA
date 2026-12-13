@@ -1,4 +1,4 @@
-.PHONY: install dev migrate seed seed-demo seed-people test openapi
+.PHONY: install dev migrate seed seed-demo seed-people comunas-reales ubicar export test openapi
 
 install:
 	python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -17,6 +17,17 @@ seed-demo:
 
 seed-people:
 	.venv/bin/python -m scripts.seed_people
+
+# Polígonos oficiales de comunas (requiere geopandas de requirements-dev.txt)
+comunas-reales:
+	.venv/bin/python -m scripts.load_comunas_reales
+
+ubicar:
+	.venv/bin/python -m scripts.ubicar_comerciantes
+
+# CSV de datos sintéticos en data/export/ (contiene cédulas sintéticas: no va a git)
+export:
+	.venv/bin/python -m scripts.export_sinteticos
 
 test:
 	.venv/bin/pytest -q

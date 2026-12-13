@@ -18,6 +18,9 @@ node_modules/
 backend/data/raw/**/*.zip
 backend/data/raw/**/*.shp
 backend/data/raw/**/*.gpkg
+# Descargas de geodatos y CSV exportados (cédulas sintéticas completas): nunca a git
+backend/data/raw/
+backend/data/export/
 # IDE
 .idea/workspace.xml
 # IDE

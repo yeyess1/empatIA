@@ -2,7 +2,8 @@
 
 Municipios reales (DIVIPOLA) y comunas SINTÉTICAS: cada comuna es una celda de una grilla
 alrededor del centro real de la ciudad (EPSG:4326), con is_synthetic=true (docs/modelo-datos.md D3).
-Los polígonos no son los límites oficiales.
+Los polígonos no son los límites oficiales: `make comunas-reales` (scripts/load_comunas_reales.py) los
+reemplaza por los oficiales y marca is_synthetic=false; este script ya no los pisa al re-ejecutarse.
 
 Uso (desde backend/):  make seed   o   .venv/bin/python -m scripts.seed_catalogs
 Se conecta con DATABASE_URL_DIRECT (session pooler), nunca con DATABASE_URL.
@@ -58,9 +59,9 @@ UPSERT_COMUNA = text("""
     )
     ON CONFLICT (municipality_code, code) DO UPDATE SET
         name = EXCLUDED.name,
-        centroid = EXCLUDED.centroid,
-        geom = EXCLUDED.geom,
-        is_synthetic = true
+        -- No pisa los polígonos reales de scripts/load_comunas_reales.py (is_synthetic = false).
+        centroid = CASE WHEN comuna.is_synthetic THEN EXCLUDED.centroid ELSE comuna.centroid END,
+        geom = CASE WHEN comuna.is_synthetic THEN EXCLUDED.geom ELSE comuna.geom END
 """)
 
 
