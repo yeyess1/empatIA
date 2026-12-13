@@ -5,7 +5,10 @@ termina. El nodo que espera respuesta queda en `esperando` dentro del estado fir
 siguiente la guardia enruta la respuesta a ese nodo.
 
 Reglas que el grafo no rompe:
-- Las preguntas son texto fijo. El modelo solo convierte texto libre en campos de catálogo.
+- Las preguntas son texto fijo. Cuando la persona escribe texto libre, el nodo `enrutar` hace UNA
+  llamada al modelo: si responde el paso, lo convierte en valores de catálogo; si pregunta, responde
+  con datos reales (`conocimiento.py`) y repite el paso; si quiere otra cosa, la lleva a esa función
+  o pregunta «¿Quieres decir…?» con 2 a 4 botones. Sin modelo, todo sigue con reglas y botones.
 - No hay nodo ni herramienta que envíe la solicitud o el reporte: lo hace el botón de la persona
   en el frontend, que luego avisa al chat con `boton.accion = "enviada" | "reporte_enviado"`.
 - Cédula, fecha de expedición y celular nunca entran aquí: el frontend los pide con campos
@@ -21,8 +24,10 @@ from typing import Annotated, Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from app.core.config import settings
 from app.services.chat import catalogo as cat
-from app.services.chat.modelo import estructurar_reporte, extraer_negocio
+from app.services.chat import conocimiento
+from app.services.chat.modelo import estructurar_reporte, extraer_negocio, interpretar
 
 COLOMBIA = timezone(timedelta(hours=-5))
 TOTAL_PASOS = 3
@@ -40,12 +45,16 @@ class Estado(TypedDict, total=False):
     opts: list  # últimas opciones mostradas, para entender respuestas escritas
     flags: dict
     prio: str
+    preg: str | None  # última pregunta mostrada (contexto para el modelo)
+    multi: bool  # las opciones mostradas admiten varias
+    retomar: str | None  # paso al que se vuelve después del menú del enrutador
     sig: str
     eventos: Annotated[list, operator.add]
     traza: Annotated[list, operator.add]
 
 
-PERSISTENTES = ("modo", "esperando", "ctx", "c", "r", "pend", "falta", "opts", "flags", "prio")
+PERSISTENTES = ("modo", "esperando", "ctx", "c", "r", "pend", "falta", "opts", "flags", "prio", "preg", "multi",
+                "retomar")
 
 
 # --- Ayudas ----------------------------------------------------------------------------------
@@ -65,7 +74,11 @@ def preguntar(nodo: str, eventos: list, opts: list | None = None, campo: str | N
     ev = list(eventos)
     if opts:
         ev.append({"tipo": "opciones", "campo": campo or nodo, "multiple": multiple, "opciones": opts})
-    return {"esperando": nodo, "entrada": None, "opts": opts or [], "eventos": ev, "sig": END, **(extra or {})}
+    out = {"esperando": nodo, "entrada": None, "opts": opts or [], "multi": multiple, "eventos": ev, "sig": END}
+    preg = next((x["texto"] for x in reversed(ev) if x.get("tipo") == "bot"), None)
+    if preg:
+        out["preg"] = preg
+    return {**out, **(extra or {})}
 
 
 def ir(nodo: str, **upd: Any) -> dict:
@@ -85,12 +98,32 @@ def boton(e: dict | None) -> dict:
     return (e or {}).get("boton") or {}
 
 
+def _clave(v: Any) -> str:
+    return cat.norm(str(v)).strip()
+
+
+def opcion_del_modelo(ia: dict | None, opts: list, multiple: bool) -> Any:
+    """Valor(es) que el modelo eligió, solo si están entre las opciones visibles."""
+    ia = ia or {}
+    elegidos = {_clave(x) for x in (ia.get("opciones") or []) + ([ia["opcion"]] if ia.get("opcion") else [])}
+    vals = [o["valor"] for o in opts if _clave(o["valor"]) in elegidos]
+    if not vals:
+        return None
+    return vals if multiple else vals[0]
+
+
 def respuesta(s: Estado, e: dict | None) -> Any:
-    """Valor elegido: el del botón, o el botón que coincide con lo que escribió."""
+    """Valor elegido: el del botón, el que el modelo entendió, o el botón que coincide con lo que escribió."""
     b = boton(e)
     if "valor" in b:
         return b["valor"]
-    return cat.opcion_por_texto(texto(e), s.get("opts") or [])
+    opts = s.get("opts") or []
+    ia = (e or {}).get("ia") or {}
+    if ia.get("intencion") == "responde_paso":
+        v = opcion_del_modelo(ia, opts, bool(s.get("multi")))
+        if v is not None:
+            return v
+    return cat.opcion_por_texto(texto(e), opts)
 
 
 def progreso(paso: int) -> dict:
@@ -129,13 +162,211 @@ def valor_legible(campo: str, valor: Any) -> str:
 # --- Guardia ---------------------------------------------------------------------------------
 
 
+def _destino(s: Estado) -> str:
+    return s.get("esperando") or f"inicio_{s.get('modo', 'pedir')}"
+
+
+def _coincide_exacto(t: str, opts: list | None) -> bool:
+    n = _clave(t)
+    return any(n in (_clave(o["etiqueta"]), _clave(o["valor"])) for o in opts or [])
+
+
 def guardia(s: Estado) -> dict:
     t = texto(s.get("entrada"))
     if t and cat.es_amenaza(t):
         return {"sig": "emergencia", "traza": ["guardia: palabras de amenaza → se dejan de hacer preguntas"]}
-    if s.get("esperando"):
-        return {"sig": s["esperando"]}
-    return {"sig": f"inicio_{s.get('modo', 'pedir')}"}
+    if s.get("esperando") == "enrutar":
+        return {"sig": "enrutar"}
+    # Texto libre → una llamada al modelo (salvo que haya escrito tal cual la etiqueta de un botón).
+    if t and settings.chat_llm_on and not _coincide_exacto(t, s.get("opts")):
+        return {"sig": "enrutar"}
+    return {"sig": _destino(s)}
+
+
+# --- Enrutador: el modelo interpreta el texto libre en cualquier paso ---------------------------
+
+FUNCION_ETIQUETA = {
+    "consultar": "Ver si me llegó un apoyo",
+    "registrarme": "Registrar mi negocio",
+    "pedir": "Pedir un apoyo",
+    "reportar": "Reportar algo irregular",
+    "programas": "Ver ayudas abiertas",
+    "tablero": "Ver cómo se usan los recursos",
+    "persona": "Hablar con una persona",
+}
+PRINCIPALES = ["consultar", "pedir", "reportar", "programas"]
+FUNCION_TEXTO = {
+    "consultar": "Para saber si te llegó un apoyo, ve al inicio y usa «Consultar mis apoyos»: escribes tu cédula y "
+                 "la fecha de expedición del documento. No necesitas registrarte.",
+    "tablero": "Para ver cómo se reparten los recursos, ve al inicio y toca «Ver cómo se usan los recursos». "
+               "Ahí hay cifras por comuna, sin nombres.",
+    "persona": "En este chat no hay una persona conectada. Si eres una persona sorda, puedes hablar gratis con un "
+               "intérprete de lengua de señas en el Centro de Relevo: centroderelevo.gov.co.",
+}
+# Pasos que esperan una tarjeta del frontend (campos directos o botón Enviar): tras responder una pregunta
+# no se vuelve a pintar la tarjeta, solo se recuerda qué falta.
+SIN_REPETIR = {
+    "identificado": "Cuando quieras, escribe tu documento y la fecha en los campos de arriba.",
+    "registro": "Cuando quieras, completa los campos de arriba para registrar tu negocio.",
+    "resumen": "Cuando estés listo, revisa el resumen de arriba y toca Enviar.",
+    "resumen_reporte": "Cuando estés listo, revisa la tarjeta de arriba y toca Confirmar.",
+    "fin": None,
+}
+NODOS_REGISTRO = {"ya_registrado", "identificado", "narrar", "completar", "anote_negocio", "corregir",
+                  "perdidas_registro", "rango", "registro"}
+
+
+def _paso_previo(s: Estado) -> str | None:
+    return s.get("retomar") if s.get("esperando") == "enrutar" else s.get("esperando")
+
+
+def _ciudad(s: Estado) -> str | None:
+    return (s.get("c") or {}).get("city") or (s.get("r") or {}).get("city")
+
+
+def _paso(s: Estado) -> dict:
+    esp = s.get("esperando")
+    if esp is None:
+        tipo = "inicio"
+    elif esp == "enrutar":
+        tipo = "menu"
+    elif esp == "narrar":
+        tipo = "negocio"
+    elif esp == "contar":
+        tipo = "reporte"
+    elif esp == "relato" or (esp == "faltan_reporte" and s.get("falta") == "neighborhood"):
+        tipo = "texto"
+    elif esp in SIN_REPETIR:
+        tipo = "tarjeta"
+    else:
+        tipo = "botones" if s.get("opts") else "texto"
+    return {"tipo": tipo, "pregunta": s.get("preg") if esp else None, "opciones": s.get("opts") or [],
+            "multiple": bool(s.get("multi"))}
+
+
+def _extrajo(res: dict) -> bool:
+    neg = res.get("negocio") or {}
+    rep = res.get("reporte") or {}
+    return bool(res.get("opcion") or res.get("opciones") or any(neg.get(k) for k in ("trade", "city", "comuna"))
+                or any(rep.get(k) for k in ("kind", "city", "neighborhood", "approx_date", "entity")))
+
+
+def _retomar(s: Estado, ev: list, traza: list) -> dict:
+    """Vuelve a la pregunta en la que iba la persona, sin perder lo anotado."""
+    nodo = _paso_previo(s)
+    if not nodo:
+        return {"sig": f"inicio_{s.get('modo', 'pedir')}", "esperando": None, "entrada": None, "eventos": ev,
+                "traza": traza}
+    if nodo in SIN_REPETIR and s.get("esperando") != "enrutar":
+        if SIN_REPETIR[nodo]:
+            ev = ev + [bot(SIN_REPETIR[nodo])]
+        return {"esperando": nodo, "entrada": None, "eventos": ev, "traza": traza, "sig": END}
+    return {"sig": nodo, "esperando": nodo, "entrada": None, "eventos": ev, "traza": traza}
+
+
+def _menu(s: Estado, funciones: list, intro: str, ev: list, traza: list) -> dict:
+    previo = _paso_previo(s)
+    opts = [opcion(f"fn:{f}", FUNCION_ETIQUETA[f]) for f in funciones if f in FUNCION_ETIQUETA]
+    if previo and previo != "fin":
+        opts.append(opcion("fn:seguir", "Seguir donde iba"))
+    return preguntar("enrutar", ev + [bot(intro)], opts, campo="funcion", extra={"retomar": previo, "traza": traza})
+
+
+def _despachar(s: Estado, fn: str, ev: list, traza: list, res: dict | None = None) -> dict:
+    """Lleva a la persona a la función que pidió, o la devuelve al paso en que iba."""
+    modo = s.get("modo", "pedir")
+    previo = _paso_previo(s)
+    traza = traza + [f"enrutador → {fn}"]
+    t = texto(s.get("entrada"))
+    if fn in FUNCION_TEXTO:
+        return _retomar(s, ev + [bot(FUNCION_TEXTO[fn])], traza)
+    if fn == "programas":
+        return _retomar(s, ev + [bot(conocimiento.resumen_programas(_ciudad(s)))], traza + ["programas abiertos (BD)"])
+    if fn == "pedir" or fn == "registrarme":
+        en_curso = modo == "pedir" and previo and previo not in ("fin", "volver_solicitud") and \
+            (fn == "pedir" or (previo in NODOS_REGISTRO and previo != "ya_registrado"))
+        if en_curso:
+            return _retomar(s, ev + [bot("Sí, en eso estamos. Sigamos.")], traza)
+        if fn == "registrarme" and not (s.get("ctx") or {}).get("negocios"):
+            return {"modo": "pedir", "esperando": "narrar", "entrada": None, "sig": "narrar", "traza": traza,
+                    "eventos": ev + [bot("Listo, registremos tu negocio.")]}
+        return {"modo": "pedir", "esperando": None, "entrada": None, "sig": "inicio_pedir", "eventos": ev,
+                "traza": traza}
+    if fn == "reportar":
+        if modo == "reportar" and previo and previo != "fin":
+            if previo == "contar" and t and res:
+                return {"sig": "contar", "esperando": "contar", "entrada": {"texto": t, "ia": res}, "eventos": ev,
+                        "traza": traza}
+            return _retomar(s, ev + [bot("Sí, en eso estamos. Sigamos con tu reporte.")], traza)
+        flags = dict(s.get("flags") or {})
+        if modo == "pedir" and previo and previo not in ("fin", "ya_registrado"):
+            flags["volver"] = True
+        cuenta = t and res and ((res.get("reporte") or {}).get("kind"))
+        ev = ev + [bot("Te ayudo a reportarlo. Puede ser anónimo." + (" Tu solicitud queda guardada."
+                                                                      if flags.get("volver") else ""))]
+        return {"modo": "reportar", "flags": flags, "r": {}, "esperando": "contar", "eventos": ev, "traza": traza,
+                "entrada": {"texto": t, "ia": res} if cuenta else None, "sig": "contar"}
+    return _retomar(s, ev, traza)
+
+
+def enrutar(s: Estado) -> dict:
+    """Una llamada al modelo por turno de texto: responde el paso, pregunta o cambia de tema."""
+    e = s.get("entrada") or {}
+    t = texto(e)
+    en_menu = s.get("esperando") == "enrutar"
+    opts = s.get("opts") or []
+    if en_menu:
+        v = boton(e).get("valor") if not t else cat.opcion_por_texto(t, opts) if _coincide_exacto(t, opts) else None
+        if isinstance(v, str) and v.startswith("fn:"):
+            return _despachar(s, v[3:], [], [])
+        if not t:
+            return _retomar(s, [], [])
+    res = interpretar(t, _paso(s), _ciudad(s)) if settings.chat_llm_on else None
+    if res is None:
+        if en_menu:
+            return _menu(s, PRINCIPALES, "Elige una de estas opciones:", [], ["modelo: sin respuesta → menú"])
+        return {"sig": _destino(s), "entrada": {**e, "ia": {}}, "traza": ["modelo: sin respuesta → reglas"]}
+
+    intencion = res.get("intencion", "otro")
+    resp = (res.get("respuesta") or "").strip()
+    if intencion == "responde_paso" and "?" in t and resp and not _extrajo(res):
+        intencion = "pregunta"  # en pasos de texto libre, una pregunta no es la respuesta
+    conf = res.get("confianza", "alta")
+    funcion = res.get("funcion")
+    traza = [f"modelo: intención={intencion}, confianza={conf}" + (f", función={funcion}" if funcion else "")]
+    if (res.get("negocio") or {}).get("amenaza") or (res.get("reporte") or {}).get("amenaza"):
+        return {"sig": "emergencia", "traza": traza + ["modelo: amenaza → se dejan de hacer preguntas"]}
+
+    if en_menu:
+        v = opcion_del_modelo(res, opts, False)
+        if isinstance(v, str) and v.startswith("fn:"):
+            return _despachar(s, v[3:], [], traza, res)
+    elif intencion == "responde_paso" and s.get("esperando"):
+        if opts and conf != "alta" and opcion_del_modelo(res, opts, bool(s.get("multi"))) is None:
+            elegidas = {_clave(x) for x in res.get("candidatas") or []}
+            cands = [o for o in opts if _clave(o["valor"]) in elegidas]
+            if 2 <= len(cands) <= 4:
+                return preguntar(s["esperando"], [bot(resp or "¿Cuál de estas se parece más a lo que dices?")],
+                                 cands, multiple=bool(s.get("multi")), extra={"traza": traza + ["pregunta aclaratoria"]})
+        return {"sig": s["esperando"], "entrada": {**e, "ia": {**res, "intencion": "responde_paso"}},
+                "traza": traza}
+
+    if funcion and funcion != "informacion" and (intencion == "cambia_tema" or
+                                                 (intencion == "pregunta" and conf == "alta")):
+        if conf == "alta":
+            return _despachar(s, funcion, [], traza, res)
+        if conf == "media":
+            probables = [f for f in res.get("funciones_probables") or [] if f in FUNCION_ETIQUETA][:3] or [funcion]
+            return _menu(s, probables, "¿Quieres decir alguna de estas?", [], traza)
+    if resp and intencion in ("pregunta", "otro"):
+        return _retomar(s, [bot(resp)], traza)
+    # Ambiguo («ayuda», «no sé»): una frase de lo que se puede hacer y las opciones principales.
+    probables = [f for f in res.get("funciones_probables") or [] if f in FUNCION_ETIQUETA]
+    funciones = list(dict.fromkeys(probables + PRINCIPALES))[:4]
+    intro = resp or "Puedo ayudarte a ver tus apoyos, pedir uno, reportar algo irregular o ver las ayudas abiertas."
+    if not intro.endswith("?"):
+        intro += " ¿Qué quieres hacer?"
+    return _menu(s, funciones, intro, [], traza)
 
 
 # --- Modo 1: pedir un apoyo ------------------------------------------------------------------
@@ -206,7 +437,7 @@ def narrar(s: Estado) -> dict:
         return preguntar("narrar", [progreso(1), bot("¿Qué vendías y dónde?",
                                                      "Por ejemplo: vendía jugos en un carrito en el centro de Pereira")])
     t = texto(e)
-    campos, fuente = extraer_negocio(t)
+    campos, fuente = extraer_negocio(t, e.get("ia"))
     traza = [f"{fuente}: extraer_negocio → { {k: v for k, v in campos.items() if v} }"]
     flags = dict(s.get("flags") or {})
     if campos.get("irregularidad") and not flags.get("ofrecido"):
@@ -462,7 +693,7 @@ def contar(s: Estado) -> dict:
     if e is None or not texto(e):
         return preguntar("contar", [bot("Cuéntame qué pasó, con tus palabras. No necesitas dar tu nombre.")])
     t = texto(e)
-    campos, fuente = estructurar_reporte(t)
+    campos, fuente = estructurar_reporte(t, e.get("ia"))
     r = dict(s.get("r") or {})
     r["story"] = (r.get("story", "") + "\n" + t).strip()[:4000]
     pend = []
@@ -600,7 +831,7 @@ def emergencia(s: Estado) -> dict:
 # --- Construcción ----------------------------------------------------------------------------
 
 NODOS = {f.__name__: f for f in (
-    guardia, inicio_pedir, ya_registrado, identificado, elegir_negocio, narrar, completar, anote_negocio, corregir,
+    guardia, enrutar, inicio_pedir, ya_registrado, identificado, elegir_negocio, narrar, completar, anote_negocio, corregir,
     perdidas_registro, rango, registro, perdidas_solicitud, apoyo, relato, resumen, ofrecer_reporte, fin,
     inicio_reportar, contar_mas, contar, anote_reporte, faltan_reporte, anonimo, resumen_reporte, volver_solicitud,
     emergencia,
@@ -633,6 +864,8 @@ def turno(estado: dict | None, modo: str, entrada: dict | None, ctx: dict | None
     elif ctx:
         base["ctx"] = {**(base.get("ctx") or {}), **ctx}
     base.update(entrada=entrada, eventos=[], traza=[], sig=None)
+    if entrada is None and settings.chat_llm_on:
+        conocimiento.precalentar()  # el primer texto no espera la consulta de programas
     out = GRAFO.invoke(base, {"recursion_limit": 60})
     return {
         "eventos": out.get("eventos", []),

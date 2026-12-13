@@ -111,3 +111,86 @@ def test_estado_alterado_se_rechaza():
 
 def test_redactar_quita_documentos_y_correos():
     assert redactar("mi cédula es 1088000202 y mi correo a@b.co") == "mi cédula es [NÚMERO] y mi correo [CORREO]"
+
+
+# --- Con el modelo simulado (sin llamar a Gemini ni a la BD) -----------------------------------
+
+from app.services.chat import conocimiento, modelo  # noqa: E402
+
+PROGRAMAS = [{"nombre": "Reactívate Pereira – Capital de trabajo", "entidad": "Alcaldía de Pereira",
+              "tipos": ["Capital de trabajo"], "monto": "$ 1.000.000", "cupos": 1500, "disponibles": 1500,
+              "ciudades": ["Pereira"], "cobertura": "Todo el municipio", "hasta": "31/03/2027"}]
+
+
+@pytest.fixture
+def con_modelo(monkeypatch):
+    """Activa el modelo y reemplaza la llamada a Gemini por una respuesta fija."""
+    monkeypatch.setattr(settings, "CHAT_LLM_ENABLED", True)
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "clave-de-prueba")
+    monkeypatch.setattr(conocimiento, "programas", lambda: PROGRAMAS)
+    monkeypatch.setattr(conocimiento, "precalentar", lambda: None)
+    llamadas = []
+
+    def simular(**turno):
+        def _generar(system, contents, schema, max_tokens=1000):
+            llamadas.append({"system": system, "contents": contents})
+            return None if turno.get("falla") else modelo.Turno(**turno)
+        monkeypatch.setattr(modelo, "_generar", _generar)
+        return llamadas
+
+    return simular
+
+
+def bots(out):
+    return [e["texto"] for e in out["eventos"] if e["tipo"] == "bot"]
+
+
+def test_pregunta_al_inicio_responde_y_repite_el_paso(con_modelo):
+    llamadas = con_modelo(intencion="pregunta", funcion="informacion",
+                          respuesta="EmpatIA te ayuda a pedir apoyos, pero no los paga.")
+    out = turnos("pedir", [None, "¿y ustedes qué hacen?"])
+    assert bots(out) == ["EmpatIA te ayuda a pedir apoyos, pero no los paga.", "¿Ya registraste tu negocio en EmpatIA?"]
+    assert out["esperando"] == "ya_registrado" and tipo(out, "opciones")
+    assert out["traza"][0].startswith("modelo: intención=pregunta")
+    assert len(llamadas) == 1 and "Reactívate Pereira" in llamadas[0]["system"]  # anclado a programas reales
+
+
+def test_respuesta_con_palabras_a_un_paso_de_botones_avanza(con_modelo):
+    con_modelo(intencion="responde_paso", opcion="no")
+    out = turnos("pedir", [None, "pues la verdad todavía no lo he hecho"])
+    assert out["esperando"] == "narrar"
+
+
+def test_que_ayudas_hay_responde_con_programas_de_la_bd(con_modelo):
+    con_modelo(intencion="cambia_tema", funcion="programas", confianza="alta")
+    out = turnos("pedir", [None, "¿de qué ayudas me hablas?"])
+    assert "Reactívate Pereira" in bots(out)[0] and "$ 1.000.000" in bots(out)[0]
+    assert out["esperando"] == "ya_registrado"
+
+
+def test_texto_ambiguo_muestra_opciones_y_se_puede_volver(con_modelo):
+    con_modelo(intencion="cambia_tema", confianza="baja", funciones_probables=["consultar", "pedir"])
+    out = turnos("pedir", [None, "ayuda"])
+    valores = [o["valor"] for o in tipo(out, "opciones")["opciones"]]
+    assert out["esperando"] == "enrutar" and valores[:2] == ["fn:consultar", "fn:pedir"] and "fn:seguir" in valores
+    out = turnos("pedir", [None, "ayuda", {"valor": "fn:seguir"}])
+    assert out["esperando"] == "ya_registrado"
+
+
+def test_cambiar_a_reportar_pasa_el_relato_sin_otra_llamada(con_modelo):
+    llamadas = con_modelo(intencion="cambia_tema", funcion="reportar", confianza="alta", reporte={"kind": "cobro"})
+    out = turnos("pedir", [None, "un man de la junta me pidió plata"])
+    assert out["esperando"] == "anote_reporte" and tipo(out, "anote")["campos"] == {"kind": "cobro"}
+    assert len(llamadas) == 1
+
+
+def test_si_el_modelo_falla_siguen_las_reglas(con_modelo):
+    con_modelo(falla=True)
+    out = turnos("pedir", [None, "¿de qué ayudas me hablas?"])
+    assert bots(out) == ["No encontré esa opción. Toca uno de los botones."]
+
+
+def test_el_modelo_no_recibe_documentos(con_modelo):
+    llamadas = con_modelo(intencion="otro", respuesta="Tus datos van en los campos de arriba.")
+    turnos("pedir", [None, "mi cédula es 1088000202"])
+    assert "1088000202" not in llamadas[0]["contents"] and "[NÚMERO]" in llamadas[0]["contents"]
