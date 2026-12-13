@@ -1,6 +1,6 @@
 """Exporta los datos SINTÉTICOS a CSV para revisión local (backend/data/export/, ignorado por git).
 
-- comunas.csv: catálogo de comunas con centroide y geometría WKT (todas: el catálogo no tiene personas).
+- comunas.csv: catálogo de comunas con centroide (sin polígonos) (todas: el catálogo no tiene personas).
 - comerciantes.csv: unidades productivas sintéticas con documento y nombre descifrados de la bóveda.
 - entregas.csv: entregas sintéticas con documento descifrado.
 
@@ -31,8 +31,7 @@ EXPORT_DIR = BACKEND_DIR / "data" / "export"
 
 COMUNAS_SQL = """
     SELECT c.id, m.name AS municipio, c.municipality_code, c.name, c.is_synthetic,
-           round(ST_Y(c.centroid)::numeric, 6) AS lat, round(ST_X(c.centroid)::numeric, 6) AS lon,
-           ST_AsText(c.geom) AS wkt
+           round(ST_Y(c.centroid)::numeric, 6) AS lat, round(ST_X(c.centroid)::numeric, 6) AS lon
     FROM comuna c JOIN municipality m ON m.divipola_code = c.municipality_code
     ORDER BY c.municipality_code, c.code
 """
@@ -95,9 +94,8 @@ def main() -> int:
     print(f"Exportando a {EXPORT_DIR.relative_to(BACKEND_DIR)}/")
     write_csv(
         EXPORT_DIR / "comunas.csv",
-        ["id", "municipio", "codigo_divipola", "nombre", "is_synthetic", "centroid_lat", "centroid_lon",
-         "geom_wkt"],
-        [[r.id, r.municipio, r.municipality_code, r.name, r.is_synthetic, r.lat, r.lon, r.wkt]
+        ["id", "municipio", "codigo_divipola", "nombre", "is_synthetic", "centroid_lat", "centroid_lon"],
+        [[r.id, r.municipio, r.municipality_code, r.name, r.is_synthetic, r.lat, r.lon]
          for r in comunas],
     )
 
