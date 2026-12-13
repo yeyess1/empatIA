@@ -1,6 +1,7 @@
 import { DEMO_FOLIOS, MOCK_PEOPLE } from "@/lib/mocks";
 import { nowIso, SUPPORT_LABEL } from "@/lib/format";
 import type { Certificate, CitizenSession, CitizenSpace, Report, SupportRequest } from "@/types";
+import { mockDashboard } from "./mock-dashboard";
 import { mockEntityRepository } from "./mock-entity";
 import { changesFor, delay, readStore, updateStore } from "./mock-store";
 import type { Repository } from "./repository";
@@ -44,7 +45,11 @@ function buildSpace(number: string): CitizenSpace {
   space.requests.unshift(...changes.requests);
   space.reports.unshift(...changes.reports);
   space.deliveries = space.deliveries.map((d) =>
-    changes.disputed.includes(d.folio) ? { ...d, state: "en_disputa" } : d,
+    changes.disputed.includes(d.folio)
+      ? { ...d, state: "en_disputa" }
+      : changes.confirmed?.includes(d.folio)
+        ? { ...d, state: "confirmada" }
+        : d,
   );
   return space;
 }
@@ -84,6 +89,15 @@ export const mockRepository: Repository = {
     const certificate: Certificate = { kind: "reporte", folio, issuedAt: nowIso(), title: `No recibí ${deliveryFolio}` };
     saveCertificate(certificate);
     return certificate;
+  },
+
+  async confirmDelivery(token, deliveryFolio) {
+    await delay();
+    const number = numberFromToken(token);
+    updateStore((store) => {
+      const changes = changesFor(store, number);
+      changes.confirmed = [...(changes.confirmed ?? []), deliveryFolio];
+    });
   },
 
   async register(input) {
@@ -190,6 +204,11 @@ export const mockRepository: Repository = {
       }
     }
     return null;
+  },
+
+  async getDashboard(filters) {
+    await delay();
+    return mockDashboard(filters);
   },
 
   ...mockEntityRepository,

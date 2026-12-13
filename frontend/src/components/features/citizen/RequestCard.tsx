@@ -19,7 +19,7 @@ export function RequestCard({ request }: { request: SupportRequest }) {
 
   return (
     <Receipt folio={request.folio} labelledBy={titleId}>
-      <h3 id={titleId} className="text-lg font-semibold">{SUPPORT_LABEL[request.supportType]}</h3>
+      <h3 id={titleId} className="text-lg font-semibold">{request.supportLabel ?? SUPPORT_LABEL[request.supportType]}</h3>
       <Status value={status} className="mt-1" />
 
       {status === "no_entregado" ? (

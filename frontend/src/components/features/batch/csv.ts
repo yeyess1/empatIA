@@ -3,10 +3,10 @@
 import type { BatchRowIssue } from "@/types/entity";
 
 export const TEMPLATE_HEADERS = [
-  "tipo_documento", "numero_documento", "tipo_apoyo", "valor", "fecha_entrega", "municipio", "comuna", "programa",
+  "tipo_documento", "numero_documento", "tipo_apoyo", "valor", "fecha_entrega", "municipio", "zona", "comuna", "programa",
 ];
 
-const TEMPLATE_EXAMPLE = ["CC", "1088000000", "transferencia", "1000000", "2026-09-15", "Pereira", "Centro", "Reactivación Pereira"];
+const TEMPLATE_EXAMPLE = ["CC", "1088000000", "Capital de trabajo", "1000000", "2026-09-15", "Pereira", "Urbana", "Centro", "Reactívate Pereira – Capital de trabajo"];
 
 export function downloadCsv(fileName: string, rows: string[][]): void {
   // BOM para que Excel abra bien las tildes; separador ; (configuración regional de Colombia).

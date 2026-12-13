@@ -44,6 +44,15 @@ export function MySpace({ session }: { session: CitizenSession }) {
     [session.token],
   );
 
+  const confirm = useCallback(
+    async (folio: string) => {
+      const { repo } = await import("@/lib/data");
+      await repo.confirmDelivery(session.token, folio);
+      setLoad({ status: "ready", space: await repo.getSpace(session.token) });
+    },
+    [session.token],
+  );
+
   if (load.status === "loading") return <Notice tone="loading" title="Buscando tus apoyos…" />;
   if (load.status === "error") {
     return (
@@ -67,7 +76,7 @@ export function MySpace({ session }: { session: CitizenSession }) {
         { id: "reportes", label: "Mis reportes", count: space.reports.length || undefined },
       ]}
     >
-      {tab === "apoyos" ? <SpaceSupports space={space} onDispute={dispute} /> : <ReportList reports={space.reports} />}
+      {tab === "apoyos" ? <SpaceSupports space={space} onDispute={dispute} onConfirm={confirm} /> : <ReportList reports={space.reports} />}
     </SpaceTabs>
   );
 }

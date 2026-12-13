@@ -8,10 +8,11 @@ import { RequestCard } from "./RequestCard";
 interface SpaceSupportsProps {
   space: CitizenSpace;
   onDispute: (folio: string) => Promise<string>;
+  onConfirm: (folio: string) => Promise<void>;
 }
 
 /** Pestaña «Mis apoyos»: entregas y solicitudes, o un estado vacío útil. */
-export function SpaceSupports({ space, onDispute }: SpaceSupportsProps) {
+export function SpaceSupports({ space, onDispute, onConfirm }: SpaceSupportsProps) {
   const empty = space.deliveries.length === 0 && space.requests.length === 0;
   const registered = space.businesses.length > 0;
 
@@ -39,7 +40,7 @@ export function SpaceSupports({ space, onDispute }: SpaceSupportsProps) {
     <ul className="flex flex-col gap-4">
       {space.deliveries.map((delivery) => (
         <li key={delivery.folio}>
-          <DeliveryCard delivery={delivery} onDispute={onDispute} />
+          <DeliveryCard delivery={delivery} onDispute={onDispute} onConfirm={onConfirm} />
         </li>
       ))}
       {space.requests.map((request) => (

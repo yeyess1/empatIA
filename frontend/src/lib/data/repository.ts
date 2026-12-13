@@ -18,6 +18,7 @@ import type {
   EntityHome,
   EntitySession,
 } from "@/types/entity";
+import type { Dashboard, DashboardFilters } from "@/types/dashboard";
 
 export interface ConsultResult {
   session: CitizenSession;
@@ -30,6 +31,8 @@ export interface Repository {
   consult(input: IdentityInput): Promise<ConsultResult | null>;
   getSpace(token: string): Promise<CitizenSpace>;
   disputeDelivery(token: string, deliveryFolio: string): Promise<Certificate>;
+  /** «Sí lo recibí»: la entrega pasa a confirmada (CU-C05). */
+  confirmDelivery(token: string, deliveryFolio: string): Promise<void>;
   register(input: RegistrationInput): Promise<{ certificate: Certificate; session: CitizenSession }>;
   submitRequest(input: RequestInput): Promise<Certificate>;
   createReport(input: ReportInput): Promise<Certificate>;
@@ -39,6 +42,10 @@ export interface Repository {
   entityLogin(email: string, password: string): Promise<EntitySession | null>;
   entityDemoLogin(role: DemoRole): Promise<EntitySession>;
   getEntityHome(): Promise<EntityHome>;
-  previewBatch(file: { name: string; headers?: string[] }): Promise<BatchPreview>;
+  /** `file` es el archivo real (la API lo recibe multipart); sin él se usa el archivo de ejemplo. */
+  previewBatch(file: { name: string; headers?: string[]; file?: File }): Promise<BatchPreview>;
   confirmBatch(batchId: string, decisions: DuplicateDecision[]): Promise<BatchResult>;
+
+  // Tablero público (Módulo 4 · Flujo 7)
+  getDashboard(filters: DashboardFilters): Promise<Dashboard>;
 }

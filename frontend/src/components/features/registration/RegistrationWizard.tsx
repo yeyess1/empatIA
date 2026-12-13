@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Store } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Steps } from "@/components/ui/Steps";
+import { ApiError } from "@/lib/api/client";
 import { readRegistrationDraft, saveRegistrationDraft, type RegistrationDraft } from "@/lib/drafts";
 import { saveCitizenSession } from "@/lib/session";
 import { EMPTY_IDENTITY, validateIdentity, type IdentityValue } from "../citizen/IdentityFields";
@@ -27,6 +28,7 @@ export function RegistrationWizard() {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<RegErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => saveRegistrationDraft(draft), [draft]);
 
@@ -75,7 +77,9 @@ export function RegistrationWizard() {
       saveCitizenSession(session);
       saveRegistrationDraft(null);
       router.push(`/constancia/${certificate.folio}`);
-    } catch {
+    } catch (error) {
+      // Los mensajes de la API ya vienen en español (p. ej. «Ya tienes una solicitud abierta…»).
+      setProblem(error instanceof ApiError && error.status >= 400 && error.status < 500 ? error.message : null);
       setStatus("error");
     }
   }
@@ -100,7 +104,7 @@ export function RegistrationWizard() {
         {draft.step === 4 && <RegStepLoss {...stepProps} />}
         {draft.step === 5 && <RegStepConsent draft={draft} consent={consent} onConsent={(v) => { setConsent(v); setErrors({}); }} errors={errors} />}
       </div>
-      {status === "error" && <p role="alert" className="mt-4 font-semibold text-danger">No pudimos registrarte. Tu borrador sigue guardado: intenta de nuevo.</p>}
+      {status === "error" && <p role="alert" className="mt-4 font-semibold text-danger">{problem ?? "No pudimos registrarte. Tu borrador sigue guardado: intenta de nuevo."}</p>}
       <Button
         className="mt-6"
         block

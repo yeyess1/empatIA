@@ -62,5 +62,5 @@ export function lossLabel(value: Loss): string {
 }
 
 export function modalityLabel(value?: Modality): string {
-  return MODALITY_OPTIONS.find((o) => o.value === value)?.label ?? "Formal";
+  return MODALITY_OPTIONS.find((o) => o.value === value)?.label ?? "Informal";
 }

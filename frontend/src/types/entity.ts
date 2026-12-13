@@ -10,6 +10,8 @@ export interface EntitySession {
   onBehalfOf?: string; // «Encargada de Alcaldía de Pereira»
   agreement?: { number: string; validUntil: string };
   kind: "entidad" | "control" | "admin";
+  /** Access token de Supabase Auth (solo con la API real). */
+  token?: string;
 }
 
 export type AttentionKind = "solicitudes" | "duplicados" | "disputas" | "convenio" | "vencimiento";
@@ -38,6 +40,7 @@ export type BatchField =
   | "valor"
   | "fecha_entrega"
   | "municipio"
+  | "zona"
   | "comuna"
   | "programa"
   | "ignorar";

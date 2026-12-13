@@ -8,6 +8,7 @@ const FIELD_LABEL: Record<BatchField, string> = {
   valor: "Valor",
   fecha_entrega: "Fecha de entrega",
   municipio: "Municipio",
+  zona: "Zona (urbana o rural)",
   comuna: "Comuna",
   programa: "Programa",
   ignorar: "No usar esta columna",

@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Download, FileSpreadsheet, Upload } from "lucide
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Steps } from "@/components/ui/Steps";
+import { ApiError } from "@/lib/api/client";
 import type { BatchField, BatchPreview, BatchResult, DuplicateDecision } from "@/types/entity";
 import { BatchColumns, duplicatedFields } from "./BatchColumns";
 import { BatchDone } from "./BatchDone";
@@ -31,10 +32,10 @@ export function BatchUpload() {
     try {
       const headers = file ? await readCsvHeaders(file) : undefined;
       const { repo } = await import("@/lib/data");
-      setPreview(await repo.previewBatch({ name, headers }));
+      setPreview(await repo.previewBatch({ name, headers, file }));
       setStep(2);
-    } catch {
-      setProblem("No pudimos leer el archivo. Intenta de nuevo.");
+    } catch (error) {
+      setProblem(error instanceof ApiError ? error.message : "No pudimos leer el archivo. Intenta de nuevo.");
     } finally {
       setPending(false);
     }
@@ -53,8 +54,8 @@ export function BatchUpload() {
       const { repo } = await import("@/lib/data");
       setResult(await repo.confirmBatch(preview.batchId, final));
       setStep(4);
-    } catch {
-      setProblem("No pudimos registrar el lote. Intenta de nuevo.");
+    } catch (error) {
+      setProblem(error instanceof ApiError ? error.message : "No pudimos registrar el lote. Intenta de nuevo.");
     } finally {
       setPending(false);
     }
@@ -73,7 +74,7 @@ export function BatchUpload() {
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-border bg-surface p-5">
             <h2 className="font-semibold">1. Descarga la plantilla</h2>
-            <p className="mt-1 text-sm text-muted">Columnas en orden: documento, tipo de apoyo, valor, fecha, municipio, comuna y programa.</p>
+            <p className="mt-1 text-sm text-muted">Columnas en orden: documento, tipo de apoyo, valor, fecha, municipio, zona, comuna y programa.</p>
             <Button variant="secondary" className="mt-4" onClick={downloadTemplate} icon={<Download aria-hidden className="size-5" />}>Descargar plantilla</Button>
           </section>
           <section className="rounded-xl border border-border bg-surface p-5">

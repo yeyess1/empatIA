@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CircleAlert, Eye, EyeOff, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { describedBy, Field, Input } from "@/components/ui/Field";
+import { ApiError } from "@/lib/api/client";
 import { saveEntitySession } from "@/lib/session";
 import type { DemoRole, EntitySession } from "@/types/entity";
 
@@ -35,8 +36,8 @@ export function LoginForm() {
       }
       saveEntitySession(session);
       router.push("/entidades/inicio");
-    } catch {
-      setMessage("No pudimos iniciar sesión. Intenta de nuevo.");
+    } catch (error) {
+      setMessage(error instanceof ApiError ? error.message : "No pudimos iniciar sesión. Intenta de nuevo.");
     } finally {
       setPending(null);
     }

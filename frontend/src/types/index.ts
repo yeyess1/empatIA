@@ -15,7 +15,7 @@ export type SupportType =
   | "auxilio_arriendo"
   | "mercado";
 
-export type DeliveryState = "vigente" | "en_disputa" | "cancelada";
+export type DeliveryState = "vigente" | "confirmada" | "en_disputa" | "cancelada";
 
 export interface Delivery {
   folio: string; // ENT-2026-004512
@@ -24,6 +24,8 @@ export interface Delivery {
   entity: string;
   date: IsoDate;
   state: DeliveryState;
+  /** Etiqueta que manda la API («Capital de trabajo»); si falta se usa SUPPORT_LABEL. */
+  supportLabel?: string;
 }
 
 /** Estados internos de la solicitud (spec · Modelo de datos). */
@@ -54,6 +56,7 @@ export interface SupportRequest {
   reviewingEntity: string;
   timeline: TimelineStep[];
   reason?: string; // motivo si no se entregará
+  supportLabel?: string; // etiqueta de la API, más fiel que SUPPORT_LABEL
 }
 
 export type ReportStage = "recibido" | "en_revision" | "remitido" | "cerrado";

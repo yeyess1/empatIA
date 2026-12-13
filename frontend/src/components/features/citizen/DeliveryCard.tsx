@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { MessageSquareText } from "lucide-react";
+import { Check, MessageSquareText } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Receipt } from "@/components/ui/Receipt";
 import { Seal } from "@/components/ui/Seal";
@@ -14,31 +14,34 @@ import type { Delivery } from "@/types";
 interface DeliveryCardProps {
   delivery: Delivery;
   onDispute: (folio: string) => Promise<string>; // devuelve el folio del reporte
+  onConfirm: (folio: string) => Promise<void>; // «Sí lo recibí» (CU-C05)
 }
 
-/** Apoyo entregado: tipo, valor, entidad, fecha, «Recibido» y el botón «No lo recibí». */
-export function DeliveryCard({ delivery, onDispute }: DeliveryCardProps) {
-  const [pending, setPending] = useState(false);
+/** Apoyo entregado: tipo, valor, entidad, fecha, «Recibido» y los botones «Sí lo recibí» / «No lo recibí». */
+export function DeliveryCard({ delivery, onDispute, onConfirm }: DeliveryCardProps) {
+  const [pending, setPending] = useState<"confirm" | "dispute" | null>(null);
   const [reportFolio, setReportFolio] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const disputed = delivery.state === "en_disputa";
+  const confirmed = delivery.state === "confirmada";
   const titleId = `entrega-${delivery.folio}`;
 
-  async function dispute() {
-    setPending(true);
+  async function run(kind: "confirm" | "dispute") {
+    setPending(kind);
     setFailed(false);
     try {
-      setReportFolio(await onDispute(delivery.folio));
+      if (kind === "dispute") setReportFolio(await onDispute(delivery.folio));
+      else await onConfirm(delivery.folio);
     } catch {
       setFailed(true);
     } finally {
-      setPending(false);
+      setPending(null);
     }
   }
 
   return (
     <Receipt folio={delivery.folio} corner={<Seal variant="entregado" size="sm" />} labelledBy={titleId}>
-      <h3 id={titleId} className="text-lg font-semibold">{SUPPORT_LABEL[delivery.supportType]}</h3>
+      <h3 id={titleId} className="text-lg font-semibold">{delivery.supportLabel ?? SUPPORT_LABEL[delivery.supportType]}</h3>
       <p className="tabular mt-1 text-3xl">{formatMoney(delivery.amount)}</p>
       <p className="mt-1 text-muted">{delivery.entity}</p>
       <div className="mt-2 flex items-center justify-between gap-3">
@@ -66,12 +69,21 @@ export function DeliveryCard({ delivery, onDispute }: DeliveryCardProps) {
         </div>
       ) : (
         <>
-          <Button variant="secondary" block className="mt-4" pending={pending} pendingLabel="Enviando aviso…" onClick={dispute}>
+          {confirmed ? (
+            <p className="mt-4 flex items-center gap-2 font-semibold text-success" role="status">
+              <Check aria-hidden className="size-5" /> Confirmaste que lo recibiste.
+            </p>
+          ) : (
+            <Button block className="mt-4" pending={pending === "confirm"} pendingLabel="Confirmando…" disabled={pending !== null} onClick={() => void run("confirm")}>
+              Sí lo recibí
+            </Button>
+          )}
+          <Button variant="secondary" block className="mt-3" pending={pending === "dispute"} pendingLabel="Enviando aviso…" disabled={pending !== null} onClick={() => void run("dispute")}>
             No lo recibí
           </Button>
           {failed && (
             <p role="alert" className="mt-2 text-sm font-semibold text-danger">
-              No pudimos enviar el aviso. Intenta de nuevo.
+              No pudimos enviar tu respuesta. Intenta de nuevo.
             </p>
           )}
         </>

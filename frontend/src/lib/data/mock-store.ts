@@ -9,6 +9,7 @@ interface PersonChanges {
   requests: SupportRequest[];
   reports: Report[];
   disputed: string[]; // folios de entregas en disputa
+  confirmed?: string[]; // folios de entregas confirmadas («Sí lo recibí»)
 }
 
 interface DemoStore {
