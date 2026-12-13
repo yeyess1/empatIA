@@ -20,6 +20,31 @@
   --warning: #8a5a00; /* pendientes y alertas (5,4:1 sobre crema) */
   --danger: #b42318; /* errores de formulario */
   --focus: #1f3a52;
+
+  /*
+   * Datos del tablero (validados con el validador de paletas de dataviz, ver DESIGN.md).
+   * Escala del mapa: un solo tono (pizarra), de claro a oscuro, 5 clases.
+   */
+  --viz-seq-1: #8fb9e0;
+  --viz-seq-2: #6c9dca;
+  --viz-seq-3: #487fb0;
+  --viz-seq-4: #2a6290;
+  --viz-seq-5: #18456a;
+  --viz-data: #2a6da4; /* serie única: barras, medidores y 1.ª parte (texto blanco encima) */
+  --viz-data-2: #ca8837; /* 2.ª parte de una barra segmentada (texto grafito encima) */
+  --viz-track: #dbeaf8; /* riel de los medidores: paso claro de la misma rampa */
+  --viz-empty: #eae6dc; /* comuna con menos de 10 personas: cifra protegida */
+  /*
+   * Torta por entidad: 5 colores categóricos, uno fijo por entidad. Validados con --pairs all
+   * (peor par: ΔE 10,3 en daltonismo y 19,6 en visión normal). Arena, verde agua y lavanda quedan
+   * bajo 3:1 contra el blanco: por eso la leyenda siempre escribe nombre, cifra y porcentaje.
+   */
+  --viz-cat-1: #2a6da4;
+  --viz-cat-2: #ca8837;
+  --viz-cat-3: #883352;
+  --viz-cat-4: #39c3ae;
+  --viz-cat-5: #aa9df1;
+  --viz-cat-other: #8f897d; /* «Otras»: solo si hubiera más de 5 entidades */
 }
 
 @theme inline {
@@ -36,6 +61,10 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-viz-data: var(--viz-data);
+  --color-viz-data-2: var(--viz-data-2);
+  --color-viz-track: var(--viz-track);
+  --color-viz-empty: var(--viz-empty);
 
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-serif: var(--font-plex-serif), Georgia, serif;

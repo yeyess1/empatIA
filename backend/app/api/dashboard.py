@@ -14,7 +14,10 @@ from app.services import dashboard as svc
 
 router = APIRouter(prefix="/api/v1/tablero", tags=["tablero público"])
 
-_ERRORS = {404: {"description": "Municipio o entidad no encontrados"}, 422: {"description": "Tipo de apoyo no válido"}}
+_ERRORS = {
+    404: {"description": "Municipio, comuna o entidad no encontrados"},
+    422: {"description": "Tipo de apoyo no válido o comuna de otro municipio"},
+}
 
 
 def _scope(
@@ -22,9 +25,12 @@ def _scope(
     municipio: str | None = Query(None, description="Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)"),
     entidad: uuid.UUID | None = Query(None, description="Id de la entidad que entrega"),
     tipo: str | None = Query(None, description="Tipo de apoyo (p. ej. working_capital)"),
+    comuna: uuid.UUID | None = Query(
+        None, description="Id de la comuna. Acota indicadores, barras y programas; la tabla y el mapa siguen "
+                          "mostrando toda la ciudad. Sin municipio, se toma el de la comuna"),
 ) -> svc.Scope:
     try:
-        return svc.resolve_scope(db, municipio=municipio, entidad=entidad, tipo=tipo)
+        return svc.resolve_scope(db, municipio=municipio, entidad=entidad, tipo=tipo, comuna=comuna)
     except svc.DashboardError as exc:
         raise HTTPException(exc.status_code, detail=exc.message) from exc
 

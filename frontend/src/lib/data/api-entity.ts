@@ -6,13 +6,19 @@ import { passwordGrant, type PasswordGrant } from "@/lib/api/supabase-auth";
 import { localIso } from "@/lib/format";
 import { STORAGE_KEYS } from "@/lib/session";
 import type { AttentionItem, BatchField, BatchPreview, DemoRole, EntitySession } from "@/types/entity";
-import { dashboardFromApi, type ApiDashboard } from "./api-mappers";
+import { comunaMapFromApi, dashboardFromApi, type ApiComunaMap, type ApiDashboard } from "./api-mappers";
 import { demoBatchFile } from "./demo-batch";
 import type { Repository } from "./repository";
 
 type EntityPart = Pick<
   Repository,
-  "entityLogin" | "entityDemoLogin" | "getEntityHome" | "previewBatch" | "confirmBatch" | "getDashboard"
+  | "entityLogin"
+  | "entityDemoLogin"
+  | "getEntityHome"
+  | "previewBatch"
+  | "confirmBatch"
+  | "getDashboard"
+  | "getDashboardMap"
 >;
 
 interface ApiMyEntity {
@@ -174,8 +180,15 @@ export const apiEntityRepository: EntityPart = {
 
   async getDashboard(filters) {
     const d = await apiFetch<ApiDashboard>("/tablero", {
-      query: { municipio: filters.municipio, entidad: filters.entidad, tipo: filters.tipo },
+      query: { municipio: filters.municipio, entidad: filters.entidad, tipo: filters.tipo, comuna: filters.comuna },
     });
     return dashboardFromApi(d);
+  },
+
+  async getDashboardMap(filters) {
+    const d = await apiFetch<ApiComunaMap>("/tablero/mapa", {
+      query: { municipio: filters.municipio, entidad: filters.entidad, tipo: filters.tipo, comuna: filters.comuna },
+    });
+    return comunaMapFromApi(d);
   },
 };

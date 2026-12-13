@@ -16,7 +16,7 @@ import type {
   SupportType,
   Trade,
 } from "@/types";
-import type { Dashboard, DashboardBar, Metric } from "@/types/dashboard";
+import type { ComunaGeometry, ComunaMap, Dashboard, DashboardBar, Metric } from "@/types/dashboard";
 import { localIso } from "@/lib/format";
 
 export const SUPPORT_TO_API: Record<SupportType, string> = {
@@ -229,11 +229,22 @@ interface ApiBar {
 }
 export interface ApiDashboard {
   summary: string;
-  filters: { municipio?: string | null; entidad?: string | null; tipo?: string | null };
-  options: Record<"municipalities" | "entities" | "support_types", { value: string; label: string }[]>;
+  filters: {
+    municipio?: string | null;
+    municipio_name?: string | null;
+    entidad?: string | null;
+    entidad_name?: string | null;
+    tipo?: string | null;
+    comuna?: string | null;
+    comuna_name?: string | null;
+  };
+  options: Record<"municipalities" | "entities" | "support_types", { value: string; label: string }[]> & {
+    comunas?: { value: string; label: string }[];
+  };
   indicators: Record<
     | "people_supported"
     | "money_delivered_cop"
+    | "registered_total"
     | "registered_formal"
     | "registered_informal"
     | "registered_without_support"
@@ -253,7 +264,9 @@ export interface ApiDashboard {
   }[];
   comunas: {
     comuna_id: string;
+    code: string;
     name: string;
+    municipality_code: string;
     municipality_name: string;
     people_supported: Metric;
     amount_cop: Metric;
@@ -273,11 +286,23 @@ export function dashboardFromApi(d: ApiDashboard): Dashboard {
       municipio: d.filters.municipio ?? undefined,
       entidad: d.filters.entidad ?? undefined,
       tipo: d.filters.tipo ?? undefined,
+      comuna: d.filters.comuna ?? undefined,
     },
-    options: { municipalities: d.options.municipalities, entities: d.options.entities, supportTypes: d.options.support_types },
+    filterLabels: {
+      municipio: d.filters.municipio_name ?? undefined,
+      entidad: d.filters.entidad_name ?? undefined,
+      comuna: d.filters.comuna_name ?? undefined,
+    },
+    options: {
+      municipalities: d.options.municipalities,
+      entities: d.options.entities,
+      supportTypes: d.options.support_types,
+      comunas: d.options.comunas ?? [],
+    },
     indicators: {
       peopleSupported: i.people_supported,
       moneyDelivered: i.money_delivered_cop,
+      registeredTotal: i.registered_total,
       registeredFormal: i.registered_formal,
       registeredInformal: i.registered_informal,
       registeredWithoutSupport: i.registered_without_support,
@@ -298,7 +323,9 @@ export function dashboardFromApi(d: ApiDashboard): Dashboard {
     })),
     comunas: d.comunas.map((c) => ({
       id: c.comuna_id,
+      code: c.code,
       name: c.name,
+      municipalityCode: c.municipality_code,
       municipalityName: c.municipality_name,
       peopleSupported: c.people_supported,
       amount: c.amount_cop,
@@ -306,5 +333,43 @@ export function dashboardFromApi(d: ApiDashboard): Dashboard {
       registeredWithoutSupport: c.registered_without_support,
     })),
     privacyNote: d.privacy_note,
+  };
+}
+
+/* ---------- Mapa del tablero (GET /tablero/mapa) ---------- */
+
+export interface ApiComunaMap {
+  type: "FeatureCollection";
+  features: {
+    type: "Feature";
+    geometry: ComunaGeometry;
+    properties: {
+      comuna_id: string;
+      name: string;
+      municipality_code: string;
+      municipality_name: string;
+      people_supported: number | null;
+      amount_cop: number | null;
+      registered: number | null;
+      registered_without_support: number | null;
+      label: string;
+    };
+  }[];
+}
+
+export function comunaMapFromApi(d: ApiComunaMap): ComunaMap {
+  return {
+    features: d.features.map(({ geometry, properties: p }) => ({
+      id: p.comuna_id,
+      name: p.name,
+      municipalityCode: p.municipality_code,
+      municipalityName: p.municipality_name,
+      geometry,
+      peopleSupported: p.people_supported,
+      amount: p.amount_cop,
+      registered: p.registered,
+      registeredWithoutSupport: p.registered_without_support,
+      label: p.label,
+    })),
   };
 }

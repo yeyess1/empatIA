@@ -1337,6 +1337,25 @@
               "title": "Tipo"
             },
             "description": "Tipo de apoyo (p. ej. working_capital)"
+          },
+          {
+            "name": "comuna",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id de la comuna. Acota indicadores, barras y programas; la tabla y el mapa siguen mostrando toda la ciudad. Sin municipio, se toma el de la comuna",
+              "title": "Comuna"
+            },
+            "description": "Id de la comuna. Acota indicadores, barras y programas; la tabla y el mapa siguen mostrando toda la ciudad. Sin municipio, se toma el de la comuna"
           }
         ],
         "responses": {
@@ -1351,10 +1370,10 @@
             }
           },
           "404": {
-            "description": "Municipio o entidad no encontrados"
+            "description": "Municipio, comuna o entidad no encontrados"
           },
           "422": {
-            "description": "Tipo de apoyo no válido"
+            "description": "Tipo de apoyo no válido o comuna de otro municipio"
           }
         }
       }
@@ -1421,6 +1440,25 @@
               "title": "Tipo"
             },
             "description": "Tipo de apoyo (p. ej. working_capital)"
+          },
+          {
+            "name": "comuna",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id de la comuna. Acota indicadores, barras y programas; la tabla y el mapa siguen mostrando toda la ciudad. Sin municipio, se toma el de la comuna",
+              "title": "Comuna"
+            },
+            "description": "Id de la comuna. Acota indicadores, barras y programas; la tabla y el mapa siguen mostrando toda la ciudad. Sin municipio, se toma el de la comuna"
           }
         ],
         "responses": {
@@ -1435,10 +1473,10 @@
             }
           },
           "404": {
-            "description": "Municipio o entidad no encontrados"
+            "description": "Municipio, comuna o entidad no encontrados"
           },
           "422": {
-            "description": "Tipo de apoyo no válido"
+            "description": "Tipo de apoyo no válido o comuna de otro municipio"
           }
         }
       }
@@ -5554,6 +5592,33 @@
             "examples": [
               "Capital de trabajo"
             ]
+          },
+          "comuna": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna",
+            "description": "Id de la comuna aplicada"
+          },
+          "comuna_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna Name",
+            "examples": [
+              "Centro"
+            ]
           }
         },
         "type": "object",
@@ -7237,7 +7302,8 @@
               "$ref": "#/components/schemas/OptionOut"
             },
             "type": "array",
-            "title": "Entities"
+            "title": "Entities",
+            "description": "Solo las entidades que operan en el municipio o comuna elegidos (entregas o programas allí)"
           },
           "support_types": {
             "items": {
@@ -7245,6 +7311,14 @@
             },
             "type": "array",
             "title": "Support Types"
+          },
+          "comunas": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Comunas",
+            "description": "Comunas del municipio elegido; vacío si no se eligió municipio"
           }
         },
         "type": "object",
