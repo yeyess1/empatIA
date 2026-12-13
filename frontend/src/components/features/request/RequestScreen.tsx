@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MessagesSquare, RotateCw, Store } from "lucide-react";
+import { RotateCw, Store } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { CitizenShell } from "@/components/layout/CitizenShell";
@@ -70,10 +70,7 @@ function BusinessesLoader({ session }: { session: CitizenSession }) {
       <Notice
         title="Primero registra tu negocio"
         action={
-          <div className="flex w-full flex-col gap-3">
-            <ButtonLink href="/registro" block icon={<Store aria-hidden className="size-5" />}>Registrarme con el formulario</ButtonLink>
-            <ButtonLink href="/chat/pedir" prefetch={false} variant="secondary" block icon={<MessagesSquare aria-hidden className="size-5" />}>Registrarme con el chat</ButtonLink>
-          </div>
+          <ButtonLink href="/registro" block icon={<Store aria-hidden className="size-5" />}>Registrarme y pedir apoyo</ButtonLink>
         }
       >
         Para pedir un apoyo necesitamos saber de tu negocio. Es una sola vez y luego sigues con la solicitud.

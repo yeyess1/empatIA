@@ -25,7 +25,7 @@ export function ReportStepPrivacy({ draft, session, deliveries, targets, onChang
   const approxIso = toIsoDate(draft.approxDate);
   const entityName = targets.entities.find((e) => e.id === draft.entityId)?.name;
   const programName = targets.programs.find((p) => p.id === draft.programId)?.name;
-  const place = [draft.city, draft.comuna ? `Comuna ${draft.comuna}` : "", draft.neighborhood.trim()]
+  const place = [draft.city, draft.comuna, draft.neighborhood.trim()]
     .filter(Boolean)
     .join(" · ");
 

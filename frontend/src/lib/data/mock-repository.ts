@@ -208,6 +208,19 @@ export const mockRepository: Repository = {
     return certificate;
   },
 
+  async addReportDetails(input) {
+    await delay();
+    const stored = readStore().certificates[input.reportFolio];
+    const certificate: Certificate = stored ?? {
+      kind: "reporte",
+      folio: input.reportFolio,
+      issuedAt: nowIso(),
+      title: "Reporte de irregularidad",
+    };
+    saveCertificate(certificate);
+    return certificate;
+  },
+
   async getCertificate(folio) {
     await delay();
     const wanted = folio.trim().toUpperCase();

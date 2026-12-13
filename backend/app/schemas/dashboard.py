@@ -45,7 +45,8 @@ class FilterOptions(BaseModel):
 
 class Indicators(BaseModel):
     people_supported: Metric = Field(description="Personas distintas con al menos una entrega no cancelada")
-    money_delivered_cop: Metric
+    money_delivered_cop: Metric = Field(description="Suma solo de las entregas con valor (las en especie no suman)")
+    in_kind_deliveries: Metric = Field(description="Entregas en especie sin valor estimado, contadas aparte")
     registered_total: Metric = Field(description="Comerciantes registrados (no cambia con entidad ni tipo)")
     registered_formal: Metric
     registered_informal: Metric
@@ -60,6 +61,7 @@ class GroupBar(BaseModel):
     label: str
     people: Metric
     amount_cop: Metric
+    in_kind_deliveries: Metric = Field(description="Entregas en especie del grupo (no suman pesos)")
 
 
 class ProgramBudget(BaseModel):

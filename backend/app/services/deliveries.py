@@ -25,7 +25,7 @@ from app.models import (
 )
 from app.schemas.deliveries import DeliveryCreateIn
 from app.services.delivery_rules import (
-    NO_AGREEMENT_MESSAGE, amount_errors, consent_errors, delivery_date_errors, document_number_errors,
+    NO_AGREEMENT_MESSAGE, consent_errors, delivery_amount_errors, delivery_date_errors, document_number_errors,
     find_covering_agreement, legal_basis_for, program_errors, support_type_label, today_colombia,
 )
 from app.services.duplicates import find_previous_delivery
@@ -35,6 +35,9 @@ from app.services.labels import (
 )
 
 DUPLICATE_MESSAGE = "Esta persona ya recibió este tipo de apoyo."
+OTHER_SPEC_MAX = 80
+OTHER_DESCRIPTION_MAX = 500
+OTHER_UNIT_MAX = 60
 PENDING_REQUEST_STATUSES = ("received", "missing_evidence", "in_review", "info_pending")
 _FEMININE_HEADS = {"alcaldia", "alcaldía", "gobernación", "gobernacion", "secretaría", "secretaria", "unidad",
                    "agencia", "superintendencia", "contraloría", "procuraduría", "defensoría", "personería"}
@@ -163,8 +166,9 @@ def my_entity(db: Session, entity: Entity) -> dict[str, Any]:
 
 def entity_summary(db: Session, entity: Entity) -> dict[str, Any]:
     """Cifras de «Inicio de la entidad»."""
-    count, total = db.execute(
-        select(func.count(), func.coalesce(func.sum(Delivery.amount_cop), 0))
+    count, total, in_kind = db.execute(
+        select(func.count(), func.coalesce(func.sum(Delivery.amount_cop), 0),
+               func.count().filter(Delivery.in_kind.is_(True)))
         .where(Delivery.entity_id == entity.id, Delivery.status != "cancelled")
     ).one()
     alerts = dict(db.execute(
@@ -189,7 +193,8 @@ def entity_summary(db: Session, entity: Entity) -> dict[str, Any]:
         agreement = header_agreement(_active_agreements(db, entity), today_colombia())
         days = (agreement.valid_to - today_colombia()).days if agreement else None
     return {
-        "deliveries": count, "total_amount_cop": int(total), "active_programs": active_programs,
+        "deliveries": count, "total_amount_cop": int(total), "in_kind_deliveries": in_kind,
+        "active_programs": active_programs,
         "duplicates_avoided": alerts.get("cancelled", 0),
         "pending_duplicate_alerts": alerts.get("pending", 0),
         "open_disputes": open_disputes, "pending_requests": pending_requests,
@@ -275,6 +280,24 @@ def details_errors(support_type: str, details: dict[str, Any]) -> tuple[dict[str
     elif support_type == "tax_relief":
         need_text("tax", "Indique el impuesto del alivio tributario.")
         need_text("period", "Indique el periodo del alivio tributario.")
+    elif support_type == "other":
+        # «Otro»: qué se entregó (máx. 80), descripción (máx. 500) y unidad o cantidad (opcional).
+        for key, limit, missing, too_long in (
+            ("specification", OTHER_SPEC_MAX, "Indique qué apoyo entregó.",
+             f"El apoyo entregado debe tener máximo {OTHER_SPEC_MAX} caracteres."),
+            ("description", OTHER_DESCRIPTION_MAX, "Describa el apoyo que entregó.",
+             f"La descripción debe tener máximo {OTHER_DESCRIPTION_MAX} caracteres."),
+        ):
+            raw = d.get(key)
+            value = str(raw).strip() if isinstance(raw, (str, int, float)) and not isinstance(raw, bool) else ""
+            if not value:
+                errors.append(missing)
+            elif len(value) > limit:
+                errors.append(too_long)
+            else:
+                clean[key] = value
+        if (unit := _text(d, "unit")) is not None:
+            clean["unit"] = unit[:OTHER_UNIT_MAX]
     return clean, errors
 
 
@@ -319,7 +342,7 @@ def register_delivery(
 
     errors: list[str] = []
     errors += document_number_errors(data.doc_type, data.doc_number)
-    errors += amount_errors(data.amount_cop)
+    errors += delivery_amount_errors(data.support_type, data.amount_cop, data.in_kind)
     errors += delivery_date_errors(data.delivered_at, today)
 
     municipality = db.get(Municipality, data.municipality_code)
@@ -400,7 +423,8 @@ def register_delivery(
     delivery = Delivery(
         person_key=pk, beneficiary_kind=data.beneficiary_kind, entity_id=entity.id, program_id=program.id,
         agreement_id=agreement.id if agreement else None, support_type=data.support_type,
-        amount_cop=data.amount_cop, details=details, delivered_at=data.delivered_at,
+        amount_cop=None if data.in_kind else data.amount_cop, in_kind=data.in_kind,
+        details=details, delivered_at=data.delivered_at,
         municipality_code=data.municipality_code, zone=data.zone, comuna_id=data.comuna_id,
         neighborhood=(data.neighborhood or "").strip() or None,
         receipt_code=(data.receipt_code or "").strip() or None, legal_basis=basis, status="active",
@@ -417,6 +441,7 @@ def register_delivery(
 
     db.add(AuditLog(user_id=user.id, action="create_delivery", table_name="delivery", record_id=delivery.folio,
                     after={"support_type": delivery.support_type, "amount_cop": delivery.amount_cop,
+                           "in_kind": delivery.in_kind,
                            "program_id": str(program.id), "legal_basis": basis,
                            "duplicate_alert_id": str(alert.id) if alert else None}))
     if alert is not None and resolution is not None:
@@ -499,7 +524,7 @@ def list_deliveries(
             "id": d.id, "folio": d.folio, "document_masked": crypto.mask(doc_type, last4),
             "program_id": d.program_id, "program_name": program_name, "support_type": d.support_type,
             "support_type_label": support_type_label(d.support_type), "amount_cop": d.amount_cop,
-            "delivered_at": d.delivered_at, "municipality_name": muni.name, "comuna_name": comuna_name,
+            "in_kind": d.in_kind, "delivered_at": d.delivered_at, "municipality_name": muni.name, "comuna_name": comuna_name,
             "legal_basis": d.legal_basis, "status": d.status,
             "status_label": label(DELIVERY_STATUS_ENTITY_LABELS, d.status), "from_batch": d.batch_id is not None,
         }
@@ -525,7 +550,8 @@ def delivery_out(db: Session, entity: Entity, delivery: Delivery) -> dict[str, A
         "beneficiary_kind_label": label(BENEFICIARY_KIND_LABELS, d.beneficiary_kind),
         "program_id": d.program_id, "program_name": program_name,
         "support_type": d.support_type, "support_type_label": support_type_label(d.support_type),
-        "amount_cop": d.amount_cop, "delivered_at": d.delivered_at, "details": d.details or {},
+        "amount_cop": d.amount_cop, "in_kind": d.in_kind, "delivered_at": d.delivered_at,
+        "details": d.details or {},
         "department_name": muni.department_name, "municipality_code": muni.divipola_code,
         "municipality_name": muni.name, "zone": d.zone, "zone_label": label(ZONE_LABELS, d.zone),
         "comuna_id": d.comuna_id, "comuna_name": comuna_name, "neighborhood": d.neighborhood,

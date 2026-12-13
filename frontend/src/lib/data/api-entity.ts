@@ -43,7 +43,7 @@ const FIELDS: BatchField[] = [
   "tipo_documento", "numero_documento", "tipo_apoyo", "valor", "fecha_entrega", "municipio", "zona", "comuna", "programa",
 ];
 
-function entityToken(): string {
+export function entityToken(): string {
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEYS.entity);
     const token = raw ? (JSON.parse(raw) as EntitySession).token : undefined;
@@ -54,16 +54,13 @@ function entityToken(): string {
   throw new ApiError(401, "Tu sesión terminó. Vuelve a ingresar.");
 }
 
-const OTHER_KINDS: Record<"control" | "admin", Omit<EntitySession, "email" | "token">> = {
-  control: { userName: "Procuraduría Provincial", role: "Ente de control", entityName: "Procuraduría Provincial de Pereira", kind: "control" },
-  admin: { userName: "Administración", role: "Administrador de la plataforma", entityName: "EmpatIA", kind: "admin" },
-};
+const ADMIN_SESSION: Omit<EntitySession, "email" | "token"> =
+  { userName: "Administración", role: "Administrador de la plataforma", entityName: "EmpatIA", kind: "admin" };
 
-/** Con el token arma la sesión: /mi-entidad da entidad y convenio; control y admin no tienen entidad (403). */
+/** Con el token arma la sesión: /mi-entidad da entidad y convenio; admin no tiene entidad (403). */
 async function buildSession(grant: PasswordGrant, hint?: DemoRole): Promise<EntitySession> {
   const base = { email: grant.email, token: grant.accessToken };
-  const other = hint === "control" || hint === "admin" ? hint : null;
-  if (!other) {
+  if (hint !== "admin") {
     try {
       const me = await apiFetch<ApiMyEntity>("/mi-entidad", { token: grant.accessToken });
       return {
@@ -79,8 +76,7 @@ async function buildSession(grant: PasswordGrant, hint?: DemoRole): Promise<Enti
       if (!(error instanceof ApiError && error.status === 403)) throw error;
     }
   }
-  const kind = other ?? (grant.email.startsWith("admin") ? "admin" : "control");
-  return { ...base, ...OTHER_KINDS[kind] };
+  return { ...base, ...ADMIN_SESSION };
 }
 
 function attention(s: {
@@ -137,13 +133,14 @@ export const apiEntityRepository: EntityPart = {
     const s = await apiFetch<{
       deliveries: number;
       total_amount_cop: number;
+      in_kind_deliveries?: number;
       active_programs: number;
       pending_requests: number;
       pending_duplicate_alerts: number;
       open_disputes: number;
       agreement_days_to_expire?: number | null;
     }>("/mi-entidad/resumen", { token: entityToken() });
-    return { deliveries: s.deliveries, amount: s.total_amount_cop, activePrograms: s.active_programs, attention: attention(s) };
+    return { deliveries: s.deliveries, amount: s.total_amount_cop, inKindDeliveries: s.in_kind_deliveries ?? 0, activePrograms: s.active_programs, attention: attention(s) };
   },
 
   async previewBatch({ name, file }) {

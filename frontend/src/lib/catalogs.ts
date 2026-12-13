@@ -57,25 +57,34 @@ export const COMUNAS: Record<City, string[]> = {
   Cali: Array.from({ length: 22 }, (_, i) => `Comuna ${i + 1}`),
 };
 
-export const REPORT_KIND_OPTIONS: { value: ReportKind; label: string; description: string }[] = [
-  { value: "no_recibido", label: "No recibí un apoyo", description: "Aparece entregado o aprobado, pero no me llegó" },
-  { value: "recibio_menos", label: "Recibí menos de lo acordado", description: "Me entregaron un monto o ayuda incompleta" },
-  { value: "cobro", label: "Me cobraron por el apoyo", description: "Me pidieron plata para inscribirme o recibirlo" },
-  { value: "intermediario", label: "Intermediario o tramitador", description: "Alguien se quedó con parte de la ayuda" },
-  { value: "politico", label: "Condicionamiento político", description: "Me pidieron votos o apoyo a una campaña" },
-  { value: "no_afectados", label: "Entrega a no afectados", description: "Entregaron ayudas a personas sin negocio afectado" },
-  { value: "discriminacion", label: "Maltrato o discriminación", description: "Me negaron atención o me trataron mal" },
-  { value: "otro", label: "Otra irregularidad", description: "Otro problema con un trámite o entrega" },
-];
-
-export function reportKindLabel(value: ReportKind): string {
-  return REPORT_KIND_OPTIONS.find((o) => o.value === value)?.label ?? value;
-}
-
 export function lossLabel(value: Loss): string {
   return LOSS_OPTIONS.find((o) => o.value === value)?.label ?? value;
 }
 
 export function modalityLabel(value?: Modality): string {
   return MODALITY_OPTIONS.find((o) => o.value === value)?.label ?? "Informal";
+}
+
+/** Tipos de irregularidad (mismo texto que usa el chat del servidor) con la ayuda del formulario /reportar. */
+export const REPORT_KIND_OPTIONS: { value: ReportKind; label: string; description: string }[] = [
+  { value: "no_recibido", label: "Apoyo registrado que no recibí", description: "Aparece entregado o aprobado, pero no me llegó" },
+  { value: "recibio_menos", label: "Recibí menos de lo registrado", description: "Me entregaron un monto o una ayuda incompleta" },
+  { value: "cobro", label: "Me cobraron por inscribirme o recibir", description: "Me pidieron plata para inscribirme o recibirlo" },
+  { value: "intermediario", label: "Un intermediario se quedó con una parte", description: "Alguien se quedó con parte de la ayuda" },
+  { value: "no_afectados", label: "Le dieron a personas no afectadas", description: "Entregaron ayudas a personas sin negocio afectado" },
+  { value: "politico", label: "Me lo condicionaron a votar o apoyar a alguien", description: "Me pidieron votos o apoyo a una campaña" },
+  { value: "discriminacion", label: "Me trataron distinto o no me dejaron inscribir", description: "Me negaron atención o me trataron mal" },
+  { value: "otro", label: "Otra cosa", description: "Otro problema con un trámite o una entrega" },
+];
+
+export function reportKindLabel(value: ReportKind): string {
+  return REPORT_KIND_OPTIONS.find((o) => o.value === value)?.label ?? value;
+}
+
+export function tradeLabel(value?: Trade): string {
+  return TRADE_OPTIONS.find((o) => o.value === value)?.label ?? "Negocio";
+}
+
+export function supportLabel(value?: SupportType): string {
+  return SUPPORT_OPTIONS.find((o) => o.value === value)?.label ?? "";
 }

@@ -6,7 +6,6 @@ import { passwordGrant } from "@/lib/api/supabase-auth";
 const DEMO_EMAILS: Record<string, string> = {
   alcaldia: "funcionario.pereira@demo.gov.co",
   fundacion: "ana@fundacionejemplo.org",
-  control: "control@demo.gov.co",
   admin: "admin@demo.gov.co",
 };
 

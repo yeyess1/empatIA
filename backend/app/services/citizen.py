@@ -110,6 +110,7 @@ def _delivery_out(delivery: Delivery, entity_name: str, program_name: str) -> Ci
         support_type=delivery.support_type,
         support_type_label=label(SUPPORT_TYPE_LABELS, delivery.support_type),
         amount_cop=delivery.amount_cop,
+        in_kind=delivery.in_kind,
         delivered_at=delivery.delivered_at,
         entity_name=entity_name,
         program_name=program_name,

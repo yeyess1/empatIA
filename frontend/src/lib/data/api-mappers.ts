@@ -129,6 +129,7 @@ export interface ApiDelivery {
   support_type: string;
   support_type_label: string;
   amount_cop: number | null;
+  in_kind?: boolean;
   delivered_at: string;
   entity_name: string;
   status: string;
@@ -187,6 +188,7 @@ export function spaceFromApi(space: ApiSpace): CitizenSpace {
       supportType: supportFromApi(d.support_type),
       supportLabel: d.support_type_label,
       amount: d.amount_cop ?? 0,
+      inKind: d.in_kind ?? false,
       entity: d.entity_name,
       date: d.delivered_at.slice(0, 10),
       state: DELIVERY_STATE[d.status] ?? "vigente",
@@ -226,6 +228,7 @@ interface ApiBar {
   label: string;
   people: Metric;
   amount_cop: Metric;
+  in_kind_deliveries?: Metric;
 }
 export interface ApiDashboard {
   summary: string;
@@ -245,6 +248,7 @@ export interface ApiDashboard {
     | "people_supported"
     | "money_delivered_cop"
     | "registered_total"
+    | "in_kind_deliveries"
     | "registered_formal"
     | "registered_informal"
     | "registered_without_support"
@@ -276,7 +280,8 @@ export interface ApiDashboard {
   privacy_note: string;
 }
 
-const bar = (b: ApiBar): DashboardBar => ({ key: b.key, label: b.label, people: b.people, amount: b.amount_cop });
+const bar = (b: ApiBar): DashboardBar => ({ key: b.key, label: b.label, people: b.people, amount: b.amount_cop, inKind: b.in_kind_deliveries });
+const NO_IN_KIND: Metric = { value: 0, suppressed: false, display: "0" };
 
 export function dashboardFromApi(d: ApiDashboard): Dashboard {
   const i = d.indicators;
@@ -303,6 +308,7 @@ export function dashboardFromApi(d: ApiDashboard): Dashboard {
       peopleSupported: i.people_supported,
       moneyDelivered: i.money_delivered_cop,
       registeredTotal: i.registered_total,
+      inKindDeliveries: i.in_kind_deliveries ?? NO_IN_KIND,
       registeredFormal: i.registered_formal,
       registeredInformal: i.registered_informal,
       registeredWithoutSupport: i.registered_without_support,

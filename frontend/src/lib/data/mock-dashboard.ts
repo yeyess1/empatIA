@@ -236,6 +236,7 @@ export function mockDashboard(filters: DashboardFilters): Dashboard {
       peopleSupported: peopleMetric,
       moneyDelivered: amountMetric,
       registeredTotal: people(formal + informal),
+      inKindDeliveries: people(0),
       registeredFormal: people(formal),
       registeredInformal: people(informal),
       registeredWithoutSupport: people(gap),

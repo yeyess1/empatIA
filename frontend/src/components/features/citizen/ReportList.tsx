@@ -11,7 +11,7 @@ const STAGES: ReportStage[] = ["recibido", "en_revision", "remitido", "cerrado"]
 function stageLabel(stage: ReportStage, sentTo?: string): string {
   if (stage === "recibido") return "Recibido";
   if (stage === "en_revision") return "En revisión";
-  if (stage === "remitido") return `Remitido a ${sentTo ?? "un ente de control"}`;
+  if (stage === "remitido") return `Remitido a ${sentTo ?? "la autoridad competente"}`;
   return "Cerrado";
 }
 

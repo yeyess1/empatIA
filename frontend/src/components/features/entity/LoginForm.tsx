@@ -12,7 +12,6 @@ import type { DemoRole, EntitySession } from "@/types/entity";
 const DEMO: { role: DemoRole; label: string }[] = [
   { role: "alcaldia", label: "Alcaldía" },
   { role: "fundacion", label: "Fundación" },
-  { role: "control", label: "Ente de control" },
   { role: "admin", label: "Admin" },
 ];
 

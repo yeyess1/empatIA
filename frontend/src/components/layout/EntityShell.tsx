@@ -2,24 +2,54 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BarChart3, Bell, ClipboardPlus, Home, Inbox, LogIn, LogOut, Menu, Upload, UserRound, X } from "lucide-react";
+import { CASE_UPDATED_EVENT } from "@/components/features/entity/AssistantCards";
+import { EntityAssistant } from "@/components/features/entity/EntityAssistant";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { saveEntitySession, STORAGE_KEYS } from "@/lib/session";
 import type { EntitySession } from "@/types/entity";
 
-type NavItem = { label: string; Icon: typeof Home; href?: string; count?: number };
+type Counted = "solicitudes" | "alertas";
+type NavItem = { label: string; Icon: typeof Home; href: string; counted?: Counted };
 
 const NAV: NavItem[] = [
   { label: "Inicio", Icon: Home, href: "/entidades/inicio" },
-  { label: "Registrar entrega", Icon: ClipboardPlus },
+  { label: "Solicitudes", Icon: Inbox, href: "/entidades/solicitudes", counted: "solicitudes" },
+  { label: "Alertas", Icon: Bell, href: "/entidades/alertas", counted: "alertas" },
+  { label: "Registrar entrega", Icon: ClipboardPlus, href: "/entidades/entregas/nueva" },
   { label: "Cargar archivo", Icon: Upload, href: "/entidades/carga" },
-  { label: "Solicitudes", Icon: Inbox, count: 12 },
-  { label: "Alertas", Icon: Bell, count: 5 },
   { label: "Tablero", Icon: BarChart3, href: "/tablero" },
 ];
+
+/** Pendientes del menú (solicitudes por revisar; duplicados + disputas). Se actualizan al resolver un caso. */
+function useNavCounts(enabled: boolean): Partial<Record<Counted, number>> {
+  const [counts, setCounts] = useState<Partial<Record<Counted, number>>>({});
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    import("@/lib/data")
+      .then(({ repo }) => repo.getEntityHome())
+      .then(({ attention }) => {
+        if (!active) return;
+        const n = (kind: string) => attention.find((a) => a.kind === kind)?.count ?? 0;
+        setCounts({ solicitudes: n("solicitudes"), alertas: n("duplicados") + n("disputas") });
+      })
+      .catch(() => undefined); // sin cifras el menú sigue funcionando
+    return () => {
+      active = false;
+    };
+  }, [enabled, attempt]);
+  useEffect(() => {
+    const onUpdated = () => setAttempt((x) => x + 1);
+    window.addEventListener(CASE_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(CASE_UPDATED_EVENT, onUpdated);
+  }, []);
+  return counts;
+}
 
 /** Marco de la vista de la entidad: barra lateral en escritorio, menú desplegable en móvil. */
 export function EntityShell({ children }: { children: (session: EntitySession) => ReactNode }) {
@@ -27,6 +57,7 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const counts = useNavCounts(session?.kind === "entidad");
 
   if (session === undefined) return <div className="p-6"><Notice tone="loading" title="Cargando…" /></div>;
   if (session === null) {
@@ -47,26 +78,23 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
   const nav = (
     <nav aria-label="Menú de la entidad" className="flex flex-1 flex-col justify-between gap-6">
       <ul className="flex flex-col gap-1">
-        {NAV.map(({ label, Icon, href, count }) => {
-          const current = href === pathname;
-          const body = (
-            <>
-              <Icon aria-hidden className="size-5 shrink-0" />
-              <span className="flex-1">{label}</span>
-              {count !== undefined && <span className="tabular rounded-md bg-divider px-1.5 text-sm">{count}</span>}
-              {!href && <span className="text-xs text-muted">Pronto</span>}
-            </>
-          );
-          const base = "flex min-h-touch items-center gap-3 rounded-lg px-3 font-semibold";
+        {NAV.map(({ label, Icon, href, counted }) => {
+          // Las fichas (/entidades/solicitudes/SOL-…) marcan su sección en el menú.
+          const current = href === pathname || (counted !== undefined && pathname.startsWith(`${href}/`))
+            || (counted === "alertas" && pathname.startsWith("/entidades/disputas/"));
+          const count = counted ? counts[counted] : undefined;
           return (
             <li key={label}>
-              {href ? (
-                <Link href={href} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} className={`${base} ${current ? "bg-divider text-primary shadow-[inset_3px_0_0_var(--primary)]" : "text-foreground hover:bg-divider"}`}>
-                  {body}
-                </Link>
-              ) : (
-                <span aria-disabled className={`${base} text-muted`}>{body}</span>
-              )}
+              <Link href={href} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} className={`flex min-h-touch items-center gap-3 rounded-lg px-3 font-semibold ${current ? "bg-divider text-primary shadow-[inset_3px_0_0_var(--primary)]" : "text-foreground hover:bg-divider"}`}>
+                <Icon aria-hidden className="size-5 shrink-0" />
+                <span className="flex-1">{label}</span>
+                {count !== undefined && count > 0 && (
+                  <span className={`tabular rounded-md px-1.5 text-sm ${counted === "alertas" ? "bg-warning/15 text-warning" : "bg-divider"}`}>
+                    {count}
+                    <span className="sr-only"> pendientes</span>
+                  </span>
+                )}
+              </Link>
             </li>
           );
         })}
@@ -104,9 +132,10 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
           {nav}
         </div>
       )}
-      <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <main id="contenido" className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8">
         <div className="mx-auto max-w-5xl">{children(session)}</div>
       </main>
+      <EntityAssistant session={session} />
     </div>
   );
 }

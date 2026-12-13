@@ -16,6 +16,7 @@ import {
   TRADE_TO_API,
   type ApiSpace,
 } from "./api-mappers";
+import { apiCasesRepository } from "./api-cases";
 import { apiEntityRepository } from "./api-entity";
 import type { Repository } from "./repository";
 
@@ -137,7 +138,9 @@ export const apiRepository: Repository = {
         },
         business: {
           formality: input.formal ? "formal" : "informal",
+          // El formulario ya no pregunta el oficio: va «otro» con el nombre del negocio como descripción.
           trade: TRADE_TO_API[input.trade ?? "otro"],
+          trade_other: input.trade && input.trade !== "otro" ? null : input.businessName.slice(0, 80) || "Sin especificar",
           modality: input.modality ? MODALITY_TO_API[input.modality] : null,
           nit: input.nit ?? null,
           mercantile_registration: input.registryNumber ?? null,
@@ -262,6 +265,22 @@ export const apiRepository: Repository = {
     return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });
   },
 
+  async addReportDetails(input) {
+    const out = await apiFetch<{ folio: string; kind_label: string; created_at: string }>(
+      `/reportes/${encodeURIComponent(input.reportFolio)}`,
+      {
+        method: "PATCH",
+        token: input.token,
+        body: {
+          description: input.story || null,
+          neighborhood: input.neighborhood ?? null,
+          approx_date: input.approxDate ?? null,
+        },
+      },
+    );
+    return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });
+  },
+
   async getCertificate(folio) {
     const wanted = folio.trim().toUpperCase();
     const cached = readCerts()[wanted];
@@ -295,4 +314,5 @@ export const apiRepository: Repository = {
   },
 
   ...apiEntityRepository,
+  ...apiCasesRepository,
 };

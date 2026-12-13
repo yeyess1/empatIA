@@ -3,7 +3,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import type { CitizenSpace } from "@/types";
 import { DeliveryCard } from "./DeliveryCard";
-import { RequestCard } from "./RequestCard";
 
 interface SpaceSupportsProps {
   space: CitizenSpace;
@@ -36,16 +35,21 @@ export function SpaceSupports({ space, onDispute, onConfirm }: SpaceSupportsProp
     );
   }
 
+  // El seguimiento se ve en cada entrega («Ver seguimiento»); las solicitudes sin entrega solo se mencionan.
+  if (space.deliveries.length === 0) {
+    return (
+      <Notice title="Tu solicitud está en revisión">
+        Código: <span className="tabular">{space.requests.map((r) => r.folio).join(", ")}</span>. Te avisamos por
+        celular cuando la entidad decida.
+      </Notice>
+    );
+  }
+
   return (
     <ul className="flex flex-col gap-4">
       {space.deliveries.map((delivery) => (
         <li key={delivery.folio}>
           <DeliveryCard delivery={delivery} onDispute={onDispute} onConfirm={onConfirm} />
-        </li>
-      ))}
-      {space.requests.map((request) => (
-        <li key={request.folio}>
-          <RequestCard request={request} />
         </li>
       ))}
     </ul>

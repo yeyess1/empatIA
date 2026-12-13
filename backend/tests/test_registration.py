@@ -96,7 +96,7 @@ def test_catalogs_and_municipalities(ctx):
     assert {"value": "juices", "label": "Jugos"} in body["trades"]
     assert {"value": "ambulant", "label": "Ambulante"} in body["modalities"]
     assert {i["value"] for i in body["losses"]} == {"stand", "merchandise", "customers", "tools", "displaced"}
-    assert len(body["loss_ranges"]) == 4 and len(body["support_types"]) == 7
+    assert len(body["loss_ranges"]) == 4 and len(body["support_types"]) == 8  # incluye «Otro» (migración 0004)
     assert body["consent_version"]
 
     res = ctx["client"].get("/api/v1/municipios")

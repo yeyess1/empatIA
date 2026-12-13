@@ -17,7 +17,7 @@ function stepsFor(certificate: Certificate): string[] {
     case "reporte":
       return [
         "Revisamos tu reporte. No publicamos nombres.",
-        "Lo enviamos al ente de control que corresponda.",
+        "Lo revisa el equipo de EmpatIA.",
         "Consulta en qué va con este folio.",
       ];
     case "lote":
