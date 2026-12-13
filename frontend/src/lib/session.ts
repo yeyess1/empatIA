@@ -10,7 +10,9 @@ export const STORAGE_KEYS = {
   deafAnswer: "empatia.paso0", // dato sensible: SOLO sessionStorage, nunca al servidor ni al modelo
   requestDraft: "empatia.borrador.solicitud",
   registrationDraft: "empatia.borrador.registro",
+  reportDraft: "empatia.borrador.reporte",
   disputedDelivery: "empatia.reporte.entrega", // entrega desde la que se abrió el chat de reporte
+  disputedReport: "empatia.reporte.folio", // reporte que creó «No lo recibí»; el chat lo completa
 } as const;
 
 const listeners = new Set<() => void>();

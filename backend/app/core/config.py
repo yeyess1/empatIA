@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     HMAC_SECRET: str = ""
     ENCRYPTION_KEY: str = ""
 
+    # Chat asistido (POST /api/v1/chat). Sin clave o con CHAT_LLM_ENABLED=false el chat funciona
+    # solo con botones y palabras clave (plan B de la demo).
+    # Proveedor: Google Gemini (aistudio.google.com). Solo backend, nunca en el frontend.
+    GEMINI_API_KEY: str = ""
+    CHAT_LLM_ENABLED: bool = True
+    # Rápido y barato: ~0,8 s por extracción medida el 13/12/2026. gemini-3.8-flash es más preciso (~4 s).
+    LLM_MODEL: str = "gemini-3.5-flash-lite"
+    LLM_TIMEOUT_S: float = 10.0
+
     @property
     def database_url(self) -> str:
         return to_psycopg_url(self.DATABASE_URL)
@@ -45,6 +54,10 @@ class Settings(BaseSettings):
         if not self.DATABASE_URL_DIRECT:
             raise RuntimeError("Falta DATABASE_URL_DIRECT (session pooler) en backend/.env")
         return to_psycopg_url(self.DATABASE_URL_DIRECT)
+
+    @property
+    def chat_llm_on(self) -> bool:
+        return self.CHAT_LLM_ENABLED and bool(self.GEMINI_API_KEY)
 
     @property
     def allowed_origins(self) -> list[str]:

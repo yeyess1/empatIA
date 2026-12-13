@@ -185,7 +185,8 @@ def _delivery_groups_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
         SELECT GROUPING(d.support_type) AS g_type, GROUPING(d.entity_id) AS g_ent,
                GROUPING(d.program_id) AS g_prog,
                d.support_type, d.entity_id, d.program_id,
-               count(DISTINCT d.person_key) AS people, coalesce(sum(d.amount_cop), 0)::bigint AS amount
+               count(DISTINCT d.person_key) AS people, coalesce(sum(d.amount_cop), 0)::bigint AS amount,
+               count(*) FILTER (WHERE d.in_kind) AS in_kind
         FROM delivery d
         WHERE {where}
         GROUP BY GROUPING SETS ((), (d.support_type), (d.entity_id), (d.program_id))
@@ -329,7 +330,12 @@ def _filters_out(scope: Scope) -> DashboardFilters:
     )
 
 
-def _summary(scope: Scope, people: int, amount: int, gap: int) -> str:
+def in_kind_text(n: int) -> str:
+    """«12 entregas en especie» (no suman pesos)."""
+    return f"{fmt_int(n)} {'entrega' if n == 1 else 'entregas'} en especie"
+
+
+def _summary(scope: Scope, people: int, amount: int, gap: int, in_kind: int = 0) -> str:
     if scope.comuna is not None and scope.municipality is not None:
         # «En la Comuna 3 de Cali» o «En la comuna Centro de Pereira».
         name = scope.comuna.name
@@ -345,7 +351,8 @@ def _summary(scope: Scope, people: int, amount: int, gap: int) -> str:
     if people < K:
         text_ = f"{where}{qualifier} se han apoyado menos de {K} personas con estos filtros."
     else:
-        text_ = f"{where}{qualifier} se han apoyado {fmt_int(people)} personas con {fmt_cop(amount)}."
+        text_ = f"{where}{qualifier} se han apoyado {fmt_int(people)} personas con {fmt_cop(amount)}"
+        text_ += f" y {in_kind_text(in_kind)}." if in_kind >= K else "."
     if gap >= K:
         text_ += f" {fmt_int(gap)} comerciantes registrados aún no reciben apoyo."
     return text_
@@ -364,6 +371,7 @@ def dashboard(db: Session, scope: Scope) -> DashboardOut:
     groups = data["groups"]
     total = next((g for g in groups if g.g_type and g.g_ent and g.g_prog), None)
     people, amount = (total.people, total.amount) if total else (0, 0)
+    in_kind = total.in_kind if total else 0
 
     registered = {(None if r.g else r.formality): (r.registered, r.gap) for r in data["registered"]}
     reg_total, gap_total = registered.get(None, (0, 0))
@@ -400,12 +408,13 @@ def dashboard(db: Session, scope: Scope) -> DashboardOut:
     ]
 
     return DashboardOut(
-        summary=_summary(scope, people, amount, gap_total),
+        summary=_summary(scope, people, amount, gap_total, in_kind),
         filters=_filters_out(scope),
         options=_options(data["munis"], data["entities"], data["comunas"], scope),
         indicators=Indicators(
             people_supported=people_metric(people),
             money_delivered_cop=amount_metric(amount, people),
+            in_kind_deliveries=count_metric(in_kind),
             registered_total=people_metric(reg_total),
             registered_formal=people_metric(registered.get("formal", (0, 0))[0]),
             registered_informal=people_metric(registered.get("informal", (0, 0))[0]),
@@ -416,12 +425,14 @@ def dashboard(db: Session, scope: Scope) -> DashboardOut:
         ),
         by_support_type=[
             GroupBar(key=g.support_type, label=label(SUPPORT_TYPE_LABELS, g.support_type),
-                     people=people_metric(g.people), amount_cop=amount_metric(g.amount, g.people))
+                     people=people_metric(g.people), amount_cop=amount_metric(g.amount, g.people),
+                     in_kind_deliveries=count_metric(g.in_kind))
             for g in by_type
         ],
         by_entity=[
             GroupBar(key=str(g.entity_id), label=entity_names.get(g.entity_id, "Entidad"),
-                     people=people_metric(g.people), amount_cop=amount_metric(g.amount, g.people))
+                     people=people_metric(g.people), amount_cop=amount_metric(g.amount, g.people),
+                     in_kind_deliveries=count_metric(g.in_kind))
             for g in by_entity
         ],
         programs=programs,

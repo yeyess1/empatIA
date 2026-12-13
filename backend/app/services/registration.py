@@ -140,9 +140,6 @@ def validate(db: Session, body: RegistrationIn) -> dict:
     else:
         if not nit:
             errors.append(_err(("business", "nit"), "El NIT o RUT es obligatorio para negocios formales."))
-        if not registration:
-            errors.append(_err(("business", "mercantile_registration"),
-                               "La matrícula mercantil es obligatoria para negocios formales."))
         if not address:
             errors.append(_err(("business", "business_address"),
                                "La dirección del local es obligatoria para negocios formales."))

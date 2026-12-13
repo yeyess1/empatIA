@@ -27,3 +27,7 @@ backend/data/export/
 .idea/
 # Vercel (enlace local del CLI)
 .vercel/
+
+# Reglas de agentes: viven en el repo de herramientas (next dev genera frontend/AGENTS.md si falta)
+AGENTS.md
+CLAUDE.md

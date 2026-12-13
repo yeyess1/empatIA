@@ -6,6 +6,8 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    /** Cuerpo JSON de la respuesta de error (p. ej. la alerta de duplicado del 409). */
+    public readonly data?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
@@ -33,6 +35,8 @@ interface RequestOptions {
 function detailMessage(status: number, payload: unknown): string {
   const detail = (payload as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string" && detail.trim()) return detail;
+  const message = (payload as { message?: unknown } | null)?.message;
+  if (typeof message === "string" && message.trim()) return message;
   if (Array.isArray(detail)) {
     const messages = detail
       .map((d) => (typeof d === "object" && d && "msg" in d ? String((d as { msg: unknown }).msg) : ""))
@@ -67,7 +71,7 @@ async function send(path: string, options: RequestOptions, accept: string): Prom
   }
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
-    throw new ApiError(response.status, detailMessage(response.status, payload));
+    throw new ApiError(response.status, detailMessage(response.status, payload), payload);
   }
   return response;
 }

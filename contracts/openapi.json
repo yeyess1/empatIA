@@ -1069,7 +1069,8 @@
                     "repair",
                     "credit",
                     "humanitarian_kit",
-                    "tax_relief"
+                    "tax_relief",
+                    "other"
                   ],
                   "type": "string"
                 },
@@ -2742,6 +2743,141 @@
         }
       }
     },
+    "/api/v1/chat": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Chat Turn",
+        "operationId": "chat_turn_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatTurnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatTurnOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El estado de la conversación no es válido; empieza de nuevo"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/atencion-presencial/departamentos": {
+      "get": {
+        "tags": [
+          "atención presencial"
+        ],
+        "summary": "Departamentos con municipios de baja conectividad (encuesta TIC MinTIC)",
+        "operationId": "get_departments_api_v1_atencion_presencial_departamentos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PresentialDepartmentOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get Departments Api V1 Atencion Presencial Departamentos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/atencion-presencial/optimizar": {
+      "post": {
+        "tags": [
+          "atención presencial"
+        ],
+        "summary": "Sugiere dónde ubicar K puntos de atención presencial en un departamento",
+        "operationId": "post_optimize_api_v1_atencion_presencial_optimizar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresentialOptimizeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresentialFeatureCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos"
+          },
+          "404": {
+            "description": "Departamento sin datos de conectividad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -3417,7 +3553,7 @@
               }
             ],
             "title": "Mercantile Registration",
-            "description": "Obligatoria si es formal"
+            "description": "Opcional (formal: basta el NIT o RUT)"
           },
           "business_address": {
             "anyOf": [
@@ -3749,7 +3885,7 @@
               }
             ],
             "title": "Chat Trace",
-            "description": "Traza del chat (aún no disponible: siempre null)"
+            "description": "«Ver conversación del chat»: turnos en orden {turn, node, user_text (redactado), events, model, latency_ms, created_at}. null si la solicitud no vino del chat"
           },
           "checklist": {
             "items": {
@@ -4095,6 +4231,275 @@
         ],
         "title": "CatalogsOut"
       },
+      "ChatBusiness": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "examples": [
+              "Jugos · Ambulante · Pereira"
+            ]
+          },
+          "ciudad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ciudad",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "comuna": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna",
+            "examples": [
+              "Cuba"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio"
+        ],
+        "title": "ChatBusiness"
+      },
+      "ChatButton": {
+        "properties": {
+          "accion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accion",
+            "examples": [
+              "registrado"
+            ]
+          },
+          "valor": {
+            "title": "Valor",
+            "examples": [
+              "ambulante"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ChatButton"
+      },
+      "ChatContext": {
+        "properties": {
+          "identificado": {
+            "type": "boolean",
+            "title": "Identificado",
+            "default": false
+          },
+          "negocios": {
+            "items": {
+              "$ref": "#/components/schemas/ChatBusiness"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Negocios"
+          },
+          "entrega_folio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entrega Folio"
+          },
+          "reporte_folio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporte Folio"
+          }
+        },
+        "type": "object",
+        "title": "ChatContext"
+      },
+      "ChatTurnIn": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "pedir",
+              "reportar"
+            ],
+            "title": "Modo"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto",
+            "examples": [
+              "vendía jugos en un carrito en el centro de Pereira"
+            ]
+          },
+          "boton": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatButton"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado",
+            "description": "Estado firmado que devolvió el turno anterior"
+          },
+          "contexto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo"
+        ],
+        "title": "ChatTurnIn"
+      },
+      "ChatTurnOut": {
+        "properties": {
+          "eventos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Eventos"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado",
+            "description": "Estado firmado; reenviarlo tal cual en el siguiente turno"
+          },
+          "esperando": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esperando"
+          },
+          "traza": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Traza",
+            "description": "Pasos del agente (para «Ver conversación del chat»)"
+          },
+          "explicacion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explicacion",
+            "description": "«¿Por qué respondí esto?»: {texto, fuente: ia|reglas|seguridad|sistema}"
+          },
+          "conversacion_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversacion Id",
+            "description": "Id de la conversación; enviarlo como chat_conversation_id en POST /solicitudes",
+            "examples": [
+              "7d1c2a9e-4b1f-4c3a-9a51-2f0e8b6d3c10"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventos",
+          "estado"
+        ],
+        "title": "ChatTurnOut"
+      },
       "ChecklistItem": {
         "properties": {
           "code": {
@@ -4155,6 +4560,12 @@
             "examples": [
               1000000
             ]
+          },
+          "in_kind": {
+            "type": "boolean",
+            "title": "In Kind",
+            "description": "Donación en especie sin valor estimado: mostrar «En especie»",
+            "default": false
           },
           "delivered_at": {
             "type": "string",
@@ -5840,16 +6251,31 @@
               "repair",
               "credit",
               "humanitarian_kit",
-              "tax_relief"
+              "tax_relief",
+              "other"
             ],
             "title": "Support Type"
           },
           "amount_cop": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Amount Cop",
+            "description": "Obligatorio en transfer, rent y credit. Opcional en humanitarian_kit, repair y other.",
             "examples": [
               800000
             ]
+          },
+          "in_kind": {
+            "type": "boolean",
+            "title": "In Kind",
+            "description": "Donación en especie sin valor estimado (solo humanitarian_kit, repair y other): amount_cop debe ir vacío.",
+            "default": false
           },
           "delivered_at": {
             "type": "string",
@@ -5860,7 +6286,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Details",
-            "description": "Campos por tipo de apoyo. transfer: medium (bank|digital_wallet|money_order), transaction_number · working_capital: intended_use · rent: monthly_amount_cop, months · repair: repaired_item, materials? · credit: interest_rate, term_months, financial_institution · humanitarian_kit: contents · tax_relief: tax, period",
+            "description": "Campos por tipo de apoyo. transfer: medium (bank|digital_wallet|money_order), transaction_number · working_capital: intended_use · rent: monthly_amount_cop, months · repair: repaired_item, materials? · credit: interest_rate, term_months, financial_institution · humanitarian_kit: contents · tax_relief: tax, period · other: specification (máx. 80), description (máx. 500), unit?",
             "examples": [
               {
                 "medium": "digital_wallet",
@@ -5947,7 +6373,6 @@
           "program_id",
           "doc_number",
           "support_type",
-          "amount_cop",
           "delivered_at",
           "municipality_code",
           "zone",
@@ -5994,7 +6419,8 @@
               "repair",
               "credit",
               "humanitarian_kit",
-              "tax_relief"
+              "tax_relief",
+              "other"
             ],
             "title": "Support Type"
           },
@@ -6012,6 +6438,11 @@
               }
             ],
             "title": "Amount Cop"
+          },
+          "in_kind": {
+            "type": "boolean",
+            "title": "In Kind",
+            "default": false
           },
           "delivered_at": {
             "type": "string",
@@ -6125,7 +6556,8 @@
               "repair",
               "credit",
               "humanitarian_kit",
-              "tax_relief"
+              "tax_relief",
+              "other"
             ],
             "title": "Support Type"
           },
@@ -6145,7 +6577,14 @@
                 "type": "null"
               }
             ],
-            "title": "Amount Cop"
+            "title": "Amount Cop",
+            "description": "null si es en especie o no se indicó"
+          },
+          "in_kind": {
+            "type": "boolean",
+            "title": "In Kind",
+            "description": "Donación en especie sin valor estimado",
+            "default": false
           },
           "delivered_at": {
             "type": "string",
@@ -6947,7 +7386,8 @@
               "repair",
               "credit",
               "humanitarian_kit",
-              "tax_relief"
+              "tax_relief",
+              "other"
             ],
             "title": "Support Type"
           },
@@ -7237,7 +7677,14 @@
           },
           "total_amount_cop": {
             "type": "integer",
-            "title": "Total Amount Cop"
+            "title": "Total Amount Cop",
+            "description": "Suma solo de las entregas con valor"
+          },
+          "in_kind_deliveries": {
+            "type": "integer",
+            "title": "In Kind Deliveries",
+            "description": "Entregas en especie sin valor (no suman pesos)",
+            "default": 0
           },
           "active_programs": {
             "type": "integer",
@@ -7345,6 +7792,10 @@
           },
           "amount_cop": {
             "$ref": "#/components/schemas/Metric"
+          },
+          "in_kind_deliveries": {
+            "$ref": "#/components/schemas/Metric",
+            "description": "Entregas en especie del grupo (no suman pesos)"
           }
         },
         "type": "object",
@@ -7352,7 +7803,8 @@
           "key",
           "label",
           "people",
-          "amount_cop"
+          "amount_cop",
+          "in_kind_deliveries"
         ],
         "title": "GroupBar"
       },
@@ -7673,7 +8125,12 @@
             "description": "Personas distintas con al menos una entrega no cancelada"
           },
           "money_delivered_cop": {
-            "$ref": "#/components/schemas/Metric"
+            "$ref": "#/components/schemas/Metric",
+            "description": "Suma solo de las entregas con valor (las en especie no suman)"
+          },
+          "in_kind_deliveries": {
+            "$ref": "#/components/schemas/Metric",
+            "description": "Entregas en especie sin valor estimado, contadas aparte"
           },
           "registered_total": {
             "$ref": "#/components/schemas/Metric",
@@ -7717,6 +8174,7 @@
         "required": [
           "people_supported",
           "money_delivered_cop",
+          "in_kind_deliveries",
           "registered_total",
           "registered_formal",
           "registered_informal",
@@ -7887,6 +8345,55 @@
           "comunas"
         ],
         "title": "MunicipalityOut"
+      },
+      "MunicipalityProperties": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "municipality",
+            "title": "Kind"
+          },
+          "divipola_code": {
+            "type": "string",
+            "title": "Divipola Code"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "mentions": {
+            "type": "integer",
+            "title": "Mentions"
+          },
+          "new_requests": {
+            "type": "integer",
+            "title": "New Requests"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "assigned_rank": {
+            "type": "integer",
+            "title": "Assigned Rank"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "divipola_code",
+          "municipality_name",
+          "mentions",
+          "new_requests",
+          "weight",
+          "assigned_rank",
+          "distance_km"
+        ],
+        "title": "MunicipalityProperties"
       },
       "MunicipalityRef": {
         "properties": {
@@ -8396,6 +8903,235 @@
           "label"
         ],
         "title": "OptionOut"
+      },
+      "PointGeometry": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Point",
+            "title": "Type",
+            "default": "Point"
+          },
+          "coordinates": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Coordinates",
+            "description": "[lon, lat] en EPSG:4326"
+          }
+        },
+        "type": "object",
+        "required": [
+          "coordinates"
+        ],
+        "title": "PointGeometry"
+      },
+      "PresentialDepartmentOut": {
+        "properties": {
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "municipalities": {
+            "type": "integer",
+            "title": "Municipalities",
+            "description": "Municipios con problemas TIC reportados"
+          },
+          "mentions": {
+            "type": "integer",
+            "title": "Mentions",
+            "description": "Menciones totales en la encuesta TIC"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department_name",
+          "municipalities",
+          "mentions"
+        ],
+        "title": "PresentialDepartmentOut"
+      },
+      "PresentialFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/PointGeometry"
+          },
+          "properties": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ServicePointProperties"
+              },
+              {
+                "$ref": "#/components/schemas/MunicipalityProperties"
+              }
+            ],
+            "title": "Properties",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "municipality": "#/components/schemas/MunicipalityProperties",
+                "service_point": "#/components/schemas/ServicePointProperties"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "geometry",
+          "properties"
+        ],
+        "title": "PresentialFeature"
+      },
+      "PresentialFeatureCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/PresentialFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PresentialSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features",
+          "summary"
+        ],
+        "title": "PresentialFeatureCollection"
+      },
+      "PresentialOptimizeIn": {
+        "properties": {
+          "department_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Department Name",
+            "examples": [
+              "RISARALDA"
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Points",
+            "description": "Número de puntos presenciales a ubicar (1 a 10)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department_name",
+          "points"
+        ],
+        "title": "PresentialOptimizeIn"
+      },
+      "PresentialSummary": {
+        "properties": {
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "points_requested": {
+            "type": "integer",
+            "title": "Points Requested"
+          },
+          "points_used": {
+            "type": "integer",
+            "title": "Points Used"
+          },
+          "municipalities": {
+            "type": "integer",
+            "title": "Municipalities"
+          },
+          "total_mentions": {
+            "type": "integer",
+            "title": "Total Mentions"
+          },
+          "total_new_requests": {
+            "type": "integer",
+            "title": "Total New Requests"
+          },
+          "objective_weighted_km": {
+            "type": "number",
+            "title": "Objective Weighted Km"
+          },
+          "weighted_mean_distance_km": {
+            "type": "number",
+            "title": "Weighted Mean Distance Km"
+          },
+          "baseline_weighted_mean_distance_km": {
+            "type": "number",
+            "title": "Baseline Weighted Mean Distance Km",
+            "description": "Un solo punto en la capital departamental"
+          },
+          "improvement_pct": {
+            "type": "number",
+            "title": "Improvement Pct"
+          },
+          "iterations": {
+            "type": "integer",
+            "title": "Iterations"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/PresentialWeights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department_name",
+          "points_requested",
+          "points_used",
+          "municipalities",
+          "total_mentions",
+          "total_new_requests",
+          "objective_weighted_km",
+          "weighted_mean_distance_km",
+          "baseline_weighted_mean_distance_km",
+          "improvement_pct",
+          "iterations",
+          "method",
+          "weights"
+        ],
+        "title": "PresentialSummary"
+      },
+      "PresentialWeights": {
+        "properties": {
+          "mentions": {
+            "type": "number",
+            "title": "Mentions"
+          },
+          "new_requests": {
+            "type": "number",
+            "title": "New Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mentions",
+          "new_requests"
+        ],
+        "title": "PresentialWeights"
       },
       "ProgramBudget": {
         "properties": {
@@ -9475,6 +10211,19 @@
           },
           "consent": {
             "$ref": "#/components/schemas/app__schemas__registration__ConsentIn"
+          },
+          "chat_conversation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Conversation Id",
+            "description": "`conversacion_id` del chat, si la solicitud se armó conversando (traza en la ficha)"
           }
         },
         "type": "object",
@@ -9807,6 +10556,65 @@
           "text"
         ],
         "title": "Seal"
+      },
+      "ServicePointProperties": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "service_point",
+            "title": "Kind"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "nearest_municipality_code": {
+            "type": "string",
+            "title": "Nearest Municipality Code"
+          },
+          "nearest_municipality_name": {
+            "type": "string",
+            "title": "Nearest Municipality Name"
+          },
+          "municipalities_served": {
+            "type": "integer",
+            "title": "Municipalities Served"
+          },
+          "mentions_served": {
+            "type": "integer",
+            "title": "Mentions Served"
+          },
+          "new_requests_served": {
+            "type": "integer",
+            "title": "New Requests Served"
+          },
+          "weight_served": {
+            "type": "number",
+            "title": "Weight Served"
+          },
+          "weighted_mean_distance_km": {
+            "type": "number",
+            "title": "Weighted Mean Distance Km"
+          },
+          "max_distance_km": {
+            "type": "number",
+            "title": "Max Distance Km"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "rank",
+          "nearest_municipality_code",
+          "nearest_municipality_name",
+          "municipalities_served",
+          "mentions_served",
+          "new_requests_served",
+          "weight_served",
+          "weighted_mean_distance_km",
+          "max_distance_km"
+        ],
+        "title": "ServicePointProperties"
       },
       "SuggestionOut": {
         "properties": {

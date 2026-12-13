@@ -20,7 +20,9 @@ export type DeliveryState = "vigente" | "confirmada" | "en_disputa" | "cancelada
 export interface Delivery {
   folio: string; // ENT-2026-004512
   supportType: SupportType;
-  amount: number; // pesos colombianos
+  amount: number; // pesos colombianos (0 si no tiene valor)
+  /** Donación en especie sin valor estimado: se muestra «En especie», nunca «$ 0». */
+  inKind?: boolean;
   entity: string;
   date: IsoDate;
   state: DeliveryState;
@@ -143,6 +145,8 @@ export interface RequestInput {
   phone: string;
   consent: true;
   origin: Origin;
+  /** Conversación del chat de la que nace la solicitud (la entidad ve su traza en la ficha). */
+  chatConversationId?: string;
 }
 
 export type ReportKind =
@@ -160,8 +164,43 @@ export interface ReportInput {
   story: string;
   anonymous: boolean;
   city?: City;
+  /** Comuna (opcional), por nombre del catálogo. */
+  comuna?: string;
+  /** Barrio o sector, escrito por la persona (opcional). */
+  neighborhood?: string;
+  /** Fecha aproximada (AAAA-MM-DD). */
+  approxDate?: IsoDate;
+  /** Entidad y programa señalados (opcionales). */
+  entityId?: string;
+  programId?: string;
   deliveryFolio?: string;
   token?: string;
+  origin?: Origin;
+}
+
+export interface ReportEntityOption {
+  id: string;
+  name: string;
+}
+
+export interface ReportProgramOption {
+  id: string;
+  name: string;
+  entityId: string;
+}
+
+export interface ReportTargets {
+  entities: ReportEntityOption[];
+  programs: ReportProgramOption[];
+}
+
+/** Complemento de un reporte ya creado (p. ej. tras «No lo recibí»). Solo su dueño. */
+export interface ReportDetailsInput {
+  token: string;
+  reportFolio: string;
+  story?: string;
+  neighborhood?: string;
+  approxDate?: IsoDate;
 }
 
 /** Folio emitido con su constancia (solicitud, registro, reporte o lote). */

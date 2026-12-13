@@ -1,11 +1,16 @@
 import { Choice } from "@/components/ui/Choice";
+import { describedBy, Field, Textarea } from "@/components/ui/Field";
+import { useOpenSupportOptions } from "@/hooks/useOpenSupportOptions";
 import { LOSS_OPTIONS, LOSS_RANGE_OPTIONS } from "@/lib/catalogs";
 import type { Loss } from "@/types";
 import { FromChat } from "../request/FromChat";
 import { FieldError, type StepProps } from "./shared";
 
-/** Paso 4 · Qué te pasó: qué perdiste y una pérdida estimada en rangos. */
+export const NOTES_MAX = 1000;
+
+/** Paso 4 · Qué te pasó y qué necesitas: pérdidas, rango estimado, apoyo pedido y observaciones. */
 export function RegStepLoss({ draft, onChange, errors }: StepProps) {
+  const supports = useOpenSupportOptions(draft.city, draft.comuna);
   const toggle = (loss: Loss) =>
     onChange({ losses: draft.losses.includes(loss) ? draft.losses.filter((l) => l !== loss) : [...draft.losses, loss] });
   return (
@@ -29,6 +34,31 @@ export function RegStepLoss({ draft, onChange, errors }: StepProps) {
         </div>
         <FieldError id="estimatedLoss" error={errors.estimatedLoss} />
       </fieldset>
+      <fieldset>
+        <legend className="mb-2 text-lg font-semibold">¿Qué apoyo necesitas?</legend>
+        <div className="flex flex-col gap-2">
+          {supports.loading && <p className="text-muted">Buscando los apoyos abiertos en tu ciudad…</p>}
+          {!supports.loading && supports.options.length === 0 && (
+            <p className="text-muted">Por ahora no hay programas de apoyo abiertos en {draft.city}. Igual quedas registrado.</p>
+          )}
+          {supports.options.map((o) => (
+            <Choice key={o.value} type="radio" name="reg-apoyo" checked={draft.supportType === o.value} onChange={() => onChange({ supportType: o.value })} title={o.label} description={o.description} />
+          ))}
+        </div>
+        <FieldError id="supportType" error={errors.supportType} />
+      </fieldset>
+      <Field id="observaciones" label="Comentarios u observaciones" hint="Cuéntanos con tus palabras qué pasó y qué necesitas. Lo guardamos tal cual." error={errors.notes}>
+        <Textarea
+          id="observaciones"
+          placeholder="Escribe aquí"
+          maxLength={NOTES_MAX}
+          value={draft.notes}
+          onChange={(e) => onChange({ notes: e.target.value })}
+          aria-invalid={errors.notes ? true : undefined}
+          aria-describedby={describedBy("observaciones", true, errors.notes)}
+        />
+      </Field>
+      <p className="-mt-4 text-right text-sm text-muted"><span className="tabular">{draft.notes.length}</span> de <span className="tabular">{NOTES_MAX}</span></p>
     </div>
   );
 }

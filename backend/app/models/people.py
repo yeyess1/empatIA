@@ -63,10 +63,9 @@ class ProductiveUnit(Base):
         check_subset("losses", LOSSES),
         check_in("estimated_loss_range", LOSS_RANGES),
         check_in("origin", CHANNELS),
-        # Formal: NIT, matrícula y dirección obligatorios. Informal: modalidad obligatoria.
+        # Formal: NIT/RUT y dirección obligatorios (matrícula opcional). Informal: modalidad obligatoria.
         CheckConstraint(
-            "(formality = 'formal' AND nit IS NOT NULL AND mercantile_registration IS NOT NULL"
-            " AND business_address IS NOT NULL)"
+            "(formality = 'formal' AND nit IS NOT NULL AND business_address IS NOT NULL)"
             " OR (formality = 'informal' AND modality IS NOT NULL)",
             name="formality_fields",
         ),

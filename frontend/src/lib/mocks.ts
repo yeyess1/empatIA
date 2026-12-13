@@ -139,13 +139,6 @@ export const MOCK_ENTITY_USERS: Record<DemoRole, EntitySession> = {
     agreement: { number: "045-2026", validUntil: "2027-03-31" },
     kind: "entidad",
   },
-  control: {
-    email: "control@demo.gov.co",
-    userName: "Procuraduría Provincial",
-    role: "Ente de control",
-    entityName: "Procuraduría Provincial de Pereira",
-    kind: "control",
-  },
   admin: {
     email: "admin@demo.gov.co",
     userName: "Administración",
@@ -158,6 +151,7 @@ export const MOCK_ENTITY_USERS: Record<DemoRole, EntitySession> = {
 export const MOCK_ENTITY_HOME: EntityHome = {
   deliveries: 1240,
   amount: 890_000_000,
+  inKindDeliveries: 12,
   activePrograms: 3,
   attention: [
     { kind: "solicitudes", count: 12, text: "solicitudes ciudadanas por revisar", tag: "Pendiente", tone: "pending", actionLabel: "Ver solicitudes" },

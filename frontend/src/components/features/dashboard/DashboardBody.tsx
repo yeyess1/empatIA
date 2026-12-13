@@ -15,7 +15,7 @@ export function DashboardBody({ data, measure, children }: { data: Dashboard; me
         <h2 id="t-indicadores" className="sr-only">Indicadores principales</h2>
         <Hero metric={i.peopleSupported} />
         <dl className="grid grid-cols-2 gap-4">
-          <Tile icon={<Banknote aria-hidden className="size-5" />} label="Dinero entregado" metric={i.moneyDelivered} />
+          <Tile icon={<Banknote aria-hidden className="size-5" />} label="Dinero entregado" metric={i.moneyDelivered} note={inKindNote(i.inKindDeliveries)} />
           <Tile icon={<Users aria-hidden className="size-5" />} label="Registrados aún sin apoyo" metric={i.registeredWithoutSupport} />
           <Tile icon={<CopyX aria-hidden className="size-5" />} label="Duplicados evitados" metric={i.duplicatesAvoided} />
           <Tile
@@ -40,6 +40,14 @@ export function DashboardBody({ data, measure, children }: { data: Dashboard; me
       </div>
     </>
   );
+}
+
+/** «12 entregas en especie»: no suman pesos, se cuentan aparte (misma regla «<10»). */
+function inKindNote(m: Metric | undefined): string | undefined {
+  if (!m) return undefined;
+  if (m.suppressed) return `${m.display} entregas en especie`;
+  if (!m.value) return undefined;
+  return `${m.display} ${m.value === 1 ? "entrega" : "entregas"} en especie`;
 }
 
 function Card({ labelledBy, children, className = "" }: { labelledBy: string; children: ReactNode; className?: string }) {

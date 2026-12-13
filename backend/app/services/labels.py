@@ -27,6 +27,7 @@ SUPPORT_TYPE_DESCRIPTIONS = {
     "credit": "Préstamo con condiciones favorables que se devuelve por cuotas.",
     "humanitarian_kit": "Mercado y artículos de aseo para tu hogar.",
     "tax_relief": "Descuento o plazo en impuestos municipales para tu negocio.",
+    "other": "Otro apoyo que la entidad describe al registrarlo.",
 }
 
 REQUEST_STATUS_LABELS = {

@@ -21,6 +21,7 @@ from app.models import (
 )
 from app.schemas.deliveries import DeliveryCreateIn
 from app.services import deliveries as delivery_svc
+from app.services.chat import traza as chat_traza
 from app.services.deliveries import DeliveryError
 from app.services.delivery_rules import COLOMBIA_TZ, today_colombia
 from app.services.labels import (
@@ -143,7 +144,8 @@ def case_file(db: Session, entity: Entity, user: AppUser, folio: str) -> dict[st
             "losses": [label(LOSS_LABELS, x) for x in (unit.losses or [])],
             "estimated_loss_label": label(LOSS_RANGE_LABELS, unit.estimated_loss_range),
         },
-        "checks": _checks(db, r, unit), "narrative": r.narrative, "chat_trace": None,
+        "checks": _checks(db, r, unit), "narrative": r.narrative,
+        "chat_trace": chat_traza.leer(db, (r.form_fields or {}).get("chat_conversation_id")),
         "checklist": [{"code": c, "label": t} for c, t in CHECKLIST],
         "timeline": [{"status": e.status, "status_label": label(REQUEST_STATUS_LABELS, e.status), "note": e.note,
                       "at": e.at} for e in events],

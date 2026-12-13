@@ -401,7 +401,8 @@ def submit(db: Session, *, person_key: str, body: RequestSubmit) -> RequestCerti
     request = Request(
         person_key=person_key, productive_unit_id=uuid.UUID(fields["productive_unit_id"]), program_id=program.id,
         support_type=support_type, narrative=fields["narrative"], channel=channel,
-        form_fields={"losses": fields.get("losses", []), "field_sources": sources, "draft_origin": draft.origin},
+        form_fields={"losses": fields.get("losses", []), "field_sources": sources, "draft_origin": draft.origin,
+                     **({"chat_conversation_id": str(body.chat_conversation_id)} if body.chat_conversation_id else {})},
         status="received", auto_checks=auto_checks, consent_at=func.now(),
         consent_version=body.consent.version.strip(), is_synthetic=False,
     )

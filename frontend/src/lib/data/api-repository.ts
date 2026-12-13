@@ -4,7 +4,7 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { localIso } from "@/lib/format";
 import { STORAGE_KEYS } from "@/lib/session";
-import type { Certificate, CitizenSession, City } from "@/types";
+import type { Certificate, CitizenSession, City, ReportEntityOption, ReportProgramOption, SupportType } from "@/types";
 import {
   LOSS_RANGE_TO_API,
   lossesToApi,
@@ -15,8 +15,11 @@ import {
   SUPPORT_TO_API,
   TRADE_TO_API,
   type ApiSpace,
+  supportFromApi,
 } from "./api-mappers";
+import { apiCasesRepository } from "./api-cases";
 import { apiEntityRepository } from "./api-entity";
+import { apiPresentialRepository } from "./presential";
 import type { Repository } from "./repository";
 
 /* ---------- Constancias ----------
@@ -80,7 +83,10 @@ interface ApiProgram {
   name: string;
   entity: { id: string; name: string };
   support_types: { value: string; label: string }[];
+  comunas?: { id: string; name: string }[] | null;
 }
+
+const CITY_CODE: Record<string, string> = { Pereira: "66001", Manizales: "17001", Cali: "76001" };
 
 export const apiRepository: Repository = {
   async consult(input) {
@@ -137,7 +143,9 @@ export const apiRepository: Repository = {
         },
         business: {
           formality: input.formal ? "formal" : "informal",
+          // El formulario ya no pregunta el oficio: va «otro» con el nombre del negocio como descripción.
           trade: TRADE_TO_API[input.trade ?? "otro"],
+          trade_other: input.trade && input.trade !== "otro" ? null : input.businessName.slice(0, 80) || "Sin especificar",
           modality: input.modality ? MODALITY_TO_API[input.modality] : null,
           nit: input.nit ?? null,
           mercantile_registration: input.registryNumber ?? null,
@@ -156,6 +164,18 @@ export const apiRepository: Repository = {
       title: input.businessName || out.business.trade_label,
     });
     return { certificate, session: session(out.citizen_token, out.masked, out.session_expires_at) };
+  },
+
+  async getOpenSupportTypes(city, comuna) {
+    const code = CITY_CODE[city];
+    if (!code) return null;
+    const programs = await apiFetch<ApiProgram[]>("/programas", { query: { municipio: code } });
+    const types = new Set<SupportType>();
+    for (const p of programs) {
+      const covers = !comuna || !p.comunas || p.comunas.some((c) => c.name === comuna);
+      if (covers) for (const t of p.support_types) types.add(supportFromApi(t.value));
+    }
+    return [...types];
   },
 
   async submitRequest(input) {
@@ -196,7 +216,12 @@ export const apiRepository: Repository = {
     }>("/solicitudes", {
       method: "POST",
       token,
-      body: { draft_id: draft.id, phone: input.phone, consent: { accepted: true, version: "solicitud-v1" } },
+      body: {
+        draft_id: draft.id,
+        phone: input.phone,
+        consent: { accepted: true, version: "solicitud-v1" },
+        ...(input.chatConversationId ? { chat_conversation_id: input.chatConversationId } : {}),
+      },
     });
     return keepCert({
       kind: "solicitud",
@@ -208,21 +233,73 @@ export const apiRepository: Repository = {
     });
   },
 
+  async getReportTargets(city) {
+    try {
+      const municipality = city ? await findMunicipality(city) : undefined;
+      const [programsRes, dashboardRes] = await Promise.allSettled([
+        apiFetch<ApiProgram[]>("/programas", { query: { municipio: municipality?.code } }),
+        apiFetch<{ options: { entities: { value: string; label: string }[] } }>("/tablero", {
+          query: { municipio: municipality?.code },
+        }),
+      ]);
+      const entityMap = new Map<string, ReportEntityOption>();
+      if (dashboardRes.status === "fulfilled") {
+        for (const e of dashboardRes.value.options.entities) entityMap.set(e.value, { id: e.value, name: e.label });
+      }
+      const programs: ReportProgramOption[] = [];
+      if (programsRes.status === "fulfilled") {
+        for (const p of programsRes.value) {
+          entityMap.set(p.entity.id, { id: p.entity.id, name: p.entity.name });
+          programs.push({ id: p.id, name: p.name, entityId: p.entity.id });
+        }
+      }
+      const entities = [...entityMap.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
+      return { entities, programs };
+    } catch {
+      return { entities: [], programs: [] };
+    }
+  },
+
   async createReport(input) {
     // La API pide municipio: sin ciudad se asume Pereira (municipio de la demo).
     const municipality = await findMunicipality(input.city ?? "Pereira");
+    const comuna = input.comuna
+      ? municipality.comunas.find((c) => normalize(c.name) === normalize(input.comuna!))
+      : undefined;
+    const withSession = !input.anonymous && Boolean(input.token);
     const out = await apiFetch<{ folio: string; kind_label: string; created_at: string }>("/reportes", {
       method: "POST",
-      token: input.anonymous ? undefined : input.token,
+      token: withSession ? input.token : undefined,
       body: {
         kind: REPORT_KIND_TO_API[input.kind],
         municipality_code: municipality.code,
+        comuna_id: comuna?.id ?? null,
+        neighborhood: input.neighborhood?.trim() || null,
+        approx_date: input.approxDate || null,
+        reported_entity_id: input.entityId || null,
+        reported_program_id: input.programId || null,
         description: input.story,
         is_anonymous: input.anonymous,
-        delivery_folio: input.deliveryFolio ?? null,
-        channel: "chat",
+        delivery_folio: withSession ? input.deliveryFolio || null : null,
+        channel: input.origin === "chat" ? "chat" : "form",
       },
     });
+    return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });
+  },
+
+  async addReportDetails(input) {
+    const out = await apiFetch<{ folio: string; kind_label: string; created_at: string }>(
+      `/reportes/${encodeURIComponent(input.reportFolio)}`,
+      {
+        method: "PATCH",
+        token: input.token,
+        body: {
+          description: input.story || null,
+          neighborhood: input.neighborhood ?? null,
+          approx_date: input.approxDate ?? null,
+        },
+      },
+    );
     return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });
   },
 
@@ -259,4 +336,6 @@ export const apiRepository: Repository = {
   },
 
   ...apiEntityRepository,
+  ...apiPresentialRepository,
+  ...apiCasesRepository,
 };

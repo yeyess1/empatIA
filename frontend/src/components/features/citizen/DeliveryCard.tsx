@@ -10,6 +10,7 @@ import { Status } from "@/components/ui/Status";
 import { formatDate, formatMoney, SUPPORT_LABEL } from "@/lib/format";
 import { saveSessionValue, STORAGE_KEYS } from "@/lib/session";
 import type { Delivery } from "@/types";
+import { DeliveryHistory } from "./DeliveryHistory";
 
 interface DeliveryCardProps {
   delivery: Delivery;
@@ -42,12 +43,17 @@ export function DeliveryCard({ delivery, onDispute, onConfirm }: DeliveryCardPro
   return (
     <Receipt folio={delivery.folio} corner={<Seal variant="entregado" size="sm" />} labelledBy={titleId}>
       <h3 id={titleId} className="text-lg font-semibold">{delivery.supportLabel ?? SUPPORT_LABEL[delivery.supportType]}</h3>
-      <p className="tabular mt-1 text-3xl">{formatMoney(delivery.amount)}</p>
+      {delivery.inKind || !delivery.amount ? (
+        <p className="mt-1 text-xl font-semibold">{delivery.inKind ? "En especie · sin valor estimado" : "Sin valor registrado"}</p>
+      ) : (
+        <p className="tabular mt-1 text-3xl">{formatMoney(delivery.amount)}</p>
+      )}
       <p className="mt-1 text-muted">{delivery.entity}</p>
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="tabular">{formatDate(delivery.date)}</span>
         <Status value={disputed ? "en_disputa" : "recibido"} />
       </div>
+      <DeliveryHistory delivery={delivery} />
 
       {disputed ? (
         <div className="mt-4 rounded-lg border border-border bg-background p-3" role="status">
@@ -60,7 +66,10 @@ export function DeliveryCard({ delivery, onDispute, onConfirm }: DeliveryCardPro
           <Link
             href="/chat/reportar"
             prefetch={false}
-            onClick={() => saveSessionValue(STORAGE_KEYS.disputedDelivery, delivery.folio)}
+            onClick={() => {
+              saveSessionValue(STORAGE_KEYS.disputedDelivery, delivery.folio);
+              saveSessionValue(STORAGE_KEYS.disputedReport, reportFolio);
+            }}
             className="mt-2 inline-flex min-h-touch items-center gap-2 font-semibold text-primary underline underline-offset-4"
           >
             <MessageSquareText aria-hidden className="size-5" />

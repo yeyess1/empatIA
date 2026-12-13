@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from app.api import dashboard as dashboard_api
 from app.api import offers as offers_api
-from app.api import casework, control, reports
+from app.api import casework, chat, control, presential, reports
 from app.api import batches, citizen, deliveries, my_entity, registration, requests
 from app.core.config import settings
 from app.db.session import engine
@@ -35,6 +35,8 @@ app.include_router(offers_api.router)
 app.include_router(casework.router)
 app.include_router(reports.router)
 app.include_router(control.router)
+app.include_router(chat.router)
+app.include_router(presential.router)
 
 
 @app.get(

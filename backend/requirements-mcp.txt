@@ -1,0 +1,4 @@
+# Servidor MCP (mcp_server/): corre en la máquina de la entidad, NO se publica en Vercel.
+# Instalar: .venv/bin/pip install -r requirements-mcp.txt
+mcp==2.3.0
+httpx==0.29.0

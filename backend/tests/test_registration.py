@@ -96,7 +96,7 @@ def test_catalogs_and_municipalities(ctx):
     assert {"value": "juices", "label": "Jugos"} in body["trades"]
     assert {"value": "ambulant", "label": "Ambulante"} in body["modalities"]
     assert {i["value"] for i in body["losses"]} == {"stand", "merchandise", "customers", "tools", "displaced"}
-    assert len(body["loss_ranges"]) == 4 and len(body["support_types"]) == 7
+    assert len(body["loss_ranges"]) == 4 and len(body["support_types"]) == 8  # incluye «Otro» (migración 0004)
     assert body["consent_version"]
 
     res = ctx["client"].get("/api/v1/municipios")
@@ -248,3 +248,13 @@ def test_field_agent_registration(ctx, db):
     assert res.json()["origin"] == "field_agent" and res.json()["origin_label"] == "Gestor en campo"
     unit = db.scalars(select(ProductiveUnit).where(ProductiveUnit.folio == res.json()["folio"])).one()
     assert unit.registered_by_user_id == ctx["agent"].id
+
+
+
+
+def test_formal_without_mercantile_registration_is_201(ctx):
+    """La matrícula mercantil es opcional: al formal le basta el NIT o RUT (migración 0007)."""
+    body = _body(ctx, doc="9900077199", formality="formal", modality=None,
+                 nit="900123456-7", business_address="Calle 19 # 7-40")
+    res = ctx["client"].post("/api/v1/registro", json=body)
+    assert res.status_code == 201, res.text

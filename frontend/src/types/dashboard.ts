@@ -24,6 +24,8 @@ export interface DashboardBar {
   label: string;
   people: Metric;
   amount: Metric;
+  /** Entregas en especie sin valor: no suman en `amount`, se cuentan aparte. */
+  inKind?: Metric;
 }
 
 export interface ProgramBudget {
@@ -62,7 +64,8 @@ export interface Dashboard {
   };
   indicators: {
     peopleSupported: Metric;
-    moneyDelivered: Metric;
+    moneyDelivered: Metric; // solo entregas con valor
+    inKindDeliveries: Metric; // entregas en especie, contadas aparte
     registeredTotal: Metric;
     registeredFormal: Metric;
     registeredInformal: Metric;

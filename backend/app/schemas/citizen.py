@@ -22,6 +22,7 @@ class CitizenDelivery(BaseModel):
     support_type: str = Field(examples=["transfer"])
     support_type_label: str = Field(examples=["Transferencia"])
     amount_cop: int | None = Field(examples=[1000000])
+    in_kind: bool = Field(False, description="Donación en especie sin valor estimado: mostrar «En especie»")
     delivered_at: date
     entity_name: str = Field(examples=["Alcaldía de Pereira"])
     program_name: str

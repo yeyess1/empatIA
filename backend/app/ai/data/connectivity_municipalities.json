@@ -1,0 +1,706 @@
+[
+ {
+  "divipola_code": "17001",
+  "department_name": "CALDAS",
+  "municipality_name": "MANIZALES",
+  "lat": 5.057657,
+  "lon": -75.491025,
+  "mentions": 4
+ },
+ {
+  "divipola_code": "17013",
+  "department_name": "CALDAS",
+  "municipality_name": "AGUADAS",
+  "lat": 5.610244,
+  "lon": -75.45487,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "17042",
+  "department_name": "CALDAS",
+  "municipality_name": "ANSERMA",
+  "lat": 5.236471,
+  "lon": -75.784343,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "17050",
+  "department_name": "CALDAS",
+  "municipality_name": "ARANZAZU",
+  "lat": 5.271195,
+  "lon": -75.49129,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "17174",
+  "department_name": "CALDAS",
+  "municipality_name": "CHINCHINÁ",
+  "lat": 4.985227,
+  "lon": -75.607529,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "17380",
+  "department_name": "CALDAS",
+  "municipality_name": "LA DORADA",
+  "lat": 5.460834,
+  "lon": -74.668819,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "17495",
+  "department_name": "CALDAS",
+  "municipality_name": "NORCASIA",
+  "lat": 5.574796,
+  "lon": -74.889543,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "17524",
+  "department_name": "CALDAS",
+  "municipality_name": "PALESTINA",
+  "lat": 5.017879,
+  "lon": -75.624577,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "17541",
+  "department_name": "CALDAS",
+  "municipality_name": "PENSILVANIA",
+  "lat": 5.383281,
+  "lon": -75.160299,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "17614",
+  "department_name": "CALDAS",
+  "municipality_name": "RIOSUCIO",
+  "lat": 5.423673,
+  "lon": -75.702104,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "17616",
+  "department_name": "CALDAS",
+  "municipality_name": "RISARALDA",
+  "lat": 5.164509,
+  "lon": -75.76722,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "17662",
+  "department_name": "CALDAS",
+  "municipality_name": "SAMANÁ",
+  "lat": 5.41308,
+  "lon": -74.992263,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27001",
+  "department_name": "CHOCÓ",
+  "municipality_name": "QUIBDÓ",
+  "lat": 5.682166,
+  "lon": -76.638144,
+  "mentions": 3
+ },
+ {
+  "divipola_code": "27050",
+  "department_name": "CHOCÓ",
+  "municipality_name": "ATRATO",
+  "lat": 5.531419,
+  "lon": -76.635674,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27073",
+  "department_name": "CHOCÓ",
+  "municipality_name": "BAGADÓ",
+  "lat": 5.409681,
+  "lon": -76.416063,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27077",
+  "department_name": "CHOCÓ",
+  "municipality_name": "BAJO BAUDÓ",
+  "lat": 4.954576,
+  "lon": -77.365717,
+  "mentions": 3
+ },
+ {
+  "divipola_code": "27099",
+  "department_name": "CHOCÓ",
+  "municipality_name": "BOJAYÁ",
+  "lat": 6.559708,
+  "lon": -76.886773,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27205",
+  "department_name": "CHOCÓ",
+  "municipality_name": "CONDOTO",
+  "lat": 5.091003,
+  "lon": -76.650683,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27361",
+  "department_name": "CHOCÓ",
+  "municipality_name": "ISTMINA",
+  "lat": 5.153946,
+  "lon": -76.68518,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27413",
+  "department_name": "CHOCÓ",
+  "municipality_name": "LLORÓ",
+  "lat": 5.49789,
+  "lon": -76.545147,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27425",
+  "department_name": "CHOCÓ",
+  "municipality_name": "MEDIO ATRATO",
+  "lat": 5.994935,
+  "lon": -76.783042,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27430",
+  "department_name": "CHOCÓ",
+  "municipality_name": "MEDIO BAUDÓ",
+  "lat": 5.192471,
+  "lon": -76.950891,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27450",
+  "department_name": "CHOCÓ",
+  "municipality_name": "MEDIO SAN JUAN",
+  "lat": 5.098291,
+  "lon": -76.694409,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27491",
+  "department_name": "CHOCÓ",
+  "municipality_name": "NÓVITA",
+  "lat": 4.956063,
+  "lon": -76.609467,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27493",
+  "department_name": "CHOCÓ",
+  "municipality_name": "NUEVO BELÉN DE BAJIRÁ",
+  "lat": 7.3719,
+  "lon": -76.71727,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27495",
+  "department_name": "CHOCÓ",
+  "municipality_name": "NUQUÍ",
+  "lat": 5.709812,
+  "lon": -77.265507,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27580",
+  "department_name": "CHOCÓ",
+  "municipality_name": "RÍO IRÓ",
+  "lat": 5.1863,
+  "lon": -76.472925,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27600",
+  "department_name": "CHOCÓ",
+  "municipality_name": "RÍO QUITO",
+  "lat": 5.483667,
+  "lon": -76.740684,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27660",
+  "department_name": "CHOCÓ",
+  "municipality_name": "SAN JOSÉ DEL PALMAR",
+  "lat": 4.896954,
+  "lon": -76.234227,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27745",
+  "department_name": "CHOCÓ",
+  "municipality_name": "SIPÍ",
+  "lat": 4.65262,
+  "lon": -76.643453,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "27787",
+  "department_name": "CHOCÓ",
+  "municipality_name": "TADÓ",
+  "lat": 5.264873,
+  "lon": -76.558571,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "27800",
+  "department_name": "CHOCÓ",
+  "municipality_name": "UNGUÍA",
+  "lat": 8.04406,
+  "lon": -77.092538,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "63001",
+  "department_name": "QUINDÍO",
+  "municipality_name": "ARMENIA",
+  "lat": 4.53598,
+  "lon": -75.680786,
+  "mentions": 5
+ },
+ {
+  "divipola_code": "63111",
+  "department_name": "QUINDÍO",
+  "municipality_name": "BUENAVISTA",
+  "lat": 4.360029,
+  "lon": -75.739572,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "63130",
+  "department_name": "QUINDÍO",
+  "municipality_name": "CALARCÁ",
+  "lat": 4.520982,
+  "lon": -75.646085,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "63190",
+  "department_name": "QUINDÍO",
+  "municipality_name": "CIRCASIA",
+  "lat": 4.617759,
+  "lon": -75.636533,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "63212",
+  "department_name": "QUINDÍO",
+  "municipality_name": "CÓRDOBA",
+  "lat": 4.392485,
+  "lon": -75.687866,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "63272",
+  "department_name": "QUINDÍO",
+  "municipality_name": "FILANDIA",
+  "lat": 4.674338,
+  "lon": -75.658387,
+  "mentions": 4
+ },
+ {
+  "divipola_code": "63302",
+  "department_name": "QUINDÍO",
+  "municipality_name": "GÉNOVA",
+  "lat": 4.206641,
+  "lon": -75.790402,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "63401",
+  "department_name": "QUINDÍO",
+  "municipality_name": "LA TEBAIDA",
+  "lat": 4.453755,
+  "lon": -75.786887,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "63548",
+  "department_name": "QUINDÍO",
+  "municipality_name": "PIJAO",
+  "lat": 4.335036,
+  "lon": -75.703329,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "63594",
+  "department_name": "QUINDÍO",
+  "municipality_name": "QUIMBAYA",
+  "lat": 4.624387,
+  "lon": -75.765074,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "66001",
+  "department_name": "RISARALDA",
+  "municipality_name": "PEREIRA",
+  "lat": 4.804985,
+  "lon": -75.719711,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "66045",
+  "department_name": "RISARALDA",
+  "municipality_name": "APÍA",
+  "lat": 5.106526,
+  "lon": -75.942356,
+  "mentions": 12
+ },
+ {
+  "divipola_code": "66075",
+  "department_name": "RISARALDA",
+  "municipality_name": "BALBOA",
+  "lat": 4.949096,
+  "lon": -75.958663,
+  "mentions": 9
+ },
+ {
+  "divipola_code": "66088",
+  "department_name": "RISARALDA",
+  "municipality_name": "BELÉN DE UMBRÍA",
+  "lat": 5.200793,
+  "lon": -75.868334,
+  "mentions": 27
+ },
+ {
+  "divipola_code": "66170",
+  "department_name": "RISARALDA",
+  "municipality_name": "DOSQUEBRADAS",
+  "lat": 4.833131,
+  "lon": -75.675371,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "66318",
+  "department_name": "RISARALDA",
+  "municipality_name": "GUÁTICA",
+  "lat": 5.315367,
+  "lon": -75.799005,
+  "mentions": 14
+ },
+ {
+  "divipola_code": "66383",
+  "department_name": "RISARALDA",
+  "municipality_name": "LA CELIA",
+  "lat": 5.002787,
+  "lon": -76.0032,
+  "mentions": 11
+ },
+ {
+  "divipola_code": "66400",
+  "department_name": "RISARALDA",
+  "municipality_name": "LA VIRGINIA",
+  "lat": 4.896624,
+  "lon": -75.880394,
+  "mentions": 7
+ },
+ {
+  "divipola_code": "66440",
+  "department_name": "RISARALDA",
+  "municipality_name": "MARSELLA",
+  "lat": 4.935771,
+  "lon": -75.73879,
+  "mentions": 14
+ },
+ {
+  "divipola_code": "66456",
+  "department_name": "RISARALDA",
+  "municipality_name": "MISTRATÓ",
+  "lat": 5.297039,
+  "lon": -75.882886,
+  "mentions": 7
+ },
+ {
+  "divipola_code": "66572",
+  "department_name": "RISARALDA",
+  "municipality_name": "PUEBLO RICO",
+  "lat": 5.222043,
+  "lon": -76.030801,
+  "mentions": 23
+ },
+ {
+  "divipola_code": "66594",
+  "department_name": "RISARALDA",
+  "municipality_name": "QUINCHÍA",
+  "lat": 5.340456,
+  "lon": -75.730431,
+  "mentions": 13
+ },
+ {
+  "divipola_code": "66682",
+  "department_name": "RISARALDA",
+  "municipality_name": "SANTA ROSA DE CABAL",
+  "lat": 4.876271,
+  "lon": -75.623268,
+  "mentions": 12
+ },
+ {
+  "divipola_code": "66687",
+  "department_name": "RISARALDA",
+  "municipality_name": "SANTUARIO",
+  "lat": 5.074911,
+  "lon": -75.964628,
+  "mentions": 11
+ },
+ {
+  "divipola_code": "76001",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "SANTIAGO DE CALI",
+  "lat": 3.413686,
+  "lon": -76.52133,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76020",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "ALCALÁ",
+  "lat": 4.674994,
+  "lon": -75.779792,
+  "mentions": 3
+ },
+ {
+  "divipola_code": "76036",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "ANDALUCÍA",
+  "lat": 4.171713,
+  "lon": -76.167925,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76041",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "ANSERMANUEVO",
+  "lat": 4.794984,
+  "lon": -75.992003,
+  "mentions": 4
+ },
+ {
+  "divipola_code": "76054",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "ARGELIA",
+  "lat": 4.726945,
+  "lon": -76.119905,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76100",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "BOLÍVAR",
+  "lat": 4.337846,
+  "lon": -76.183583,
+  "mentions": 3
+ },
+ {
+  "divipola_code": "76111",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "GUADALAJARA DE BUGA",
+  "lat": 3.900736,
+  "lon": -76.298979,
+  "mentions": 3
+ },
+ {
+  "divipola_code": "76113",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "BUGALAGRANDE",
+  "lat": 4.208358,
+  "lon": -76.15682,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76122",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "CAICEDONIA",
+  "lat": 4.334808,
+  "lon": -75.830594,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76126",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "CALIMA",
+  "lat": 3.933664,
+  "lon": -76.484132,
+  "mentions": 3
+ },
+ {
+  "divipola_code": "76130",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "CANDELARIA",
+  "lat": 3.408354,
+  "lon": -76.346519,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76233",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "DAGUA",
+  "lat": 3.657318,
+  "lon": -76.68886,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76248",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "EL CERRITO",
+  "lat": 3.684229,
+  "lon": -76.311972,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76250",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "EL DOVIO",
+  "lat": 4.510452,
+  "lon": -76.237084,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76275",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "FLORIDA",
+  "lat": 3.324118,
+  "lon": -76.234199,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76306",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "GINEBRA",
+  "lat": 3.724181,
+  "lon": -76.268068,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76318",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "GUACARÍ",
+  "lat": 3.761815,
+  "lon": -76.330911,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76377",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "LA CUMBRE",
+  "lat": 3.649268,
+  "lon": -76.56805,
+  "mentions": 4
+ },
+ {
+  "divipola_code": "76400",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "LA UNIÓN",
+  "lat": 4.533869,
+  "lon": -76.099661,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76403",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "LA VICTORIA",
+  "lat": 4.523603,
+  "lon": -76.036529,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76497",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "OBANDO",
+  "lat": 4.575712,
+  "lon": -75.974709,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76520",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "PALMIRA",
+  "lat": 3.531544,
+  "lon": -76.298846,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76563",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "PRADERA",
+  "lat": 3.419793,
+  "lon": -76.241799,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76606",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "RESTREPO",
+  "lat": 3.821351,
+  "lon": -76.523329,
+  "mentions": 2
+ },
+ {
+  "divipola_code": "76616",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "RIOFRÍO",
+  "lat": 4.156908,
+  "lon": -76.288313,
+  "mentions": 5
+ },
+ {
+  "divipola_code": "76622",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "ROLDANILLO",
+  "lat": 4.413601,
+  "lon": -76.152277,
+  "mentions": 5
+ },
+ {
+  "divipola_code": "76736",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "SEVILLA",
+  "lat": 4.270714,
+  "lon": -75.931629,
+  "mentions": 4
+ },
+ {
+  "divipola_code": "76823",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "TORO",
+  "lat": 4.608085,
+  "lon": -76.076859,
+  "mentions": 4
+ },
+ {
+  "divipola_code": "76828",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "TRUJILLO",
+  "lat": 4.212037,
+  "lon": -76.318818,
+  "mentions": 6
+ },
+ {
+  "divipola_code": "76845",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "ULLOA",
+  "lat": 4.703623,
+  "lon": -75.737808,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76863",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "VERSALLES",
+  "lat": 4.575019,
+  "lon": -76.199203,
+  "mentions": 1
+ },
+ {
+  "divipola_code": "76890",
+  "department_name": "VALLE DEL CAUCA",
+  "municipality_name": "YOTOCO",
+  "lat": 3.861241,
+  "lon": -76.382698,
+  "mentions": 2
+ }
+]
