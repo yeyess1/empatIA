@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     HMAC_SECRET: str = ""
     ENCRYPTION_KEY: str = ""
 
+    # Chat asistido (POST /api/v1/chat). Sin clave o con CHAT_LLM_ENABLED=false el chat funciona
+    # solo con botones y palabras clave (plan B de la demo).
+    ANTHROPIC_API_KEY: str = ""
+    CHAT_LLM_ENABLED: bool = True
+    LLM_MODEL: str = "claude-opus-5-5"
+    LLM_EFFORT: str = "low"
+    LLM_TIMEOUT_S: float = 8.0
+
     @property
     def database_url(self) -> str:
         return to_psycopg_url(self.DATABASE_URL)
@@ -45,6 +53,10 @@ class Settings(BaseSettings):
         if not self.DATABASE_URL_DIRECT:
             raise RuntimeError("Falta DATABASE_URL_DIRECT (session pooler) en backend/.env")
         return to_psycopg_url(self.DATABASE_URL_DIRECT)
+
+    @property
+    def chat_llm_on(self) -> bool:
+        return self.CHAT_LLM_ENABLED and bool(self.ANTHROPIC_API_KEY)
 
     @property
     def allowed_origins(self) -> list[str]:

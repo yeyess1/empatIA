@@ -2704,6 +2704,50 @@
         }
       }
     },
+    "/api/v1/chat": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Chat Turn",
+        "operationId": "chat_turn_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatTurnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatTurnOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "El estado de la conversación no es válido; empieza de nuevo"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -4056,6 +4100,215 @@
           "consent_version"
         ],
         "title": "CatalogsOut"
+      },
+      "ChatBusiness": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "examples": [
+              "Jugos · Ambulante · Pereira"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio"
+        ],
+        "title": "ChatBusiness"
+      },
+      "ChatButton": {
+        "properties": {
+          "accion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accion",
+            "examples": [
+              "registrado"
+            ]
+          },
+          "valor": {
+            "title": "Valor",
+            "examples": [
+              "ambulante"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ChatButton"
+      },
+      "ChatContext": {
+        "properties": {
+          "identificado": {
+            "type": "boolean",
+            "title": "Identificado",
+            "default": false
+          },
+          "negocios": {
+            "items": {
+              "$ref": "#/components/schemas/ChatBusiness"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Negocios"
+          },
+          "entrega_folio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entrega Folio"
+          },
+          "reporte_folio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporte Folio"
+          }
+        },
+        "type": "object",
+        "title": "ChatContext"
+      },
+      "ChatTurnIn": {
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "pedir",
+              "reportar"
+            ],
+            "title": "Modo"
+          },
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto",
+            "examples": [
+              "vendía jugos en un carrito en el centro de Pereira"
+            ]
+          },
+          "boton": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatButton"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado",
+            "description": "Estado firmado que devolvió el turno anterior"
+          },
+          "contexto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "modo"
+        ],
+        "title": "ChatTurnIn"
+      },
+      "ChatTurnOut": {
+        "properties": {
+          "eventos": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Eventos"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado",
+            "description": "Estado firmado; reenviarlo tal cual en el siguiente turno"
+          },
+          "esperando": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esperando"
+          },
+          "traza": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Traza",
+            "description": "Pasos del agente (para «Ver conversación del chat»)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventos",
+          "estado"
+        ],
+        "title": "ChatTurnOut"
       },
       "ChecklistItem": {
         "properties": {
