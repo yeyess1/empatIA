@@ -18,7 +18,7 @@ import type {
   EntityHome,
   EntitySession,
 } from "@/types/entity";
-import type { Dashboard, DashboardFilters } from "@/types/dashboard";
+import type { ComunaMap, Dashboard, DashboardFilters } from "@/types/dashboard";
 
 export interface ConsultResult {
   session: CitizenSession;
@@ -48,4 +48,6 @@ export interface Repository {
 
   // Tablero público (Módulo 4 · Flujo 7)
   getDashboard(filters: DashboardFilters): Promise<Dashboard>;
+  /** Polígonos de las comunas con sus cifras protegidas (mismos filtros). Se pide solo al abrir el mapa. */
+  getDashboardMap(filters: DashboardFilters): Promise<ComunaMap>;
 }

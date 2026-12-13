@@ -11,6 +11,7 @@ export interface DashboardFilters {
   municipio?: string; // código DIVIPOLA (66001 = Pereira)
   entidad?: string;
   tipo?: string; // tipo de apoyo
+  comuna?: string; // id de la comuna (solo con municipio)
 }
 
 export interface DashboardOption {
@@ -37,7 +38,9 @@ export interface ProgramBudget {
 
 export interface ComunaRow {
   id: string;
+  code: string; // código de la comuna en su municipio («01»)
   name: string;
+  municipalityCode: string;
   municipalityName: string;
   peopleSupported: Metric;
   amount: Metric;
@@ -48,10 +51,19 @@ export interface ComunaRow {
 export interface Dashboard {
   summary: string; // «En Pereira se han apoyado 360 personas con $ 422,9 millones…»
   filters: DashboardFilters;
-  options: { municipalities: DashboardOption[]; entities: DashboardOption[]; supportTypes: DashboardOption[] };
+  /** Nombres de los filtros aplicados («Cali», «Alcaldía de Pereira»), aunque no tengan datos. */
+  filterLabels: { municipio?: string; entidad?: string; comuna?: string };
+  /** `entities`: solo las que operan en la ciudad/comuna elegida. `comunas`: las de la ciudad elegida. */
+  options: {
+    municipalities: DashboardOption[];
+    entities: DashboardOption[];
+    supportTypes: DashboardOption[];
+    comunas: DashboardOption[];
+  };
   indicators: {
     peopleSupported: Metric;
     moneyDelivered: Metric;
+    registeredTotal: Metric;
     registeredFormal: Metric;
     registeredInformal: Metric;
     registeredWithoutSupport: Metric;
@@ -64,4 +76,28 @@ export interface Dashboard {
   programs: ProgramBudget[];
   comunas: ComunaRow[];
   privacyNote: string;
+}
+
+/* ---------- Mapa por comuna (GeoJSON en EPSG:4326) ---------- */
+
+export type ComunaGeometry =
+  | { type: "Polygon"; coordinates: number[][][] }
+  | { type: "MultiPolygon"; coordinates: number[][][][] };
+
+/** Una comuna del mapa. Los conteos protegidos («<10») llegan como null. */
+export interface ComunaFeature {
+  id: string;
+  name: string;
+  municipalityCode: string;
+  municipalityName: string;
+  geometry: ComunaGeometry;
+  peopleSupported: number | null;
+  amount: number | null;
+  registered: number | null;
+  registeredWithoutSupport: number | null;
+  label: string; // «Centro: 51 personas apoyadas con $ 40,2 millones»
+}
+
+export interface ComunaMap {
+  features: ComunaFeature[];
 }

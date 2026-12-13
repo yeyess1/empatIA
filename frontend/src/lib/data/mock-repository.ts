@@ -1,7 +1,7 @@
 import { DEMO_FOLIOS, MOCK_PEOPLE } from "@/lib/mocks";
 import { nowIso, SUPPORT_LABEL } from "@/lib/format";
 import type { Certificate, CitizenSession, CitizenSpace, Report, SupportRequest } from "@/types";
-import { mockDashboard } from "./mock-dashboard";
+import { mockDashboard, mockDashboardMap } from "./mock-dashboard";
 import { mockEntityRepository } from "./mock-entity";
 import { changesFor, delay, readStore, updateStore } from "./mock-store";
 import type { Repository } from "./repository";
@@ -209,6 +209,11 @@ export const mockRepository: Repository = {
   async getDashboard(filters) {
     await delay();
     return mockDashboard(filters);
+  },
+
+  async getDashboardMap(filters) {
+    await delay();
+    return mockDashboardMap(filters);
   },
 
   ...mockEntityRepository,

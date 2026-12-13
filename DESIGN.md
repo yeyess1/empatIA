@@ -64,6 +64,25 @@ Regla 60-30-10: crema de fondo, blanco en comprobantes y pizarra solo en accione
 - Montos con `formatMoney` (es-CO): `$ 1.000.000`.
 - Lenguaje en «tú», frases cortas, sin tecnicismos.
 
+## Datos y gráficos del tablero (`/tablero`)
+
+Colores validados con el validador de paletas de la skill `dataviz` (no se eligieron a ojo). Viven en `globals.css`.
+
+| Token | Hex | Uso | Validación |
+|---|---|---|---|
+| `viz-seq-1…5` | #8fb9e0 → #18456a | Mapa coroplético por comuna (5 clases, un solo tono pizarra) | Luminosidad monótona (saltos de ≈ 0,1 en OKLab); paso claro 2,06:1 sobre blanco |
+| `viz-data` | #2a6da4 | Serie única: barras, medidores, 1.ª parte de la barra segmentada | Texto blanco encima 5,5:1 |
+| `viz-data-2` | #ca8837 | 2.ª parte de la barra segmentada | Texto grafito encima 5,9:1 |
+| `viz-track` | #dbeaf8 | Riel de los medidores y fila elegida en la tabla | Mismo tono, muy claro; solo fondo, nunca dato |
+| `viz-empty` | #eae6dc | Comuna con menos de 10 personas (cifra protegida) | Neutro, con leyenda propia |
+| `viz-cat-1…5` | #2a6da4, #ca8837, #883352, #39c3ae, #aa9df1 | Torta por entidad: un color fijo por entidad | Todos los pares: ΔE 10,3 (daltonismo) y 19,6 (visión normal) |
+
+- El color sigue a la entidad, nunca a su puesto: al filtrar, una entidad conserva su color.
+- Arena, verde agua y lavanda quedan bajo 3:1 contra el blanco: la leyenda siempre escribe nombre, cifra y porcentaje.
+- Una sola cifra protagonista por vista (personas apoyadas), en Plex Sans; Mono solo en columnas que se alinean.
+- Todo gráfico tiene su equivalente legible sin el gráfico: tabla por comuna, leyenda con cifras o etiqueta en la punta.
+- Mapas en SVG propio, sin librerías: comunas oficiales (`public/data/comunas.geojson`) y departamentos de Natural Earth, dominio público (`public/data/colombia.geojson`). Las cifras del mapa son las de `/tablero`; los límites se piden una vez por visita.
+
 ## Peso de la primera pantalla del comerciante (`/`)
 
 Medido sobre `next build` + `next start`, comprimido con brotli como lo sirve Vercel:
