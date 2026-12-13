@@ -194,3 +194,15 @@ def test_el_modelo_no_recibe_documentos(con_modelo):
     llamadas = con_modelo(intencion="otro", respuesta="Tus datos van en los campos de arriba.")
     turnos("pedir", [None, "mi cédula es 1088000202"])
     assert "1088000202" not in llamadas[0]["contents"] and "[NÚMERO]" in llamadas[0]["contents"]
+
+
+def test_pregunta_sobre_programas_la_responde_el_modelo_y_ofrece_pedir(con_modelo):
+    llamadas = con_modelo(intencion="pregunta", funcion="programas", confianza="alta",
+                          respuesta="En Pereira, Reactívate Pereira da $ 1.000.000 por persona para surtir tu negocio.")
+    out = turnos("pedir", [None, "¿cuánto me dan?"])
+    assert bots(out) == ["En Pereira, Reactívate Pereira da $ 1.000.000 por persona para surtir tu negocio.",
+                         "¿Quieres que te ayude a pedir un apoyo?"]
+    assert [o["valor"] for o in tipo(out, "opciones")["opciones"]] == ["fn:pedir", "fn:seguir"]
+    assert "cubre" in llamadas[0]["system"] or "todo el municipio" in llamadas[0]["system"]
+    out = turnos("pedir", [None, "¿cuánto me dan?", {"valor": "fn:seguir"}])
+    assert out["esperando"] == "ya_registrado"

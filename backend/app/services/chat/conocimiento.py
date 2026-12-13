@@ -40,6 +40,8 @@ def _cargar() -> list[dict]:
         "nombre": o.name,
         "entidad": o.entity.name,
         "tipos": [t.label for t in o.support_types],
+        "explicaciones": [f"{t.label}: {t.description}" for t in o.support_types if t.description],
+        "comunas": [c.name for c in o.comunas] if o.comunas is not None else None,
         "monto": _pesos(o.amount_per_person_cop),
         "cupos": o.slots,
         "disponibles": o.slots_remaining,
@@ -86,17 +88,30 @@ def _de_ciudad(p: dict, ciudad: str | None) -> bool:
     return not ciudad or any(cat.norm(ciudad) in cat.norm(c) for c in p["ciudades"])
 
 
-def linea_programa(p: dict) -> str:
-    partes = [f"{p['nombre']} ({p['entidad']})", "tipo: " + ", ".join(p["tipos"])]
+def _cubre_comuna(p: dict, comuna: str | None) -> bool | None:
+    """True/False si se sabe; None si no hay comuna o el programa cubre todo el municipio."""
+    if not comuna or p.get("comunas") is None:
+        return None
+    return any(cat.norm(comuna) == cat.norm(c) for c in p["comunas"])
+
+
+def linea_programa(p: dict, ciudad: str | None = None, comuna: str | None = None) -> str:
+    donde = ", ".join(p["ciudades"]) + (", todo el municipio" if p.get("comunas") is None
+                                        else ", solo comunas " + ", ".join(p["comunas"]))
+    partes = [p["nombre"], f"lo entrega {p['entidad']}", f"dónde: {donde}",
+              "apoyo: " + ("; ".join(p.get("explicaciones") or []) or ", ".join(p["tipos"]))]
     if p["monto"]:
-        partes.append(f"{p['monto']} por persona")
+        partes.append(f"monto: {p['monto']} por persona")
     if p["cupos"]:
-        partes.append(f"{p['cupos']} cupos" + (f", {p['disponibles']} disponibles" if p["disponibles"] is not None
-                                                 else ""))
-    partes.append(", ".join(p["ciudades"]) + f" ({p['cobertura'].lower()})")
+        partes.append(f"cupos: {p['disponibles']} disponibles de {p['cupos']}" if p["disponibles"] is not None
+                      else f"cupos: {p['cupos']}")
     if p["hasta"]:
         partes.append(f"abierto hasta el {p['hasta']}")
-    return "- " + "; ".join(partes) + "."
+    if ciudad and _de_ciudad(p, ciudad):
+        cubre = _cubre_comuna(p, comuna)
+        partes.append("[aplica en tu ciudad" + ("" if cubre is None else
+                                                  f"; {'SÍ' if cubre else 'NO'} cubre la comuna {comuna}") + "]")
+    return "- " + " · ".join(partes) + "."
 
 
 def programas_de(ciudad: str | None) -> list[dict]:
@@ -104,15 +119,21 @@ def programas_de(ciudad: str | None) -> list[dict]:
 
 
 HECHOS = """\
-- EmpatIA ayuda a comerciantes informales afectados por el sismo en Pereira, Manizales y Cali a consultar sus apoyos, \
-registrar su negocio, pedir un apoyo y reportar irregularidades. También muestra cómo se reparten los recursos.
-- EmpatIA no otorga ni paga apoyos. Los dan las alcaldías, fundaciones y empresas de cada programa; la entidad del \
-programa revisa cada solicitud y decide. Nadie puede prometer que una solicitud se apruebe.
+- Para quién: vendedores y comerciantes, formales e informales (ambulantes, estacionarios o semiestacionarios), \
+afectados por el sismo del 10 de agosto de 2026 en Pereira, Manizales y Cali.
+- Para pedir un apoyo hay que estar registrado en EmpatIA: la persona y su negocio (oficio, modalidad, ciudad, comuna \
+y qué perdió). Se hace una sola vez y toma unos minutos; este chat ayuda a hacerlo. Registrarse no obliga a pedir nada.
+- La solicitud pide: el negocio registrado, qué perdió (puesto, mercancía, ventas, herramientas), qué apoyo necesita, \
+un relato corto opcional, el celular para avisos y la autorización de datos. Las fotos o documentos no son obligatorios.
+- Cada programa cubre su ciudad y a veces solo algunas comunas. La entidad del programa revisa cada solicitud y decide; \
+el sistema también revisa si ya recibió ese tipo de apoyo o si ya tiene una solicitud abierta del mismo tipo. Los \
+requisitos específicos de cada programa los define la entidad al revisar la solicitud.
+- EmpatIA no otorga ni paga apoyos: los dan las alcaldías, fundaciones y empresas de cada programa. EmpatIA conecta, \
+registra y deja constancia con un folio. Nadie puede prometer que una solicitud se apruebe ni cuándo llega el dinero.
 - Para saber si le llegó un apoyo: en la página de inicio, en «Consultar mis apoyos», escribe su número de cédula y la \
 fecha de expedición del documento. No necesita registrarse para consultar.
 - Si tiene un código de solicitud, en el inicio está «Tengo un código de solicitud» para ver cómo va.
-- Para pedir un apoyo primero se registra el negocio, una sola vez. Este chat ayuda a registrarlo y a llenar la \
-solicitud paso a paso; también se puede hacer con el formulario («Ver formulario»).
+- La solicitud también se puede llenar con el formulario («Ver formulario»), sobre lo mismo que se anotó en el chat.
 - La solicitud y el reporte los envía la persona con el botón Enviar o Confirmar. El chat nunca envía nada solo.
 - Datos protegidos (Ley 1581 de 2012): la cédula, la fecha de expedición y el celular se escriben en campos aparte que \
 van directo al sistema; el asistente no los ve. Lo que se publica son cifras por comuna, sin nombres.
@@ -130,14 +151,26 @@ para responder.
 reparación o reposición del puesto, arriendo, crédito, kit humanitario (mercado y aseo), alivio tributario."""
 
 
-def bloque(ciudad: str | None) -> str:
-    """Texto de conocimiento para el modelo, filtrado por ciudad si ya se conoce."""
-    lista = programas_de(ciudad)
-    donde = f" en {ciudad}" if ciudad else ""
-    if lista:
-        progs = f"Programas de apoyo abiertos hoy{donde}:\n" + "\n".join(linea_programa(p) for p in lista)
+def bloque(ciudad: str | None, comuna: str | None = None) -> str:
+    """Texto de conocimiento para el modelo, agrupado por ciudad (la de la persona primero, si se conoce)."""
+    todos = programas()
+    if not todos:
+        progs = "No hay datos de programas abiertos hoy."
     else:
-        progs = f"No hay datos de programas abiertos hoy{donde}."
+        ciudades = list(dict.fromkeys(c for p in todos for c in p["ciudades"]))
+        if ciudad:
+            ciudades.sort(key=lambda c: not _de_ciudad({"ciudades": [c]}, ciudad))
+            if not any(_de_ciudad({"ciudades": [c]}, ciudad) for c in ciudades):
+                ciudades.insert(0, ciudad)
+        partes = []
+        for c in ciudades:
+            propia = bool(ciudad) and _de_ciudad({"ciudades": [c]}, ciudad)
+            lista = [p for p in todos if c in p["ciudades"]]
+            cab = f"PROGRAMAS ABIERTOS HOY EN {c.upper()}" + (
+                " (ciudad de la persona" + (f", comuna {comuna}" if comuna else "") + ")" if propia else "")
+            filas = "\n".join(linea_programa(p, ciudad if propia else None, comuna) for p in lista) or "- Ninguno."
+            partes.append(f"{cab}:\n{filas}")
+        progs = "\n\n".join(partes) + "\nUn programa solo aplica en la ciudad bajo la que aparece."
     return f"{progs}\n\nHechos de EmpatIA:\n{HECHOS}"
 
 

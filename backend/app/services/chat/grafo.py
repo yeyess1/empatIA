@@ -224,6 +224,10 @@ def _ciudad(s: Estado) -> str | None:
     return (s.get("c") or {}).get("city") or (s.get("r") or {}).get("city")
 
 
+def _comuna(s: Estado) -> str | None:
+    return (s.get("c") or {}).get("comuna") or (s.get("r") or {}).get("neighborhood")
+
+
 def _paso(s: Estado) -> dict:
     esp = s.get("esperando")
     if esp is None:
@@ -281,6 +285,12 @@ def _despachar(s: Estado, fn: str, ev: list, traza: list, res: dict | None = Non
     if fn in FUNCION_TEXTO:
         return _retomar(s, ev + [bot(FUNCION_TEXTO[fn])], traza)
     if fn == "programas":
+        resp = ((res or {}).get("respuesta") or "").strip()
+        if t and resp:
+            # Pregunta escrita: la responde el modelo con el bloque de conocimiento, y se ofrece pedirlo.
+            return _menu(s, ["pedir"], "¿Quieres que te ayude a pedir un apoyo?", ev + [bot(resp)],
+                         traza + ["programas: respuesta del modelo con datos de la BD"])
+        # Botón «Ver ayudas abiertas»: lista fija armada desde la BD.
         return _retomar(s, ev + [bot(conocimiento.resumen_programas(_ciudad(s)))], traza + ["programas abiertos (BD)"])
     if fn == "pedir" or fn == "registrarme":
         en_curso = modo == "pedir" and previo and previo not in ("fin", "volver_solicitud") and \
@@ -321,7 +331,7 @@ def enrutar(s: Estado) -> dict:
             return _despachar(s, v[3:], [], [])
         if not t:
             return _retomar(s, [], [])
-    res = interpretar(t, _paso(s), _ciudad(s)) if settings.chat_llm_on else None
+    res = interpretar(t, _paso(s), _ciudad(s), _comuna(s)) if settings.chat_llm_on else None
     if res is None:
         if en_menu:
             return _menu(s, PRINCIPALES, "Elige una de estas opciones:", [], ["modelo: sin respuesta → menú"])
@@ -351,8 +361,10 @@ def enrutar(s: Estado) -> dict:
         return {"sig": s["esperando"], "entrada": {**e, "ia": {**res, "intencion": "responde_paso"}},
                 "traza": traza}
 
+    if funcion == "programas" and resp and intencion != "responde_paso":
+        return _despachar(s, "programas", [], traza, res)
     if funcion and funcion != "informacion" and (intencion == "cambia_tema" or
-                                                 (intencion == "pregunta" and conf == "alta")):
+                                                 (intencion == "pregunta" and conf == "alta" and not resp)):
         if conf == "alta":
             return _despachar(s, funcion, [], traza, res)
         if conf == "media":
