@@ -10,6 +10,7 @@ import { Status } from "@/components/ui/Status";
 import { formatDate, formatMoney, SUPPORT_LABEL } from "@/lib/format";
 import { saveSessionValue, STORAGE_KEYS } from "@/lib/session";
 import type { Delivery } from "@/types";
+import { DeliveryHistory } from "./DeliveryHistory";
 
 interface DeliveryCardProps {
   delivery: Delivery;
@@ -48,6 +49,7 @@ export function DeliveryCard({ delivery, onDispute, onConfirm }: DeliveryCardPro
         <span className="tabular">{formatDate(delivery.date)}</span>
         <Status value={disputed ? "en_disputa" : "recibido"} />
       </div>
+      <DeliveryHistory delivery={delivery} />
 
       {disputed ? (
         <div className="mt-4 rounded-lg border border-border bg-background p-3" role="status">
