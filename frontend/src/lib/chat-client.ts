@@ -59,7 +59,7 @@ export type ExplanationSource = "ia" | "reglas" | "seguridad" | "sistema";
 
 export interface ChatContext {
   identificado: boolean;
-  negocios: { folio: string; label?: string }[];
+  negocios: { folio: string; label?: string; ciudad?: string; comuna?: string }[];
   entrega_folio?: string | null;
   reporte_folio?: string | null;
 }

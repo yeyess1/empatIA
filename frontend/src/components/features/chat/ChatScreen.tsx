@@ -152,7 +152,7 @@ function Conversation({ mode }: { mode: ChatMode }) {
         try {
           const { repo } = await import("@/lib/data");
           const space = await repo.getSpace(token);
-          negocios = space.businesses.map((b) => ({ folio: b.folio, label: businessLabel(b) }));
+          negocios = space.businesses.map((b) => ({ folio: b.folio, label: businessLabel(b), ciudad: b.city, comuna: b.comuna }));
         } catch {
           // Sin el espacio, el chat pregunta si ya se registró.
         }

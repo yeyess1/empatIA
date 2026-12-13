@@ -6,12 +6,14 @@ import type {
   Certificate,
   CitizenSession,
   CitizenSpace,
+  City,
   IdentityInput,
   RegistrationInput,
   ReportDetailsInput,
   ReportInput,
   ReportTargets,
   RequestInput,
+  SupportType,
 } from "@/types";
 import type {
   AttentionCase,
@@ -51,6 +53,8 @@ export interface Repository {
   confirmDelivery(token: string, deliveryFolio: string): Promise<void>;
   register(input: RegistrationInput): Promise<{ certificate: Certificate; session: CitizenSession }>;
   submitRequest(input: RequestInput): Promise<Certificate>;
+  /** Tipos de apoyo con un programa abierto en la ciudad (y que cubre la comuna). null = no se puede saber: mostrar todos. */
+  getOpenSupportTypes(city: City, comuna?: string): Promise<SupportType[] | null>;
   getReportTargets(city?: string): Promise<ReportTargets>;
   createReport(input: ReportInput): Promise<Certificate>;
   /** Completa un reporte propio (PATCH /reportes/{folio}); el relato se agrega al existente. */

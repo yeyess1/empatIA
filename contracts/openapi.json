@@ -4255,6 +4255,36 @@
             "examples": [
               "Jugos · Ambulante · Pereira"
             ]
+          },
+          "ciudad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ciudad",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "comuna": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna",
+            "examples": [
+              "Cuba"
+            ]
           }
         },
         "type": "object",

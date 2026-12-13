@@ -133,6 +133,10 @@ export const mockRepository: Repository = {
     return { certificate, session: makeSession(docType, number) };
   },
 
+  async getOpenSupportTypes() {
+    return null; // datos de ejemplo: se muestran todos los tipos
+  },
+
   async submitRequest(input) {
     await delay();
     const number = numberFromToken(input.token);

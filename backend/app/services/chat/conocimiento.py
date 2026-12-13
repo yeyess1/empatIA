@@ -40,6 +40,7 @@ def _cargar() -> list[dict]:
         "nombre": o.name,
         "entidad": o.entity.name,
         "tipos": [t.label for t in o.support_types],
+        "codigos": [t.value for t in o.support_types],
         "explicaciones": [f"{t.label}: {t.description}" for t in o.support_types if t.description],
         "comunas": [c.name for c in o.comunas] if o.comunas is not None else None,
         "monto": _pesos(o.amount_per_person_cop),
@@ -194,3 +195,10 @@ def _precalentar_al_importar() -> None:
 
 
 _precalentar_al_importar()
+
+
+def tipos_disponibles(ciudad: str | None, comuna: str | None = None) -> set[str] | None:
+    """Códigos de API con programa abierto en la ciudad (y que cubre la comuna, si se sabe). None = sin ciudad."""
+    if not ciudad:
+        return None
+    return {code for p in programas_de(ciudad) if _cubre_comuna(p, comuna) is not False for code in p.get("codigos", [])}

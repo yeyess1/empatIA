@@ -45,7 +45,12 @@ SUPPORTS = {
     "transferencia": ("Transferencia", "Dinero para gastos urgentes"),
     "capital_trabajo": ("Capital de trabajo", "Para volver a surtir tu negocio"),
     "reposicion_puesto": ("Reposición de puesto", "Para reparar o cambiar tu puesto"),
+    "auxilio_arriendo": ("Auxilio de arriendo", "Para pagar el arriendo de tu local"),
+    "mercado": ("Kit humanitario", "Mercado y elementos básicos"),
 }
+# Código del chat/frontend → código de la API (program.support_types).
+SUPPORT_TO_API = {"transferencia": "transfer", "capital_trabajo": "working_capital", "reposicion_puesto": "repair",
+                  "auxilio_arriendo": "rent", "mercado": "humanitarian_kit"}
 REPORT_KINDS = {
     "no_recibido": "Apoyo registrado que no recibí",
     "recibio_menos": "Recibí menos de lo registrado",

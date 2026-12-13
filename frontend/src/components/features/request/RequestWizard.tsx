@@ -118,7 +118,7 @@ export function RequestWizard({ session, businesses }: { session: CitizenSession
 
       <div className="mt-6 flex-1">
         {draft.step === 1 && <StepBusiness businesses={businesses} draft={draft} onChange={update} error={errors.business} />}
-        {draft.step === 2 && <StepWhatHappened draft={draft} onChange={update} errors={errors} prefilled={Boolean(business?.losses.length)} />}
+        {draft.step === 2 && <StepWhatHappened draft={draft} onChange={update} errors={errors} prefilled={Boolean(business?.losses.length)} city={business?.city} comuna={business?.comuna} />}
         {draft.step === 3 && <StepContact draft={draft} business={business} consent={consent} onConsent={changeConsent} onChange={update} errors={errors} />}
       </div>
 

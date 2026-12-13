@@ -18,6 +18,8 @@ export const SUPPORT_OPTIONS: { value: SupportType; label: string; description: 
   { value: "transferencia", label: "Transferencia", description: "Dinero para gastos urgentes" },
   { value: "capital_trabajo", label: "Capital de trabajo", description: "Para volver a surtir tu negocio" },
   { value: "reposicion_puesto", label: "Reposición de puesto", description: "Para reparar o cambiar tu puesto" },
+  { value: "auxilio_arriendo", label: "Auxilio de arriendo", description: "Para pagar el arriendo de tu local" },
+  { value: "mercado", label: "Kit humanitario", description: "Mercado y elementos básicos" },
 ];
 
 export const TRADE_OPTIONS: { value: Trade; label: string }[] = [

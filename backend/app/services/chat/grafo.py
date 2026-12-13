@@ -440,6 +440,10 @@ def elegir_negocio(s: Estado) -> dict:
     if not elegido:
         return no_entendi(s, "elegir_negocio")
     c = {**(s.get("c") or {}), "business_folio": elegido["folio"], "business_label": elegido.get("label")}
+    if elegido.get("ciudad"):
+        c["city"] = elegido["ciudad"]
+    if elegido.get("comuna"):
+        c["comuna"] = elegido["comuna"]
     return ir("perdidas_solicitud", c=c, traza=[f"negocio registrado elegido: {elegido['folio']}"])
 
 
@@ -602,11 +606,24 @@ def perdidas_solicitud(s: Estado) -> dict:
 
 def apoyo(s: Estado) -> dict:
     e = entrada_para(s, "apoyo")
-    opts = [opcion(k, v[0], v[1]) for k, v in cat.SUPPORTS.items()]
+    # Solo los apoyos con un programa abierto en su ciudad (y comuna): no ofrecer lo que no se puede pedir.
+    from app.services.chat.conocimiento import tipos_disponibles
+
+    ciudad, comuna = _ciudad(s), (s.get("c") or {}).get("comuna")
+    abiertos = tipos_disponibles(ciudad, comuna)
+    validos = {k: v for k, v in cat.SUPPORTS.items() if abiertos is None or cat.SUPPORT_TO_API[k] in abiertos}
+    opts = [opcion(k, v[0], v[1]) for k, v in validos.items()]
+    if not validos:
+        return preguntar("fin", [bot(f"Por ahora no hay programas de apoyo abiertos en {ciudad}. Tu negocio queda "
+                                     "registrado: te avisamos cuando se abra uno. Mientras tanto puedes ver cómo se "
+                                     "usan los recursos en el tablero.")],
+                         extra={"traza": [f"apoyo: sin programas abiertos en {ciudad}"]})
     if e is None:
-        return preguntar("apoyo", [progreso(2), bot("¿Qué apoyo necesitas?")], opts, campo="supportType")
+        pregunta = "¿Qué apoyo necesitas?" if abiertos is None else f"Estos son los apoyos abiertos en {ciudad}. ¿Cuál necesitas?"
+        extra = {"traza": [f"apoyo: opciones filtradas por programas abiertos en {ciudad}"]} if abiertos is not None else None
+        return preguntar("apoyo", [progreso(2), bot(pregunta)], opts, campo="supportType", extra=extra)
     v = respuesta(s, e)
-    if v not in cat.SUPPORTS:
+    if v not in validos:
         return no_entendi(s, "apoyo")
     return ir("relato", c={**(s.get("c") or {}), "support_type": v})
 

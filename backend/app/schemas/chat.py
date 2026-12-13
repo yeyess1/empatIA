@@ -18,6 +18,8 @@ class ChatButton(BaseModel):
 class ChatBusiness(BaseModel):
     folio: str = Field(..., max_length=40, examples=["REG-2026-000456"])
     label: str | None = Field(None, max_length=120, examples=["Jugos · Ambulante · Pereira"])
+    ciudad: str | None = Field(None, max_length=40, examples=["Pereira"])
+    comuna: str | None = Field(None, max_length=80, examples=["Cuba"])
 
 
 class ChatContext(BaseModel):

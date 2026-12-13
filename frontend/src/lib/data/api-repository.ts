@@ -4,7 +4,7 @@
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { localIso } from "@/lib/format";
 import { STORAGE_KEYS } from "@/lib/session";
-import type { Certificate, CitizenSession, City, ReportEntityOption, ReportProgramOption } from "@/types";
+import type { Certificate, CitizenSession, City, ReportEntityOption, ReportProgramOption, SupportType } from "@/types";
 import {
   LOSS_RANGE_TO_API,
   lossesToApi,
@@ -15,6 +15,7 @@ import {
   SUPPORT_TO_API,
   TRADE_TO_API,
   type ApiSpace,
+  supportFromApi,
 } from "./api-mappers";
 import { apiCasesRepository } from "./api-cases";
 import { apiEntityRepository } from "./api-entity";
@@ -82,7 +83,10 @@ interface ApiProgram {
   name: string;
   entity: { id: string; name: string };
   support_types: { value: string; label: string }[];
+  comunas?: { id: string; name: string }[] | null;
 }
+
+const CITY_CODE: Record<string, string> = { Pereira: "66001", Manizales: "17001", Cali: "76001" };
 
 export const apiRepository: Repository = {
   async consult(input) {
@@ -160,6 +164,18 @@ export const apiRepository: Repository = {
       title: input.businessName || out.business.trade_label,
     });
     return { certificate, session: session(out.citizen_token, out.masked, out.session_expires_at) };
+  },
+
+  async getOpenSupportTypes(city, comuna) {
+    const code = CITY_CODE[city];
+    if (!code) return null;
+    const programs = await apiFetch<ApiProgram[]>("/programas", { query: { municipio: code } });
+    const types = new Set<SupportType>();
+    for (const p of programs) {
+      const covers = !comuna || !p.comunas || p.comunas.some((c) => c.name === comuna);
+      if (covers) for (const t of p.support_types) types.add(supportFromApi(t.value));
+    }
+    return [...types];
   },
 
   async submitRequest(input) {
