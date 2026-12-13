@@ -13,10 +13,23 @@ export default function HomePage() {
   return (
     <CitizenShell
       action={
-        <Link href="/entidades" className="inline-flex min-h-touch items-center gap-2 px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
-          <Building2 aria-hidden className={icon} />
-          <span>Soy de una entidad</span>
-        </Link>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Link href="/entidades" className="inline-flex min-h-touch items-center gap-2 px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            <Building2 aria-hidden className={`${icon} hidden sm:block`} />
+            <span className="sm:hidden">Entidades</span>
+            <span className="hidden sm:inline">Soy de una entidad</span>
+          </Link>
+          {/* Transparencia: protagonista en el encabezado, texto corto para que quepa en celular. */}
+          <Link
+            href="/tablero"
+            aria-label="Ver cómo se usan los recursos"
+            className="inline-flex min-h-touch items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover"
+          >
+            <BarChart3 aria-hidden className={icon} />
+            <span className="sm:hidden">Recursos</span>
+            <span className="hidden sm:inline">Ver recursos</span>
+          </Link>
+        </div>
       }
     >
       <h1 className="font-serif text-3xl font-semibold">Apoyos por el sismo</h1>
@@ -40,7 +53,6 @@ export default function HomePage() {
         <HomeLink href="/codigo" icon={<FileSearch aria-hidden className={icon} />}>Tengo un código de solicitud</HomeLink>
         {/* Reportar: abre la elección entre el formulario (/reportar) y el chat. */}
         <ReportChoiceLink />
-        <HomeLink href="/tablero" icon={<BarChart3 aria-hidden className={icon} />}>Ver cómo se usan los recursos</HomeLink>
       </nav>
     </CitizenShell>
   );
