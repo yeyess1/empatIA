@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BarChart3, Building2, FileSearch, Flag, MessagesSquare, NotebookPen, Store } from "lucide-react";
+import { BarChart3, Building2, FileSearch, MessagesSquare, NotebookPen, Store } from "lucide-react";
 import { ConsultForm } from "@/components/features/citizen/ConsultForm";
+import { ReportChoiceLink } from "@/components/features/report/ReportChoiceLink";
 import { CitizenShell } from "@/components/layout/CitizenShell";
 import { ButtonLink } from "@/components/ui/Button";
 import { Receipt } from "@/components/ui/Receipt";
@@ -43,7 +44,7 @@ export default function HomePage() {
 
       <nav className="mt-8 flex flex-col border-t border-border pt-4" aria-label="Otras opciones">
         <HomeLink href="/codigo" icon={<FileSearch aria-hidden className={icon} />}>Tengo un código de solicitud</HomeLink>
-        <HomeLink href="/chat/reportar" icon={<Flag aria-hidden className={icon} />} noPrefetch>Reportar algo irregular</HomeLink>
+        <ReportChoiceLink />
         <HomeLink href="/tablero" icon={<BarChart3 aria-hidden className={icon} />}>Ver cómo se usan los recursos</HomeLink>
         <HomeLink href="/entidades" icon={<Building2 aria-hidden className={icon} />}>Soy de una entidad</HomeLink>
       </nav>
@@ -51,11 +52,10 @@ export default function HomePage() {
   );
 }
 
-function HomeLink({ href, icon, children, noPrefetch }: { href: string; icon: React.ReactNode; children: React.ReactNode; noPrefetch?: boolean }) {
+function HomeLink({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      prefetch={noPrefetch ? false : undefined}
       className="flex min-h-touch items-center gap-3 border-b border-divider font-semibold text-primary underline-offset-4 last:border-b-0 hover:underline"
     >
       {icon}

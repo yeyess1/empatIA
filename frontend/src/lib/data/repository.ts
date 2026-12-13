@@ -8,6 +8,7 @@ import type {
   IdentityInput,
   RegistrationInput,
   ReportInput,
+  ReportTargets,
   RequestInput,
 } from "@/types";
 import type {
@@ -35,6 +36,7 @@ export interface Repository {
   confirmDelivery(token: string, deliveryFolio: string): Promise<void>;
   register(input: RegistrationInput): Promise<{ certificate: Certificate; session: CitizenSession }>;
   submitRequest(input: RequestInput): Promise<Certificate>;
+  getReportTargets(city?: string): Promise<ReportTargets>;
   createReport(input: ReportInput): Promise<Certificate>;
   getCertificate(folio: string): Promise<Certificate | null>;
 
