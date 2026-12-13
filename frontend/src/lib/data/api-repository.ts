@@ -16,6 +16,7 @@ import {
   TRADE_TO_API,
   type ApiSpace,
 } from "./api-mappers";
+import { apiCasesRepository } from "./api-cases";
 import { apiEntityRepository } from "./api-entity";
 import type { Repository } from "./repository";
 
@@ -279,4 +280,5 @@ export const apiRepository: Repository = {
   },
 
   ...apiEntityRepository,
+  ...apiCasesRepository,
 };

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarClock, ClipboardPlus, Clock, RotateCw, TriangleAlert, Upload } from "lucide-react";
+import { ClipboardPlus, RotateCw, Upload } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate, formatMillions, formatNumber } from "@/lib/format";
-import type { AttentionItem, EntityHome, EntitySession } from "@/types/entity";
+import type { EntityHome, EntitySession } from "@/types/entity";
 import { EntityPageHeader } from "./EntityPageHeader";
+import { AttentionRow } from "./AttentionRow";
+import { KpiCard } from "./KpiCard";
 
 type Load = { status: "loading" } | { status: "error" } | { status: "ready"; home: EntityHome };
 
@@ -51,11 +53,22 @@ export function EntityHomeView({ session }: { session: EntitySession }) {
           Convenio N.° <span className="tabular">{session.agreement.number}</span> · Vigente hasta <span className="tabular">{formatDate(session.agreement.validUntil)}</span>
         </p>
       )}
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Kpi value={formatNumber(home.deliveries)} label="entregas registradas" />
-        <Kpi value={formatMillions(home.amount)} label="entregados" />
-        <Kpi value={String(home.activePrograms)} label="programas activos" />
-      </dl>
+      <section aria-labelledby="acciones">
+        <h2 id="acciones" className="sr-only">Acciones frecuentes</h2>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <span aria-disabled className="inline-flex min-h-touch items-center justify-center gap-2 rounded-lg border-2 border-border px-5 font-semibold text-muted">
+            <ClipboardPlus aria-hidden className="size-5" /> Registrar entrega
+            <span className="rounded-md border border-border px-1.5 text-xs">Pronto</span>
+          </span>
+          <ButtonLink href="/entidades/carga" variant="secondary" icon={<Upload aria-hidden className="size-5" />}>Cargar archivo</ButtonLink>
+        </div>
+      </section>
+
+      <div className="mt-6 grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
+        <KpiCard kind="entregas" value={formatNumber(home.deliveries)} label="entregas registradas" />
+        <KpiCard kind="monto" value={formatMillions(home.amount)} label="entregados" />
+        <KpiCard kind="programas" value={String(home.activePrograms)} label="programas activos" />
+      </div>
 
       <section aria-labelledby="atencion" className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -66,49 +79,10 @@ export function EntityHomeView({ session }: { session: EntitySession }) {
           <span className="tabular rounded-md border border-border px-2 text-sm text-muted">{attention.reduce((n, a) => n + (a.count ?? 1), 0)} pendientes</span>
         </div>
         <ul className="mt-3 divide-y divide-divider rounded-xl border border-border bg-surface">
-          {attention.map((item) => <AttentionRow key={item.kind} item={item} />)}
+          {attention.map((item) => <AttentionRow key={item.kind} item={item} session={session} />)}
         </ul>
-      </section>
-
-      <section aria-labelledby="acciones" className="mt-8">
-        <h2 id="acciones" className="font-serif text-xl font-semibold">Acciones frecuentes</h2>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/entidades/carga" icon={<Upload aria-hidden className="size-5" />}>Cargar archivo</ButtonLink>
-          <span aria-disabled className="inline-flex min-h-touch items-center justify-center gap-2 rounded-lg border-2 border-border px-5 font-semibold text-muted">
-            <ClipboardPlus aria-hidden className="size-5" /> Registrar entrega · Pronto
-          </span>
-        </div>
+        <p className="mt-2 text-sm text-muted">Toca una fila para ver los casos. Cada caso abre su ficha.</p>
       </section>
     </>
-  );
-}
-
-function Kpi({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <dt className="sr-only">{label}</dt>
-      <dd className="tabular text-3xl">{value}</dd>
-      <dd className="text-sm text-muted">{label}</dd>
-    </div>
-  );
-}
-
-const TAG_ICON = { solicitudes: Clock, duplicados: TriangleAlert, disputas: TriangleAlert, convenio: CalendarClock, vencimiento: CalendarClock };
-
-function AttentionRow({ item }: { item: AttentionItem }) {
-  const Icon = TAG_ICON[item.kind];
-  return (
-    <li className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center">
-      <p className="flex flex-1 items-center gap-2 font-semibold">
-        <Icon aria-hidden className={`size-5 shrink-0 ${item.tone === "warning" ? "text-warning" : "text-primary"}`} />
-        <span>{item.count !== undefined && <span className="tabular">{item.count} </span>}{item.text}</span>
-      </p>
-      <span className={`inline-flex items-center gap-1 text-sm font-semibold ${item.tone === "warning" ? "text-warning" : "text-primary"}`}>
-        <Icon aria-hidden className="size-4" /> {item.tag}
-      </span>
-      <span className="inline-flex min-h-touch items-center gap-1 text-sm font-semibold text-muted sm:ml-4">
-        {item.actionLabel} <ArrowRight aria-hidden className="size-4" /> <span className="text-xs">(pronto)</span>
-      </span>
-    </li>
   );
 }

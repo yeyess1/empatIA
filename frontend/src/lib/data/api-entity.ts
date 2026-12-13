@@ -37,7 +37,7 @@ const FIELDS: BatchField[] = [
   "tipo_documento", "numero_documento", "tipo_apoyo", "valor", "fecha_entrega", "municipio", "zona", "comuna", "programa",
 ];
 
-function entityToken(): string {
+export function entityToken(): string {
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEYS.entity);
     const token = raw ? (JSON.parse(raw) as EntitySession).token : undefined;

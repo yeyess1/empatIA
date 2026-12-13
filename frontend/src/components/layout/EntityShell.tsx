@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { BarChart3, Bell, ClipboardPlus, Home, Inbox, LogIn, LogOut, Menu, Upload, UserRound, X } from "lucide-react";
+import { EntityAssistant } from "@/components/features/entity/EntityAssistant";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useStoredValue } from "@/hooks/useStoredValue";
@@ -104,9 +105,10 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
           {nav}
         </div>
       )}
-      <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <main id="contenido" className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8">
         <div className="mx-auto max-w-5xl">{children(session)}</div>
       </main>
+      <EntityAssistant />
     </div>
   );
 }

@@ -12,12 +12,21 @@ import type {
   RequestInput,
 } from "@/types";
 import type {
+  AttentionCase,
+  AttentionKind,
   BatchPreview,
   BatchResult,
   DemoRole,
+  DisputeAnswer,
+  DisputeFile,
   DuplicateDecision,
+  DuplicateFile,
   EntityHome,
   EntitySession,
+  KpiDetail,
+  KpiKind,
+  RequestFile,
+  ReviewDecision,
 } from "@/types/entity";
 import type { Dashboard, DashboardFilters } from "@/types/dashboard";
 
@@ -45,6 +54,18 @@ export interface Repository {
   entityLogin(email: string, password: string): Promise<EntitySession | null>;
   entityDemoLogin(role: DemoRole): Promise<EntitySession>;
   getEntityHome(): Promise<EntityHome>;
+  /** Detalle desplegable de una cifra de Inicio. */
+  getKpiDetail(kind: KpiKind): Promise<KpiDetail>;
+  /** Lista corta de casos de una fila de «Necesitan tu atención». */
+  getAttentionCases(kind: AttentionKind): Promise<AttentionCase[]>;
+  getRequestFile(folio: string): Promise<RequestFile | null>;
+  /** Devuelve el mensaje de confirmación de la API. */
+  reviewRequest(folio: string, decision: ReviewDecision, checklist: Record<string, boolean>, reason?: string): Promise<string>;
+  getDispute(id: string): Promise<DisputeFile | null>;
+  answerDispute(id: string, answer: DisputeAnswer, response: string): Promise<string>;
+  getDuplicateAlert(id: string): Promise<DuplicateFile | null>;
+  /** «Cancelar»: no se registra la entrega y cuenta como duplicado evitado. */
+  cancelDuplicate(id: string): Promise<string>;
   /** `file` es el archivo real (la API lo recibe multipart); sin él se usa el archivo de ejemplo. */
   previewBatch(file: { name: string; headers?: string[]; file?: File }): Promise<BatchPreview>;
   confirmBatch(batchId: string, decisions: DuplicateDecision[]): Promise<BatchResult>;

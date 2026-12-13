@@ -25,6 +25,71 @@ export interface AttentionItem {
   actionLabel: string;
 }
 
+/** Un caso pendiente en la lista desplegable de «Necesitan tu atención». */
+export interface AttentionCase {
+  id: string;
+  folio: string; // SOL-…, ENT-… o ALE-…
+  title: string; // «Capital de trabajo»
+  doc: string; // enmascarado: CC ****0202
+  detail: string; // «Cuba · hace 3 días»
+  href: string; // ficha del caso
+}
+
+export type KpiKind = "entregas" | "monto" | "programas";
+
+export interface KpiDetail {
+  rows: { label: string; value: string }[];
+  note?: string;
+}
+
+/** Ficha de una solicitud ciudadana (Vista 2.5). */
+export interface RequestFile {
+  folio: string;
+  doc: string;
+  statusLabel: string;
+  supportLabel: string;
+  programName?: string;
+  suggestedAmount?: number;
+  place: string; // «Pereira · Cuba»
+  channelLabel: string;
+  createdAt: string;
+  daysWaiting: number;
+  business: { label: string; value: string }[];
+  checks: { label: string; ok: boolean | null }[];
+  narrative?: string;
+  checklist: { code: string; label: string }[];
+  decided?: string; // etiqueta de la decisión si ya se decidió
+}
+
+export type ReviewDecision = "approve" | "reject" | "request_info";
+
+/** Disputa «No lo recibí» sobre una entrega de la entidad. */
+export interface DisputeFile {
+  id: string;
+  deliveryFolio: string;
+  doc: string;
+  programName: string;
+  supportLabel: string;
+  amount?: number;
+  deliveredAt: string;
+  place: string;
+  receiptCode?: string;
+  citizenComment?: string;
+  statusLabel: string;
+  dueAt: string;
+}
+
+export type DisputeAnswer = "answered" | "corrected" | "acknowledged";
+
+/** Alerta de posible duplicado pendiente de decisión. */
+export interface DuplicateFile {
+  id: string;
+  doc: string;
+  supportLabel: string;
+  message: string;
+  createdAt: string;
+}
+
 export interface EntityHome {
   deliveries: number;
   amount: number;
