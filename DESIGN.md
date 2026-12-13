@@ -76,4 +76,4 @@ Medido sobre `next build` + `next start`, comprimido con brotli como lo sirve Ve
 | Fuentes (las 4, cota superior) | 31,8 |
 | **Total** | **≈ 170** |
 
-La meta de la spec es < 150 KB. Ver la decisión pendiente en `COORDINATION.md`.
+La meta de la spec es < 150 KB. **Decisión (2026-12-12, frontend):** para este prototipo se deja de lado el límite y se conserva IBM Plex. Si se retoma, la opción más directa es usar fuentes del sistema en las vistas del comerciante (≈ 138 KB).
