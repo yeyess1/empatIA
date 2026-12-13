@@ -34,6 +34,7 @@ interface ApiCaseFile {
   checks: { label: string; ok: boolean | null }[];
   checklist: { code: string; label: string }[];
   reviews: { decision_label: string }[];
+  chat_trace?: { turn: number; node: string | null; user_text: string | null; events: string[]; model: string | null; latency_ms: number | null; created_at: string }[] | null;
 }
 
 const waiting = (days: number) => (days === 0 ? "hoy" : days === 1 ? "hace 1 día" : `hace ${days} días`);
@@ -146,6 +147,10 @@ export const apiCasesRepository: CasesPart = {
       ],
       checks: c.checks, narrative: c.narrative ?? undefined, checklist: c.checklist,
       decided: c.reviews.at(-1)?.decision_label,
+      chatTrace: c.chat_trace?.map((t) => ({
+        turn: t.turn, node: t.node ?? undefined, userText: t.user_text ?? undefined, events: t.events ?? [],
+        model: t.model ?? undefined, latencyMs: t.latency_ms ?? undefined, createdAt: t.created_at,
+      })),
     };
   },
 

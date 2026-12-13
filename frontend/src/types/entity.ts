@@ -59,6 +59,19 @@ export interface RequestFile {
   narrative?: string;
   checklist: { code: string; label: string }[];
   decided?: string; // etiqueta de la decisión si ya se decidió
+  /** Traza del agente del chat, si la solicitud nació en el chat (explicabilidad). */
+  chatTrace?: ChatTraceStep[];
+}
+
+/** Un turno del chat tal como quedó en la traza: texto redactado y decisiones del grafo. */
+export interface ChatTraceStep {
+  turn: number;
+  node?: string;
+  userText?: string;
+  events: string[];
+  model?: string;
+  latencyMs?: number;
+  createdAt: string;
 }
 
 export type ReviewDecision = "approve" | "reject" | "request_info";

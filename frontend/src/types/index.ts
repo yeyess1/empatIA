@@ -145,6 +145,8 @@ export interface RequestInput {
   phone: string;
   consent: true;
   origin: Origin;
+  /** Conversación del chat de la que nace la solicitud (la entidad ve su traza en la ficha). */
+  chatConversationId?: string;
 }
 
 export type ReportKind =

@@ -287,6 +287,7 @@ export function RequestSummaryCard({
         phone: phone.replace(/\D/g, ""),
         consent: true,
         origin: "chat",
+        chatConversationId: datos.chatConversationId,
       });
       onDone(certificate.folio);
     } catch (error) {

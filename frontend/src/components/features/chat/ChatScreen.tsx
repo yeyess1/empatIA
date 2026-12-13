@@ -102,7 +102,11 @@ function Conversation({ mode }: { mode: ChatMode }) {
         const turn = await sendChatTurn({ modo: mode, estado, entrada: input, contexto });
         setEstado(turn.estado);
         const firstNew = nextId.current;
-        push(turn.eventos.map((event) => ({ from: "bot" as const, event })));
+        const withConversation = (event: ChatEvent): ChatEvent =>
+          event.tipo === "resumen_solicitud" && turn.conversacion_id
+            ? { ...event, datos: { ...event.datos, chatConversationId: turn.conversacion_id } }
+            : event;
+        push(turn.eventos.map((event) => ({ from: "bot" as const, event: withConversation(event) })));
         const spoken = turn.eventos.map(eventSpeech).join(" ");
         if (readAloud) speak(spoken);
         if (focusLost()) focusItem.current = firstNew;

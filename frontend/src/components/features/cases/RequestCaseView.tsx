@@ -3,7 +3,7 @@
 import { CircleCheck, CircleHelp, TriangleAlert } from "lucide-react";
 import { Receipt } from "@/components/ui/Receipt";
 import { formatDateTime, formatMoney } from "@/lib/format";
-import type { RequestFile } from "@/types/entity";
+import type { ChatTraceStep, RequestFile } from "@/types/entity";
 import { CaseLoader, CaseRow } from "./CaseLoader";
 import { ReviewForm } from "./ReviewForm";
 
@@ -52,6 +52,8 @@ function RequestFileBody({ file, onDecided }: { file: RequestFile; onDecided: ()
           <p className="mt-1 text-sm text-muted">Tal cual lo escribió. Nadie lo reescribe.</p>
           <blockquote className="mt-2 border-l-4 border-divider pl-3">{file.narrative ? `«${file.narrative}»` : "La persona no dejó relato."}</blockquote>
         </section>
+
+        {file.chatTrace && file.chatTrace.length > 0 && <ChatTraceSection steps={file.chatTrace} />}
       </div>
 
       <ReviewForm file={file} onDecided={onDecided} />
@@ -69,5 +71,61 @@ function CheckLine({ label, ok }: { label: string; ok: boolean | null }) {
       </span>
       <span>{label}</span>
     </li>
+  );
+}
+
+/** Traza del agente del chat: qué dijo la persona (redactado) y qué decidió el grafo en cada turno. */
+function ChatTraceSection({ steps }: { steps: ChatTraceStep[] }) {
+  return (
+    <section aria-labelledby="traza-titulo" className="rounded-xl border border-border bg-surface p-4">
+      <details>
+        <summary className="flex min-h-touch cursor-pointer items-center font-semibold text-primary">
+          <span id="traza-titulo">Ver conversación del chat · {steps.length} {steps.length === 1 ? "turno" : "turnos"}</span>
+        </summary>
+        <p className="mt-1 text-sm text-muted">
+          Traza del agente: lo que escribió la persona (sin datos personales) y cómo lo interpretó el sistema en cada paso.
+        </p>
+        <ol className="mt-3 flex flex-col gap-3">
+          {steps.map((step) => (
+            <li key={step.turn} className="border-l-4 border-divider pl-3">
+              <p className="text-sm text-muted">
+                Turno {step.turn}
+                {step.latencyMs != null && ` · ${(step.latencyMs / 1000).toLocaleString("es-CO", { maximumFractionDigits: 1 })} s`}
+                {step.model && ` · ${step.model}`}
+              </p>
+              {step.userText && <p className="mt-1">«{step.userText}»</p>}
+              {step.events.length > 0 && (
+                <ul className="mt-1 flex flex-col gap-1">
+                  {step.events.map((event, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm">
+                      <SourceTag event={event} />
+                      <span className="break-words">{eventText(event)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
+  );
+}
+
+/** La traza llega como «fuente: detalle»; la fuente se muestra como etiqueta. */
+function eventSource(event: string): string {
+  return event.split(":", 1)[0].trim().toLowerCase();
+}
+
+function eventText(event: string): string {
+  const i = event.indexOf(":");
+  return i >= 0 ? event.slice(i + 1).trim() : event;
+}
+
+function SourceTag({ event }: { event: string }) {
+  const source = eventSource(event);
+  const label = source === "modelo" ? "IA (Gemini)" : source === "reglas" ? "Reglas" : source === "guardia" ? "Seguridad" : "Sistema";
+  return (
+    <span className="shrink-0 rounded border border-border px-1.5 py-0.5 text-xs font-semibold">{label}</span>
   );
 }

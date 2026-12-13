@@ -26,6 +26,8 @@ export interface RequestSummaryData {
   losses: Loss[];
   supportType?: SupportType;
   story: string;
+  /** Lo agrega el frontend al recibir el turno: conversación de origen (traza del agente). */
+  chatConversationId?: string;
 }
 
 export interface ReportSummaryData {
@@ -65,6 +67,8 @@ export interface ChatTurn {
   estado: string;
   esperando: string | null;
   traza: string[];
+  /** Id de la conversación: enlaza la solicitud con su traza (explicabilidad). */
+  conversacion_id?: string;
 }
 
 export function sendChatTurn(args: {

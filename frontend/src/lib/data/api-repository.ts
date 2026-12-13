@@ -200,7 +200,12 @@ export const apiRepository: Repository = {
     }>("/solicitudes", {
       method: "POST",
       token,
-      body: { draft_id: draft.id, phone: input.phone, consent: { accepted: true, version: "solicitud-v1" } },
+      body: {
+        draft_id: draft.id,
+        phone: input.phone,
+        consent: { accepted: true, version: "solicitud-v1" },
+        ...(input.chatConversationId ? { chat_conversation_id: input.chatConversationId } : {}),
+      },
     });
     return keepCert({
       kind: "solicitud",
