@@ -81,7 +81,7 @@ class BusinessIn(BaseModel):
     trade_other: str | None = Field(None, max_length=80, description="Obligatorio si trade = other")
     modality: Modality | None = Field(None, description="Obligatoria si es informal", examples=["ambulant"])
     nit: str | None = Field(None, max_length=20, description="NIT o RUT. Obligatorio si es formal")
-    mercantile_registration: str | None = Field(None, max_length=30, description="Obligatoria si es formal")
+    mercantile_registration: str | None = Field(None, max_length=30, description="Opcional (formal: basta el NIT o RUT)")
     business_address: str | None = Field(None, max_length=160, description="Dirección del local. Obligatoria si es formal")
 
 

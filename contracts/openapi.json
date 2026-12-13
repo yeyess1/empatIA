@@ -3553,7 +3553,7 @@
               }
             ],
             "title": "Mercantile Registration",
-            "description": "Obligatoria si es formal"
+            "description": "Opcional (formal: basta el NIT o RUT)"
           },
           "business_address": {
             "anyOf": [
