@@ -3871,6 +3871,18 @@
               "Se me cayó el carrito de jugos en el sismo."
             ]
           },
+          "desired_benefit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Benefit",
+            "description": "Beneficio que la persona desea recibir (opcional)"
+          },
           "chat_trace": {
             "anyOf": [
               {
@@ -4825,6 +4837,43 @@
             "examples": [
               "Alcaldía de Pereira"
             ]
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Último cambio de estado (fecha y hora)"
+          },
+          "desired_benefit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Benefit",
+            "description": "Beneficio que la persona pidió (opcional)"
+          },
+          "status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Note",
+            "description": "Nota de la última decisión (p. ej. motivo del rechazo)"
           }
         },
         "type": "object",
@@ -10224,6 +10273,22 @@
             ],
             "title": "Chat Conversation Id",
             "description": "`conversacion_id` del chat, si la solicitud se armó conversando (traza en la ficha)"
+          },
+          "desired_benefit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Benefit",
+            "description": "Beneficio que la persona desea recibir (opcional). Se guarda en request.form_fields.",
+            "examples": [
+              "Una nevera para el puesto de jugos"
+            ]
           }
         },
         "type": "object",

@@ -41,6 +41,9 @@ class CitizenRequest(BaseModel):
     created_at: datetime
     program_name: str | None = Field(None, examples=["Reactívate Pereira – Capital de trabajo"])
     entity_name: str | None = Field(None, examples=["Alcaldía de Pereira"])
+    updated_at: datetime | None = Field(None, description="Último cambio de estado (fecha y hora)")
+    desired_benefit: str | None = Field(None, description="Beneficio que la persona pidió (opcional)")
+    status_note: str | None = Field(None, description="Nota de la última decisión (p. ej. motivo del rechazo)")
 
 
 class CitizenReport(BaseModel):

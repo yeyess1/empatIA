@@ -15,7 +15,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.core import crypto
-from app.models import AuditLog, Comuna, Delivery, Entity, Person, ProductiveUnit, Program, Report, Request
+from app.models import (
+    AuditLog, Comuna, Delivery, Entity, Person, ProductiveUnit, Program, Report, Request, RequestEvent,
+)
 from app.schemas.citizen import (
     CitizenDelivery, CitizenProductiveUnit, CitizenReport, CitizenRequest, CitizenSpace,
 )
@@ -137,6 +139,15 @@ def build_space(db: Session, person: Person, session_expires_at: datetime) -> Ci
         .where(Request.person_key == key)
         .order_by(Request.created_at.desc())
     ).all()
+    # Nota de la última decisión de cada solicitud (p. ej. el motivo del rechazo).
+    notes: dict = {}
+    if requests:
+        for request_id, note in db.execute(
+            select(RequestEvent.request_id, RequestEvent.note)
+            .where(RequestEvent.request_id.in_([r.id for r, _, _ in requests]))
+            .order_by(RequestEvent.at, RequestEvent.id)
+        ).all():
+            notes[request_id] = note
     reports = db.scalars(
         select(Report).where(Report.reporter_person_key == key).order_by(Report.created_at.desc())
     ).all()
@@ -156,6 +167,8 @@ def build_space(db: Session, person: Person, session_expires_at: datetime) -> Ci
                 folio=r.folio, status=r.status, status_label=label(REQUEST_STATUS_LABELS, r.status),
                 support_type=r.support_type, support_type_label=label(SUPPORT_TYPE_LABELS, r.support_type),
                 created_at=r.created_at, program_name=program_name, entity_name=entity_name,
+                updated_at=r.updated_at, desired_benefit=(r.form_fields or {}).get("desired_benefit"),
+                status_note=notes.get(r.id) if r.status in ("rejected", "info_pending", "missing_evidence") else None,
             )
             for r, program_name, entity_name in requests
         ],

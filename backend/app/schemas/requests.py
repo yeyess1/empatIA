@@ -10,7 +10,7 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.registration import ConsentIn, Loss
 
@@ -137,6 +137,15 @@ class RequestSubmit(BaseModel):
     consent: ConsentIn
     chat_conversation_id: uuid.UUID | None = Field(
         None, description="`conversacion_id` del chat, si la solicitud se armó conversando (traza en la ficha)")
+    desired_benefit: str | None = Field(
+        None, max_length=200, examples=["Una nevera para el puesto de jugos"],
+        description="Beneficio que la persona desea recibir (opcional). Se guarda en request.form_fields.",
+    )
+
+    @field_validator("desired_benefit")
+    @classmethod
+    def _strip_benefit(cls, value: str | None) -> str | None:
+        return (value or "").strip() or None
 
 
 class Seal(BaseModel):

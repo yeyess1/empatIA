@@ -100,6 +100,7 @@ class CaseFile(BaseModel):
     registration: CaseRegistration
     checks: list[CaseCheck]
     narrative: str | None = Field(None, examples=["Se me cayó el carrito de jugos en el sismo."])
+    desired_benefit: str | None = Field(None, description="Beneficio que la persona desea recibir (opcional)")
     chat_trace: list[dict] | None = Field(None, description=(
         "«Ver conversación del chat»: turnos en orden {turn, node, user_text (redactado), events, model, latency_ms, "
         "created_at}. null si la solicitud no vino del chat"))
