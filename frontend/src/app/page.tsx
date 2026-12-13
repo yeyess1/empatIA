@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, Building2, FileSearch, Flag, MessagesSquare, Store } from "lucide-react";
+import { BarChart3, Building2, FileSearch, Flag, Store } from "lucide-react";
 import { ConsultForm } from "@/components/features/citizen/ConsultForm";
 import { CitizenShell } from "@/components/layout/CitizenShell";
 import { ButtonLink } from "@/components/ui/Button";
@@ -29,15 +29,10 @@ export default function HomePage() {
       <section className="mt-8 border-t border-border pt-6" aria-labelledby="registro-titulo">
         <h2 id="registro-titulo" className="text-lg font-semibold">¿Tienes un negocio afectado?</h2>
         <p className="mt-1 text-muted">En un solo formulario registras tu negocio y pides tu apoyo.</p>
-        <div className="mt-3 flex flex-col gap-3">
-          <ButtonLink href="/registro" block icon={<Store aria-hidden className={icon} />}>
-            Registrarme y pedir apoyo
-          </ButtonLink>
-          {/* El chat se carga solo si se toca: sin prefetch para no gastar datos. */}
-          <ButtonLink href="/chat/pedir" prefetch={false} variant="secondary" block icon={<MessagesSquare aria-hidden className={icon} />}>
-            Que me guíen (chat)
-          </ButtonLink>
-        </div>
+        {/* El chat queda solo en el botón flotante. */}
+        <ButtonLink href="/registro" block className="mt-3" icon={<Store aria-hidden className={icon} />}>
+          Registrarme y pedir apoyo
+        </ButtonLink>
       </section>
 
       <nav className="mt-8 flex flex-col border-t border-border pt-4" aria-label="Otras opciones">
