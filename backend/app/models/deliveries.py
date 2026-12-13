@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, Text, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, Text, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -52,6 +52,8 @@ class Delivery(Base):
         check_in("legal_basis", ("public", "A", "B")),
         check_in("status", ("active", "confirmed", "disputed", "cancelled")),
         CheckConstraint("amount_cop >= 0", name="amount_cop"),
+        # En especie: sin valor (NULL, nunca 0). Migración 0005.
+        CheckConstraint("NOT in_kind OR amount_cop IS NULL", name="in_kind_amount"),
         Index("ix_delivery_person_key_support_type", "person_key", "support_type"),
     )
 
@@ -64,6 +66,8 @@ class Delivery(Base):
     agreement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("agreement.id"))
     support_type: Mapped[str] = mapped_column(Text)
     amount_cop: Mapped[int | None] = mapped_column(BigInteger)
+    # Donación en especie sin valor estimado (kit humanitario, reparación u «Otro»): amount_cop NULL
+    in_kind: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     # campos por tipo de apoyo (Vista 2.6)
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
     delivered_at: Mapped[date] = mapped_column(Date)

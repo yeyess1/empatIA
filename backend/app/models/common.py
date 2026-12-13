@@ -17,7 +17,10 @@ auth_users = Table("users", Base.metadata, Column("id", Uuid, primary_key=True),
 VAULT_SCHEMA = "identity_vault"
 
 # Catálogos (text + CHECK, ver docs/modelo-datos.md D5).
-SUPPORT_TYPES = ("transfer", "working_capital", "rent", "repair", "credit", "humanitarian_kit", "tax_relief")
+# "other" (migración 0004): apoyo fuera de la lista, con su especificación en delivery.details.
+SUPPORT_TYPES = (
+    "transfer", "working_capital", "rent", "repair", "credit", "humanitarian_kit", "tax_relief", "other",
+)
 CHANNELS = ("chat", "form", "field_agent")
 USER_ROLES = ("entity_operator", "entity_admin", "entity_viewer", "control", "platform_admin")
 REQUEST_STATUSES = (

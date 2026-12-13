@@ -26,7 +26,13 @@ SUPPORT_TYPE_LABELS = {
     "credit": "Crédito",
     "humanitarian_kit": "Kit humanitario",
     "tax_relief": "Alivio tributario",
+    "other": "Otro",
 }
+
+# «Otro» es un tipo propio: no tiene que estar en la lista del programa ni en el alcance por tipo del
+# convenio (lo acotan el municipio, la comuna y la vigencia). Para duplicados solo se compara con
+# otras entregas «Otro» de la misma persona (find_previous_delivery compara support_type exacto).
+OPEN_SUPPORT_TYPE = "other"
 
 NO_AGREEMENT_MESSAGE = (
     "No hay un convenio activo que cubra este municipio, este tipo de apoyo y esta fecha de entrega."
@@ -75,6 +81,24 @@ def amount_errors(amount: int) -> list[str]:
     return ["El valor debe ser mayor que cero."] if amount <= 0 else []
 
 
+# Tipos cuyo valor es opcional y que pueden ser una donación en especie sin valor estimado.
+# Los demás (transferencia, arriendo, crédito, y capital de trabajo y alivio tributario de datos
+# anteriores) siempre llevan valor.
+OPTIONAL_AMOUNT_TYPES = frozenset({"humanitarian_kit", "repair", "other"})
+
+
+def delivery_amount_errors(support_type: str, amount: int | None, in_kind: bool) -> list[str]:
+    """Valor de una entrega: obligatorio según el tipo; en especie = sin valor (NULL, nunca 0)."""
+    if support_type not in OPTIONAL_AMOUNT_TYPES:
+        if in_kind:
+            return [f"Un apoyo de {support_type_label(support_type).lower()} no puede registrarse en especie: "
+                    "indique el valor."]
+        return ["Indique el valor entregado."] if amount is None else amount_errors(amount)
+    if in_kind and amount is not None:
+        return ["Una donación en especie no lleva valor: deje el valor vacío."]
+    return [] if amount is None else amount_errors(amount)
+
+
 def delivery_date_errors(delivered: date, today: date) -> list[str]:
     if not EARTHQUAKE_DATE <= delivered <= today:
         return [f"La fecha de entrega debe estar entre el 10/08/2026 (sismo) y hoy "
@@ -87,7 +111,8 @@ def program_errors(
 ) -> list[str]:
     """El tipo de apoyo y el municipio deben estar dentro del programa (listas vacías = sin límite)."""
     errors: list[str] = []
-    if support_type and program.support_types and support_type not in program.support_types:
+    if (support_type and support_type != OPEN_SUPPORT_TYPE and program.support_types
+            and support_type not in program.support_types):
         errors.append(f"El programa «{program.name}» no entrega {support_type_label(support_type).lower()}.")
     if municipality_code and program.municipalities and municipality_code not in program.municipalities:
         errors.append(f"El programa «{program.name}» no cubre el municipio {municipality_name}.")
@@ -100,7 +125,7 @@ def find_covering_agreement(
     """Ruta A: primer convenio (ya filtrado como activo) cuyo alcance y vigencia cubren la entrega."""
     for a in agreements:
         if (municipality_code in (a.scope_municipalities or [])
-                and support_type in (a.scope_support_types or [])
+                and (support_type == OPEN_SUPPORT_TYPE or support_type in (a.scope_support_types or []))
                 and a.valid_from <= on <= a.valid_to):
             return a
     return None

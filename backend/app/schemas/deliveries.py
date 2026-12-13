@@ -72,7 +72,8 @@ class EntitySummaryOut(BaseModel):
     """Cifras de «Inicio de la entidad» (Vista 2.3)."""
 
     deliveries: int = Field(description="Entregas registradas (sin contar canceladas)")
-    total_amount_cop: int
+    total_amount_cop: int = Field(description="Suma solo de las entregas con valor")
+    in_kind_deliveries: int = Field(0, description="Entregas en especie sin valor (no suman pesos)")
     active_programs: int
     duplicates_avoided: int = Field(description="Alertas de duplicado canceladas por la entidad")
     pending_duplicate_alerts: int
@@ -114,7 +115,14 @@ class DeliveryCreateIn(BaseModel):
     doc_type: Literal["CC", "CE", "PPT", "PEP"] = "CC"
     doc_number: str = Field(min_length=1, max_length=30, examples=["1088000101"])
     support_type: SupportType
-    amount_cop: int = Field(examples=[800000])
+    amount_cop: int | None = Field(
+        None, examples=[800000],
+        description="Obligatorio en transfer, rent y credit. Opcional en humanitarian_kit, repair y other.",
+    )
+    in_kind: bool = Field(
+        False, description="Donación en especie sin valor estimado (solo humanitarian_kit, repair y other): "
+                           "amount_cop debe ir vacío.",
+    )
     delivered_at: date
     details: dict[str, Any] = Field(
         default_factory=dict,
@@ -122,7 +130,8 @@ class DeliveryCreateIn(BaseModel):
             "Campos por tipo de apoyo. transfer: medium (bank|digital_wallet|money_order), transaction_number · "
             "working_capital: intended_use · rent: monthly_amount_cop, months · repair: repaired_item, "
             "materials? · credit: interest_rate, term_months, financial_institution · "
-            "humanitarian_kit: contents · tax_relief: tax, period"
+            "humanitarian_kit: contents · tax_relief: tax, period · "
+            "other: specification (máx. 80), description (máx. 500), unit?"
         ),
         examples=[{"medium": "digital_wallet", "transaction_number": "NQ-88412093"}],
     )
@@ -166,7 +175,8 @@ class DeliveryOut(BaseModel):
     program_name: str
     support_type: SupportType
     support_type_label: str = Field(examples=["Kit humanitario"])
-    amount_cop: int | None
+    amount_cop: int | None = Field(description="null si es en especie o no se indicó")
+    in_kind: bool = Field(False, description="Donación en especie sin valor estimado")
     delivered_at: date
     details: dict[str, Any]
     department_name: str = Field(examples=["Risaralda"])
@@ -201,6 +211,7 @@ class DeliveryListItem(BaseModel):
     support_type: SupportType
     support_type_label: str
     amount_cop: int | None
+    in_kind: bool = False
     delivered_at: date
     municipality_name: str
     comuna_name: str

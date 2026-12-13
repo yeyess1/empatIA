@@ -19,6 +19,9 @@ def test_tablero_pereira_con_indicadores_y_supresion():
     ind = body["indicators"]
     assert ind["people_supported"]["value"] > 0
     assert ind["money_delivered_cop"]["value"] > 0
+    # Las entregas en especie no suman pesos: se cuentan aparte (con la misma regla k de privacidad)
+    assert "in_kind_deliveries" in ind and "display" in ind["in_kind_deliveries"]
+    assert all("in_kind_deliveries" in g for g in body["by_support_type"])
     assert ind["registered_total"]["value"] > 0
     assert ind["affected_attended_pct"] is None and "RUD" in ind["affected_attended_note"]
     assert body["by_support_type"] and body["by_entity"] and body["programs"]
