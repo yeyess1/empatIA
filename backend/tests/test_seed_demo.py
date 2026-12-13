@@ -36,3 +36,16 @@ def test_agreement_045_2026_seeded():
     assert "66001" in agreement.scope_municipalities
     assert {"transfer", "working_capital", "humanitarian_kit"} <= set(agreement.scope_support_types)
     assert "Reactívate Pereira – Capital de trabajo" in programs
+
+
+def test_fundacion_ejemplo_has_kit_and_working_capital_programs():
+    with SessionLocal() as db:
+        rows = db.execute(
+            select(Program.name, Program.support_types, Program.is_open)
+            .join(Entity, Entity.id == Program.entity_id)
+            .where(Entity.nit == "900845123-9")
+        ).all()
+    by_name = {name: (types, is_open) for name, types, is_open in rows}
+    assert by_name["Fundación Ejemplo – Kit de reactivación para comerciantes"] == (["humanitarian_kit"], True)
+    assert by_name["Fundación Ejemplo – Capital semilla"] == (["working_capital"], True)
+    assert len([n for n in by_name if n == "Fundación Ejemplo – Capital semilla"]) == 1

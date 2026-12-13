@@ -1,10 +1,10 @@
 """La semilla de personas está cargada (BD real del .env, `make seed-people`): solo lectura."""
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 
 from app.core import crypto
 from app.db.session import SessionLocal
-from app.models import Comuna, Delivery, Entity, Person, VaultIdentity
+from app.models import Comuna, Delivery, Entity, Person, ProductiveUnit, VaultIdentity
 
 MARIA = ("1088000101", "2005-03-14")
 JORGE = "1088000202"
@@ -44,3 +44,19 @@ def test_every_seeded_comuna_reaches_k_anonymity():
         ).all()
     assert len(counts) == 52
     assert [c for c in counts if c[2] < 10] == []
+
+
+def test_registered_without_deliveries_in_every_comuna():
+    with SessionLocal() as db:
+        counts = db.execute(
+            select(Comuna.id, func.count(ProductiveUnit.id))
+            .outerjoin(ProductiveUnit, (ProductiveUnit.comuna_id == Comuna.id) & ~exists().where(
+                Delivery.person_key == ProductiveUnit.person_key))
+            .where(Comuna.municipality_code.in_(("66001", "17001", "76001")))
+            .group_by(Comuna.id)
+        ).all()
+        gap = db.scalar(select(func.count()).select_from(Person).where(
+            Person.is_registered, ~exists().where(Delivery.person_key == Person.person_key)))
+    assert len(counts) == 52
+    assert min(n for _, n in counts) >= 3
+    assert gap >= 200

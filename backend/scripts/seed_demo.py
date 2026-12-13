@@ -82,6 +82,10 @@ PROGRAMS = [
      "Recursos propios – Distrito de Santiago de Cali", 900_000_000, ["repair"], ["76001"]),
     (FUND_EJEMPLO, "Fundación Ejemplo – Transferencia solidaria Pereira",
      "Donaciones privadas (convenio N.° 045-2026)", 400_000_000, ["transfer"], ["66001"]),
+    (FUND_EJEMPLO, "Fundación Ejemplo – Kit de reactivación para comerciantes",
+     "Donaciones privadas (convenio N.° 045-2026)", 150_000_000, ["humanitarian_kit"], ["66001"]),
+    (FUND_EJEMPLO, "Fundación Ejemplo – Capital semilla",
+     "Donaciones privadas (convenio N.° 045-2026)", 300_000_000, ["working_capital"], ["66001"]),
     (FUND_Z, "Fundación Z – Apoyo económico a comerciantes",
      "Donaciones privadas (convenio N.° 051-2026)", 250_000_000, ["transfer"], ["66001"]),
 ]
@@ -96,6 +100,9 @@ PROGRAM_OFFERS = {
     "Cali Reactiva – Reparación de locales": (3_000_000, 300, date(2026, 11, 1), date(2027, 4, 30), None),
     "Fundación Ejemplo – Transferencia solidaria Pereira": (
         500_000, 800, date(2026, 9, 1), date(2027, 3, 31), None),
+    "Fundación Ejemplo – Kit de reactivación para comerciantes": (
+        300_000, 500, date(2026, 10, 15), date(2027, 2, 28), None),
+    "Fundación Ejemplo – Capital semilla": (1_500_000, 200, date(2026, 11, 1), date(2027, 3, 31), None),
     "Fundación Z – Apoyo económico a comerciantes": (400_000, 600, date(2026, 9, 15), date(2027, 3, 31), None),
 }
 

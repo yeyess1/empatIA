@@ -19,7 +19,11 @@ secuencia) y luego se renombran con UPDATE; antes se verifica que ningún otro r
 Después se hace setval(ent_folio_seq, max(last_value, 4987)) para que la secuencia nunca vuelva a
 generar esos números.
 
-Cédulas sintéticas: rango 1099000001+ (no chocan con la demo 1088…/1053… ni con los tests 99000…).
+5. ~250 comerciantes registrados SIN ninguna entrega (Flujo 7: brecha registrados vs. apoyados), de 3 a 7
+   por comuna en las 52 comunas: person (is_registered) + bóveda + unidad productiva, sin lote.
+
+Cédulas sintéticas: rango 1099000001+ para quienes tienen entregas y 1099500001+ para los registrados sin
+apoyo (no chocan con la demo 1088…/1053… ni con los tests 99000…).
 
 Uso (desde backend/):  make seed-people   o   .venv/bin/python -m scripts.seed_people
 Requiere `make seed` y `make seed-demo`. Usa DATABASE_URL_DIRECT (session pooler).
@@ -54,6 +58,10 @@ KEY_PREFIX = "seed-people-v1"
 LAST_DELIVERY = date(2026, 12, 10)
 FIRST_DELIVERY = date(2026, 8, 15)
 SYNTHETIC_DOC_BASE = 1_099_000_000
+# Comerciantes registrados que nunca recibieron apoyo (Flujo 7, brecha). Rango propio y semilla propia
+# para no alterar la secuencia determinista de las personas con entregas.
+UNSUPPORTED_DOC_BASE = 1_099_500_000
+UNSUPPORTED_PER_COMUNA = {muni: (3, 7) for muni in ("66001", "17001", "76001")}
 COLOMBIA_TZ = timezone(timedelta(hours=-5))
 CONSENT_VERSION = "2026-08-v1"
 
@@ -178,11 +186,13 @@ def rand_date(rng: random.Random, start: date, end: date) -> date:
     return start + timedelta(days=rng.randint(0, (end - start).days))
 
 
-def make_people(fake: Faker, rng: random.Random, comunas: dict[str, list[str]]) -> list[Synth]:
+def make_people(fake: Faker, rng: random.Random, comunas: dict[str, list[str]],
+                per_comuna: dict[str, tuple[int, int]] = PEOPLE_PER_COMUNA,
+                doc_base: int = SYNTHETIC_DOC_BASE) -> list[Synth]:
     people: list[Synth] = []
     n = 0
     for muni in (PEREIRA, MANIZALES, CALI):
-        lo, hi = PEOPLE_PER_COMUNA[muni]
+        lo, hi = per_comuna[muni]
         for comuna in comunas[muni]:
             for _ in range(rng.randint(lo, hi)):
                 n += 1
@@ -193,7 +203,7 @@ def make_people(fake: Faker, rng: random.Random, comunas: dict[str, list[str]]) 
                 if rng.random() < 0.45:
                     first = f"{first} {fake.first_name()}"
                 people.append(Synth(
-                    doc=str(SYNTHETIC_DOC_BASE + n), issue_date=issue,
+                    doc=str(doc_base + n), issue_date=issue,
                     full_name=f"{first} {fake.last_name()} {fake.last_name()}",
                     phone=rng.choice(CELL_PREFIXES) + f"{rng.randint(0, 9_999_999):07d}",
                     address=f"{fake.street_address()}, {comuna}, {CITY_NAMES[muni]}",
@@ -363,37 +373,40 @@ def seed_vault(db: Session, people: list[Synth | DemoPerson]) -> int:
     return db.scalar(select(func.count()).select_from(VaultIdentity)) - before
 
 
+def build_unit(rng: random.Random, p: Synth, comuna_ids: dict[tuple[str, str], object],
+               users: dict[str, AppUser]) -> dict:
+    formal = rng.random() < 0.25
+    trade = rng.choices(("food", "fruits", "juices", "phone_minutes", "clothing", "other"),
+                        (30, 15, 15, 10, 15, 15))[0]
+    losses = rng.sample(("stand", "merchandise", "customers", "tools"), rng.randint(1, 3))
+    if rng.random() < 0.15:
+        losses.append("displaced")
+    origin = "field_agent" if rng.random() < 0.55 else "form"
+    consent = datetime.combine(rand_date(rng, date(2026, 8, 20), date(2026, 11, 30)),
+                               datetime.min.time(), COLOMBIA_TZ) + timedelta(minutes=rng.randint(420, 1080))
+    return {
+        "person_key": crypto.person_key("CC", p.doc),
+        "formality": "formal" if formal else "informal",
+        "trade": trade, "trade_other": rng.choice(TRADE_OTHER) if trade == "other" else None,
+        "modality": "stationary" if formal else rng.choices(
+            ("ambulant", "semi_stationary", "stationary"), (45, 30, 25))[0],
+        "nit": nit(p.doc) if formal else None,
+        "mercantile_registration": str(rng.randint(100_000, 999_999)) if formal else None,
+        "business_address": p.address if formal else None,
+        "municipality_code": p.municipality, "comuna_id": comuna_ids[(p.municipality, p.comuna)],
+        "losses": losses,
+        "estimated_loss_range": rng.choices(("lt_1m", "1m_5m", "5m_20m", "gt_20m"),
+                                            (10, 40, 35, 15) if formal else (45, 40, 12, 3))[0],
+        "origin": origin,
+        "registered_by_user_id": users[p.municipality].id if origin == "field_agent" else None,
+        "consent_at": consent, "consent_version": CONSENT_VERSION, "is_synthetic": True,
+    }
+
+
 def seed_units(db: Session, rng: random.Random, people: list[Synth], comuna_ids: dict[tuple[str, str], object],
-               users: dict[str, AppUser]) -> int:
-    chosen = [p for p in people if rng.random() < 0.60]
-    units = []
-    for p in chosen:
-        formal = rng.random() < 0.25
-        trade = rng.choices(("food", "fruits", "juices", "phone_minutes", "clothing", "other"),
-                            (30, 15, 15, 10, 15, 15))[0]
-        losses = rng.sample(("stand", "merchandise", "customers", "tools"), rng.randint(1, 3))
-        if rng.random() < 0.15:
-            losses.append("displaced")
-        origin = "field_agent" if rng.random() < 0.55 else "form"
-        consent = datetime.combine(rand_date(rng, date(2026, 8, 20), date(2026, 11, 30)),
-                                   datetime.min.time(), COLOMBIA_TZ) + timedelta(minutes=rng.randint(420, 1080))
-        units.append({
-            "person_key": crypto.person_key("CC", p.doc),
-            "formality": "formal" if formal else "informal",
-            "trade": trade, "trade_other": rng.choice(TRADE_OTHER) if trade == "other" else None,
-            "modality": "stationary" if formal else rng.choices(
-                ("ambulant", "semi_stationary", "stationary"), (45, 30, 25))[0],
-            "nit": nit(p.doc) if formal else None,
-            "mercantile_registration": str(rng.randint(100_000, 999_999)) if formal else None,
-            "business_address": p.address if formal else None,
-            "municipality_code": p.municipality, "comuna_id": comuna_ids[(p.municipality, p.comuna)],
-            "losses": losses,
-            "estimated_loss_range": rng.choices(("lt_1m", "1m_5m", "5m_20m", "gt_20m"),
-                                                (10, 40, 35, 15) if formal else (45, 40, 12, 3))[0],
-            "origin": origin,
-            "registered_by_user_id": users[p.municipality].id if origin == "field_agent" else None,
-            "consent_at": consent, "consent_version": CONSENT_VERSION, "is_synthetic": True,
-        })
+               users: dict[str, AppUser], share: float = 0.60) -> int:
+    chosen = [p for p in people if rng.random() < share]
+    units = [build_unit(rng, p, comuna_ids, users) for p in chosen]
     already = set(db.scalars(select(ProductiveUnit.person_key).where(
         ProductiveUnit.person_key.in_([u["person_key"] for u in units]))))
     units = [u for u in units if u["person_key"] not in already]
@@ -412,6 +425,19 @@ def seed_units(db: Session, rng: random.Random, people: list[Synth], comuna_ids:
     """))
     db.commit()
     return len(units)
+
+
+def seed_unsupported_people(db: Session, people: list[Synth]) -> int:
+    """Crea en person (registrada, sin entregas) a los comerciantes que nunca recibieron apoyo (Flujo 7)."""
+    rows = [{"person_key": crypto.person_key("CC", p.doc), "doc_type": "CC",
+             "issue_date_hmac": crypto.issue_date_hmac(crypto.person_key("CC", p.doc), p.issue_date),
+             "doc_last4": crypto.last4(p.doc), "municipality_code": p.municipality,
+             "is_registered": True, "is_synthetic": True} for p in people]
+    before = db.scalar(select(func.count()).select_from(Person))
+    for i in range(0, len(rows), 500):
+        db.execute(pg_insert(Person).values(rows[i:i + 500]).on_conflict_do_nothing(index_elements=["person_key"]))
+    db.commit()
+    return db.scalar(select(func.count()).select_from(Person)) - before
 
 
 def summary(db: Session) -> None:
@@ -437,6 +463,15 @@ def summary(db: Session) -> None:
         print(f"  alertas de duplicado {decision}: {n}")
     for formality, n in q("SELECT formality, count(*) FROM productive_unit GROUP BY 1 ORDER BY 1"):
         print(f"  unidades productivas {formality}: {n}")
+    for name, with_d, without_d in q("""
+        SELECT m.name,
+               count(*) FILTER (WHERE EXISTS (SELECT 1 FROM delivery d WHERE d.person_key = p.person_key
+                                              AND d.status <> 'cancelled')),
+               count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM delivery d WHERE d.person_key = p.person_key
+                                                  AND d.status <> 'cancelled'))
+        FROM person p JOIN municipality m ON m.divipola_code = p.municipality_code
+        WHERE p.is_registered GROUP BY m.name ORDER BY m.name"""):
+        print(f"  registrados {name}: {with_d} con entrega · {without_d} sin entrega")
     for folio, entity, amount in q("""
         SELECT d.folio, e.name, d.amount_cop FROM delivery d JOIN entity e ON e.id = d.entity_id
         WHERE d.folio IN ('ENT-2026-004512', 'ENT-2026-004987') ORDER BY d.folio"""):
@@ -489,6 +524,16 @@ def main() -> None:
                       MANIZALES: users[str(entities[NIT_MANIZALES].id)], CALI: users[str(entities[NIT_CALI].id)]}
         units = seed_units(db, random.Random(SEED + 1), people, comuna_ids, city_users)
         print(f"Unidades productivas: {units} nuevas")
+
+        fake_u = Faker("es_CO")
+        fake_u.seed_instance(SEED + 2)
+        rng_u = random.Random(SEED + 2)
+        unsupported = make_people(fake_u, rng_u, comunas, UNSUPPORTED_PER_COMUNA, UNSUPPORTED_DOC_BASE)
+        new_people = seed_unsupported_people(db, unsupported)
+        new_vault = seed_vault(db, unsupported)
+        new_units = seed_units(db, rng_u, unsupported, comuna_ids, city_users, share=1.0)
+        print(f"Registrados sin apoyo: {len(unsupported)} planeados · {new_people} personas, "
+              f"{new_vault} identidades y {new_units} unidades nuevas")
         summary(db)
     print(f"\nTiempo: {time.monotonic() - started:.1f} s")
 
