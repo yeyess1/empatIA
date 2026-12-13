@@ -127,7 +127,8 @@ y qué perdió). Se hace una sola vez y toma unos minutos; este chat ayuda a hac
 un relato corto opcional, el celular para avisos y la autorización de datos. Las fotos o documentos no son obligatorios.
 - Cada programa cubre su ciudad y a veces solo algunas comunas. La entidad del programa revisa cada solicitud y decide; \
 el sistema también revisa si ya recibió ese tipo de apoyo o si ya tiene una solicitud abierta del mismo tipo. Los \
-requisitos específicos de cada programa los define la entidad al revisar la solicitud.
+requisitos específicos de cada programa los define la entidad al revisar la solicitud. El monto por persona de cada \
+programa es fijo y ya está publicado: no lo decide la entidad caso a caso.
 - EmpatIA no otorga ni paga apoyos: los dan las alcaldías, fundaciones y empresas de cada programa. EmpatIA conecta, \
 registra y deja constancia con un folio. Nadie puede prometer que una solicitud se apruebe ni cuándo llega el dinero.
 - Para saber si le llegó un apoyo: en la página de inicio, en «Consultar mis apoyos», escribe su número de cédula y la \
