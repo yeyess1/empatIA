@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/*
+ * Identidad «Constancia». ÚNICO lugar donde viven los colores y la tipografía.
+ * Ver DESIGN.md. Los componentes usan solo los nombres semánticos (bg-background,
+ * text-primary, border-border…), nunca hex sueltos.
+ */
+:root {
+  --background: #f6f4ee; /* crema mineral: fondo */
+  --surface: #ffffff; /* comprobante: tarjetas */
+  --border: #dcd7cc; /* arena: contorno de tarjetas */
+  --divider: #eae6dc; /* arena clara: líneas internas */
+  --field: #8f897d; /* piedra: borde de campos (3,5:1 sobre blanco) */
+  --foreground: #181a1f; /* tinta grafito: todo el texto */
+  --muted: #5a5f69; /* gris: texto secundario (5,8:1 sobre crema) */
+  --primary: #1f3a52; /* azul pizarra: acciones, enlaces, logo */
+  --primary-hover: #16293b;
+  --seal: #8c2d19; /* rojo lacre: SOLO sellos */
+  --success: #28734f; /* recibido (5,2:1 sobre crema) */
+  --warning: #8a5a00; /* pendientes y alertas (5,4:1 sobre crema) */
+  --danger: #b42318; /* errores de formulario */
+  --focus: #1f3a52;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-field: var(--field);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-seal: var(--seal);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-serif: var(--font-plex-serif), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Letra base de 17 px (spec): text-base = 17 px */
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5;
+
+  /* Zona táctil mínima de 48 px */
+  --spacing-touch: 3rem;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+/* Textura de papel rayado: solo CSS, solo en pantallas medianas o más grandes. */
+@media (min-width: 768px) {
+  body {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgb(220 215 204 / 0.35) 31px,
+      rgb(220 215 204 / 0.35) 32px
+    );
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  body {
+    background-image: none;
+  }
+}
+
+/* Cifras de recibo: folios, cédulas, fechas y montos. */
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Entrada suave del sello (se apaga con prefers-reduced-motion). */
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    scale: 1.15;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
