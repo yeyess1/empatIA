@@ -21,7 +21,7 @@ export const COMUNAS: readonly [string, string, string, string][] = [
   ["789417de-912c-4f8f-b1ce-38693459562b", "66001", "16", "San Nicolás"],
   ["72f9bc68-8552-4d90-96ed-7af8b8361350", "66001", "17", "El Poblado"],
   ["eff61d8a-7f5b-4e92-9540-24ae0b32ce52", "66001", "18", "Villa Santana"],
-  ["cbdf12bb-6308-40b8-bbd2-20aa9426e42c", "66001", "19", "Corales"],
+  ["cbdf12bb-6308-40b8-bbd2-20aa9426e42c", "66001", "19", "El Rocío"],
   ["1df36a15-22e5-4180-8c7d-0655d82fbe2c", "17001", "01", "Atardeceres"],
   ["4c6a9bab-c2db-48d3-89b8-9f8acfd5b288", "17001", "02", "San José"],
   ["ed4c5cbb-027e-4985-8413-9ebfb8f3ac00", "17001", "03", "Cumanday"],
