@@ -160,7 +160,7 @@ export function DashboardView() {
       </div>
 
       <div className={`flex flex-col gap-6 transition-opacity ${refreshing ? "opacity-60" : ""}`} aria-busy={refreshing}>
-        <DashboardBody data={data}>
+        <DashboardBody data={data} measure={measure}>
           <ComunaSection
             comunas={data.comunas}
             filters={filters}

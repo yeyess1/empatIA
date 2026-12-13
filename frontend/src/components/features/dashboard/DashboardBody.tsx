@@ -7,10 +7,8 @@ import { compactMoney, MEASURES, type Measure } from "./measure";
 
 /** Indicadores, barras por tipo y entidad, presupuesto por programa y comerciantes registrados. */
 /** `children` va justo después de los indicadores (la sección por comuna, con el mapa). */
-/** El selector personas/dinero vive junto al mapa y solo lo afecta a él: barras y torta van siempre en personas. */
-export function DashboardBody({ data, children }: { data: Dashboard; children?: ReactNode }) {
+export function DashboardBody({ data, measure, children }: { data: Dashboard; measure: Measure; children?: ReactNode }) {
   const i = data.indicators;
-  const measure: Measure = "people";
   return (
     <>
       <section aria-labelledby="t-indicadores" className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

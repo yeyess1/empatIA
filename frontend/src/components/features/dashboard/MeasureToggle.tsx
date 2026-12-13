@@ -1,6 +1,6 @@
 import { MEASURES, type Measure } from "./measure";
 
-/** «Ver cifras en»: personas o dinero. Va junto al mapa: cambia su color y el orden de la tabla por comuna. */
+/** «Ver cifras en»: personas o dinero. Va junto al mapa; cambia el mapa, la tabla por comuna, las barras por tipo y la torta por entidad. */
 export function MeasureToggle({ value, onChange }: { value: Measure; onChange: (m: Measure) => void }) {
   return (
     <fieldset className="flex flex-col gap-1">
