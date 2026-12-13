@@ -94,6 +94,8 @@ function sentence(text: string): string {
 /** Texto que se lee (y se anuncia al lector de pantalla) para cada evento del asistente. */
 export function eventSpeech(event: ChatEvent): string {
   switch (event.tipo) {
+    case "porque":
+      return "";
     case "bot":
       return [event.texto, event.ayuda].filter(Boolean).map((t) => sentence(t!)).join(" ");
     case "progreso":

@@ -51,7 +51,11 @@ export type ChatEvent =
   | { tipo: "registro"; datos: RegistrationData }
   | { tipo: "resumen_solicitud"; datos: RequestSummaryData }
   | { tipo: "resumen_reporte"; datos: ReportSummaryData }
-  | { tipo: "emergencia"; lineas: { nombre: string; numero: string }[] };
+  | { tipo: "emergencia"; lineas: { nombre: string; numero: string }[] }
+  /** «¿Por qué respondí esto?»: lo agrega el frontend con la explicación del turno (no viene en eventos). */
+  | { tipo: "porque"; texto: string; fuente: ExplanationSource };
+
+export type ExplanationSource = "ia" | "reglas" | "seguridad" | "sistema";
 
 export interface ChatContext {
   identificado: boolean;
@@ -69,6 +73,8 @@ export interface ChatTurn {
   traza: string[];
   /** Id de la conversación: enlaza la solicitud con su traza (explicabilidad). */
   conversacion_id?: string;
+  /** Explicación del turno en lenguaje claro: qué entendió el agente y quién lo decidió. */
+  explicacion?: { texto: string; fuente: ExplanationSource } | null;
 }
 
 export function sendChatTurn(args: {

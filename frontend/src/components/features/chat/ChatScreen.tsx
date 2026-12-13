@@ -106,7 +106,10 @@ function Conversation({ mode }: { mode: ChatMode }) {
           event.tipo === "resumen_solicitud" && turn.conversacion_id
             ? { ...event, datos: { ...event.datos, chatConversationId: turn.conversacion_id } }
             : event;
-        push(turn.eventos.map((event) => ({ from: "bot" as const, event: withConversation(event) })));
+        const why: ChatEvent[] = turn.explicacion
+          ? [{ tipo: "porque", texto: turn.explicacion.texto, fuente: turn.explicacion.fuente }]
+          : [];
+        push([...turn.eventos.map(withConversation), ...why].map((event) => ({ from: "bot" as const, event })));
         const spoken = turn.eventos.map(eventSpeech).join(" ");
         if (readAloud) speak(spoken);
         if (focusLost()) focusItem.current = firstNew;
@@ -292,6 +295,8 @@ function itemClass(item: Item): string {
       return BOT;
     case "progreso":
       return "self-start text-sm font-semibold text-muted";
+    case "porque":
+      return "max-w-[85%] self-start text-sm";
     default:
       return "w-full self-start";
   }
@@ -308,6 +313,8 @@ interface EventViewProps {
 
 function EventView({ event, active, token, onOption, onButton, onReportSent }: EventViewProps) {
   switch (event.tipo) {
+    case "porque":
+      return <WhyAnswer texto={event.texto} fuente={event.fuente} />;
     case "bot":
       return (
         <>
@@ -472,5 +479,20 @@ function Options({
         </Button>
       )}
     </fieldset>
+  );
+}
+
+const SOURCE_LABEL: Record<string, string> = { ia: "IA (Gemini)", reglas: "Reglas", seguridad: "Seguridad", sistema: "Sistema" };
+
+/** Explicabilidad: bajo cada respuesta, qué entendió el agente y quién tomó la decisión. */
+function WhyAnswer({ texto, fuente }: { texto: string; fuente: string }) {
+  return (
+    <details className="rounded-lg border border-divider px-3 py-1 text-muted">
+      <summary className="flex min-h-touch cursor-pointer items-center gap-2 font-semibold">
+        <span>¿Por qué respondí esto?</span>
+        <span className="rounded border border-border px-1.5 py-0.5 text-xs font-semibold">{SOURCE_LABEL[fuente] ?? fuente}</span>
+      </summary>
+      <p className="pb-2">{texto}</p>
+    </details>
   );
 }

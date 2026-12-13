@@ -4432,6 +4432,21 @@
             "title": "Traza",
             "description": "Pasos del agente (para «Ver conversación del chat»)"
           },
+          "explicacion": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explicacion",
+            "description": "«¿Por qué respondí esto?»: {texto, fuente: ia|reglas|seguridad|sistema}"
+          },
           "conversacion_id": {
             "anyOf": [
               {

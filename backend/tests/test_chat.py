@@ -266,3 +266,15 @@ def test_traza_por_turno_y_visible_en_la_ficha(monkeypatch):
         db.close()
         trans.rollback()
         conn.close()
+
+
+def test_explicacion_por_turno():
+    from app.services.chat.explicacion import explicar
+
+    ia = explicar(["modelo: intención=cambia_tema, confianza=alta, función=programas",
+                   "programas: respuesta del modelo con datos de la BD"])
+    assert ia["fuente"] == "ia" and "programas" in ia["texto"] and "confianza alta" in ia["texto"]
+    reglas = explicar(["reglas: extraer_negocio → {'trade': 'jugos', 'city': 'Pereira'}"])
+    assert reglas["fuente"] == "reglas" and "oficio: jugos" in reglas["texto"]
+    assert explicar(["guardia: palabras de amenaza → se dejan de hacer preguntas"])["fuente"] == "seguridad"
+    assert explicar([]) is None

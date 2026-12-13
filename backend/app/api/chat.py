@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.schemas.chat import ChatTurnIn, ChatTurnOut
 from app.services.chat import estado as firma
 from app.services.chat import traza
+from app.services.chat.explicacion import explicar
 from app.services.chat.grafo import turno
 
 router = APIRouter(prefix="/api/v1", tags=["chat"], route_class=SpanishValidationRoute)
@@ -51,4 +52,4 @@ def chat_turn(body: ChatTurnIn, tareas: BackgroundTasks) -> ChatTurnOut:
         int((time.monotonic() - inicio) * 1000),
     )
     return ChatTurnOut(eventos=out["eventos"], estado=firma.firmar(estado), esperando=out["esperando"],
-                       traza=out["traza"], conversacion_id=cid)
+                       traza=out["traza"], explicacion=explicar(out["traza"]), conversacion_id=cid)
