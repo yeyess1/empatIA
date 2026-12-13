@@ -1,11 +1,11 @@
 import { DEMO_FOLIOS, MOCK_PEOPLE } from "@/lib/mocks";
 import { reportKindLabel } from "@/lib/catalogs";
 import { nowIso, SUPPORT_LABEL } from "@/lib/format";
-import type { Certificate, CitizenSession, CitizenSpace, Report, SupportRequest } from "@/types";
+import type { Certificate, CitizenSession, CitizenSpace, Report, RequestState, SupportRequest } from "@/types";
 import { mockDashboard, mockDashboardMap } from "./mock-dashboard";
 import { mockEntityRepository } from "./mock-entity";
 import { mockPresentialRepository } from "./presential";
-import { changesFor, delay, readStore, updateStore } from "./mock-store";
+import { changesFor, decisionFor, delay, readStore, updateStore } from "./mock-store";
 import type { Repository } from "./repository";
 
 const SESSION_MINUTES = 15;
@@ -53,7 +53,36 @@ function buildSpace(number: string): CitizenSpace {
         ? { ...d, state: "confirmada" }
         : d,
   );
+  space.requests = space.requests.map(applyDecision);
   return space;
+}
+
+/** Etiqueta de decisión de la entidad (mock-entity) → estado que ve la persona. */
+const DECIDED_STATE: Record<string, RequestState> = {
+  Aprobada: "aprobada",
+  Rechazada: "rechazada",
+  "Información pendiente": "informacion_pendiente",
+  Entregada: "entregada",
+};
+
+/** La entidad decidió en esta demo: la solicitud muestra el estado, la fecha y el motivo. */
+function applyDecision(request: SupportRequest): SupportRequest {
+  const decision = decisionFor(request.folio);
+  const state = decision && DECIDED_STATE[decision.label];
+  if (!decision || !state) return request;
+  const day = decision.at.slice(0, 10);
+  const reached = state === "entregada" ? 3 : state === "aprobada" ? 2 : 1;
+  return {
+    ...request,
+    state,
+    updatedAt: decision.at,
+    reason: decision.reason ?? request.reason,
+    timeline: request.timeline.map((step, i) => ({
+      ...step,
+      done: step.done || i <= reached,
+      date: step.date ?? (i <= reached && i > 0 ? day : undefined),
+    })),
+  };
 }
 
 function saveCertificate(certificate: Certificate) {
@@ -147,6 +176,8 @@ export const mockRepository: Repository = {
       supportType: input.supportType,
       state: "recibida",
       createdAt,
+      updatedAt: createdAt,
+      ...(input.desiredBenefit ? { desiredBenefit: input.desiredBenefit } : {}),
       reviewingEntity: "Alcaldía de Pereira",
       timeline: [
         { label: "Recibida", date: createdAt.slice(0, 10), done: true },

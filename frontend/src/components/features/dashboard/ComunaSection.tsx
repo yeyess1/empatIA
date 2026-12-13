@@ -46,7 +46,7 @@ export function ComunaSection({ comunas, filters, measure, cities, onSelectCity,
   const [view, setView] = useState<View>(() => (mapFirst() ? "mapa" : "tabla"));
 
   return (
-    <section aria-labelledby="t-comunas" className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
+    <section id="donde-llegan" aria-labelledby="t-comunas" className="scroll-mt-4 rounded-2xl border border-border bg-surface p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="t-comunas" className="font-serif text-2xl font-semibold">Dónde llegan los apoyos</h2>

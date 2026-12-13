@@ -27,6 +27,7 @@ function RequestFileBody({ file, onDecided }: { file: RequestFile; onDecided: ()
             <CaseRow label="Documento"><span className="tabular">{file.doc}</span></CaseRow>
             <CaseRow label="Dónde">{file.place}</CaseRow>
             <CaseRow label="Programa">{file.programName ?? "Sin programa asignado"}</CaseRow>
+            {file.desiredBenefit && <CaseRow label="Beneficio deseado">{file.desiredBenefit}</CaseRow>}
             {file.suggestedAmount !== undefined && <CaseRow label="Monto por persona"><span className="tabular">{formatMoney(file.suggestedAmount)}</span></CaseRow>}
             <CaseRow label="Llegó por">{file.channelLabel}</CaseRow>
             <CaseRow label="Fecha"><span className="tabular">{formatDateTime(file.createdAt)}</span> · {file.daysWaiting === 0 ? "hoy" : `${file.daysWaiting} días esperando`}</CaseRow>

@@ -59,6 +59,8 @@ export interface SupportRequest {
   timeline: TimelineStep[];
   reason?: string; // motivo si no se entregará
   supportLabel?: string; // etiqueta de la API, más fiel que SUPPORT_LABEL
+  updatedAt?: string; // última decisión o cambio de estado (ISO con hora)
+  desiredBenefit?: string; // lo que la persona escribió en «Beneficio deseado»
 }
 
 export type ReportStage = "recibido" | "en_revision" | "remitido" | "cerrado";
@@ -141,6 +143,8 @@ export interface RequestInput {
   businessFolio: string;
   losses: Loss[];
   supportType: SupportType;
+  /** Beneficio deseado (opcional): se guarda en request.form_fields.desired_benefit. */
+  desiredBenefit?: string;
   story: string;
   phone: string;
   consent: true;

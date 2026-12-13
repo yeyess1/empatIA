@@ -1,5 +1,6 @@
 import { Choice } from "@/components/ui/Choice";
-import { describedBy, Field, Textarea } from "@/components/ui/Field";
+import { describedBy, Field, Input, Textarea } from "@/components/ui/Field";
+import { DESIRED_BENEFIT_MAX } from "@/lib/drafts";
 import { useOpenSupportOptions } from "@/hooks/useOpenSupportOptions";
 import { LOSS_OPTIONS, LOSS_RANGE_OPTIONS } from "@/lib/catalogs";
 import type { Loss } from "@/types";
@@ -47,6 +48,20 @@ export function RegStepLoss({ draft, onChange, errors }: StepProps) {
         </div>
         <FieldError id="supportType" error={errors.supportType} />
       </fieldset>
+
+      <Field
+        id="reg-beneficio-deseado"
+        label="Beneficio deseado (opcional)"
+        hint="Si ya sabes qué te ayudaría, escríbelo. Ejemplo: una nevera para el puesto."
+      >
+        <Input
+          id="reg-beneficio-deseado"
+          maxLength={DESIRED_BENEFIT_MAX}
+          value={draft.desiredBenefit ?? ""}
+          onChange={(e) => onChange({ desiredBenefit: e.target.value })}
+          aria-describedby={describedBy("reg-beneficio-deseado", true)}
+        />
+      </Field>
       <Field id="observaciones" label="Comentarios u observaciones" hint="Cuéntanos con tus palabras qué pasó y qué necesitas. Lo guardamos tal cual." error={errors.notes}>
         <Textarea
           id="observaciones"

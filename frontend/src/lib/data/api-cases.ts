@@ -29,7 +29,7 @@ interface ApiAlerts { disputes: ApiDispute[]; duplicate_alerts: ApiDuplicate[]; 
 interface ApiCaseFile {
   folio: string; document_masked: string; status: string; status_label: string; support_type_label: string;
   program_name: string | null; suggested_amount_cop: number | null; municipality_name: string; comuna_name: string;
-  channel_label: string; created_at: string; days_waiting: number; narrative: string | null;
+  channel_label: string; created_at: string; days_waiting: number; narrative: string | null; desired_benefit?: string | null;
   registration: { formality_label: string; modality_label: string | null; trade_label: string; losses: string[]; estimated_loss_label: string };
   checks: { label: string; ok: boolean | null }[];
   checklist: { code: string; label: string }[];
@@ -145,7 +145,7 @@ export const apiCasesRepository: CasesPart = {
         { label: "Qué perdió", value: reg.losses.join(", ") },
         { label: "Pérdida estimada", value: reg.estimated_loss_label },
       ],
-      checks: c.checks, narrative: c.narrative ?? undefined, checklist: c.checklist,
+      checks: c.checks, narrative: c.narrative ?? undefined, desiredBenefit: c.desired_benefit ?? undefined, checklist: c.checklist,
       decided: c.reviews.at(-1)?.decision_label,
       chatTrace: c.chat_trace?.map((t) => ({
         turn: t.turn, node: t.node ?? undefined, userText: t.user_text ?? undefined, events: t.events ?? [],

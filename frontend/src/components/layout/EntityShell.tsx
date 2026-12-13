@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BackButton } from "./BackButton";
 import { Logo } from "@/components/ui/Logo";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -135,11 +136,21 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
         </div>
       )}
       <main id="contenido" className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8">
-        <div className="mx-auto max-w-5xl">{children(session)}</div>
+        <div className="mx-auto max-w-5xl">
+          {pathname !== "/entidades/inicio" && <BackButton fallback={entityParent(pathname)} className="mb-2" />}
+          {children(session)}
+        </div>
       </main>
       <EntityAssistant session={session} />
     </div>
   );
+}
+
+/** A dónde lleva «Volver» si se entró directo a una vista (sin historial dentro de la app). */
+function entityParent(pathname: string): string {
+  if (pathname.startsWith("/entidades/disputas/")) return "/entidades/alertas";
+  const parent = pathname.split("/").slice(0, -1).join("/");
+  return ["/entidades/solicitudes", "/entidades/alertas"].includes(parent) ? parent : "/entidades/inicio";
 }
 
 function Brand() {

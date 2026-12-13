@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import type { CitizenSpace } from "@/types";
 import { DeliveryCard } from "./DeliveryCard";
+import { RequestStatusCard } from "./RequestStatusCard";
 
 interface SpaceSupportsProps {
   space: CitizenSpace;
@@ -10,7 +11,7 @@ interface SpaceSupportsProps {
   onConfirm: (folio: string) => Promise<void>;
 }
 
-/** Pestaña «Mis apoyos»: entregas y solicitudes, o un estado vacío útil. */
+/** Pestaña «Mis apoyos»: solicitudes con su estado, entregas, o un estado vacío útil. */
 export function SpaceSupports({ space, onDispute, onConfirm }: SpaceSupportsProps) {
   const empty = space.deliveries.length === 0 && space.requests.length === 0;
   const registered = space.businesses.length > 0;
@@ -35,23 +36,32 @@ export function SpaceSupports({ space, onDispute, onConfirm }: SpaceSupportsProp
     );
   }
 
-  // El seguimiento se ve en cada entrega («Ver seguimiento»); las solicitudes sin entrega solo se mencionan.
-  if (space.deliveries.length === 0) {
-    return (
-      <Notice title="Tu solicitud está en revisión">
-        Código: <span className="tabular">{space.requests.map((r) => r.folio).join(", ")}</span>. Te avisamos por
-        celular cuando la entidad decida.
-      </Notice>
-    );
-  }
-
   return (
-    <ul className="flex flex-col gap-4">
-      {space.deliveries.map((delivery) => (
-        <li key={delivery.folio}>
-          <DeliveryCard delivery={delivery} onDispute={onDispute} onConfirm={onConfirm} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-6">
+      {space.requests.length > 0 && (
+        <section aria-labelledby="mis-solicitudes">
+          <h2 id="mis-solicitudes" className="mb-2 text-lg font-semibold">Mis solicitudes</h2>
+          <ul className="flex flex-col gap-4">
+            {space.requests.map((request) => (
+              <li key={request.folio}>
+                <RequestStatusCard request={request} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {space.deliveries.length > 0 && (
+        <section aria-labelledby="mis-entregas">
+          <h2 id="mis-entregas" className="mb-2 text-lg font-semibold">Apoyos entregados</h2>
+          <ul className="flex flex-col gap-4">
+            {space.deliveries.map((delivery) => (
+              <li key={delivery.folio}>
+                <DeliveryCard delivery={delivery} onDispute={onDispute} onConfirm={onConfirm} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }

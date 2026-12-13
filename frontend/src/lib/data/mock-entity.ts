@@ -2,7 +2,7 @@ import { DEMO_FOLIOS, MOCK_ENTITY_HOME, MOCK_ENTITY_USERS, mockBatchPreview } fr
 import { MOCK_DISPUTES, MOCK_DUPLICATES, MOCK_KPI_DETAIL, MOCK_REQUESTS, MOCK_REQUEST_TOTAL, mockRequestFile } from "@/lib/mock-cases";
 import { formatDate, nowIso } from "@/lib/format";
 import type { AttentionCase, DisputeAlert, EntityHome, InboxRow } from "@/types/entity";
-import { delay } from "./mock-store";
+import { decisionFor, delay, recordDecision } from "./mock-store";
 import type { Repository } from "./repository";
 
 type EntityPart = Pick<
@@ -12,11 +12,17 @@ type EntityPart = Pick<
   | "getDispute" | "answerDispute" | "getDuplicateAlert" | "cancelDuplicate"
 >;
 
-// Casos resueltos en esta pestaña del navegador: salen de las listas y bajan los contadores.
+// Casos resueltos en la demo: salen de las listas y bajan los contadores. Se guardan en
+// localStorage (mock-store) para que la persona vea la decisión en Mi espacio tras recargar.
 // Las aprobadas de ejemplo arrancan decididas para poder «Marcar como entregada».
-const resolved = new Map<string, string>(
+const seeded = new Map<string, string>(
   MOCK_REQUESTS.filter((r) => r.status === "approved").map((r) => [r.folio, "Aprobada"]),
 );
+const resolved = {
+  get: (id: string): string | undefined => decisionFor(id)?.label ?? seeded.get(id),
+  has: (id: string): boolean => resolved.get(id) !== undefined,
+  set: (id: string, label: string, reason?: string) => recordDecision(id, { label, at: nowIso(), reason }),
+};
 
 /** Etiqueta de decisión de la demo → estado de la API. */
 const STATUS_OF: Record<string, { status: string; label: string }> = {
@@ -142,10 +148,10 @@ export const mockEntityRepository: EntityPart = {
     return file && { ...file, decided: resolved.get(folio) };
   },
 
-  async reviewRequest(folio, decision) {
+  async reviewRequest(folio, decision, _checklist, reason) {
     await delay();
     const label = decision === "approve" ? "Aprobada" : decision === "reject" ? "Rechazada" : "Información pendiente";
-    resolved.set(folio, label);
+    resolved.set(folio, label, decision === "approve" ? undefined : reason?.trim() || undefined);
     return decision === "approve"
       ? "Solicitud aprobada. Ya puedes marcarla como entregada."
       : decision === "reject"

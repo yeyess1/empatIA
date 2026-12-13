@@ -89,6 +89,7 @@ export function RegistrationWizard() {
         businessFolio: done.folio,
         losses: draft.losses,
         supportType: draft.supportType,
+        desiredBenefit: draft.desiredBenefit?.trim() || undefined,
         story: draft.notes.trim(),
         phone,
         consent: true,

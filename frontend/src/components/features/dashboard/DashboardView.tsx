@@ -50,6 +50,14 @@ export function DashboardView() {
   const [initial] = useState(fromUrl);
   const [filters, setFilters] = useState<DashboardFilters>(initial.filters);
   const [measure, setMeasure] = useState<Measure>(initial.measure);
+  // Al cambiar «Personas / Dinero» se ve el efecto donde más cambia: «Dónde llegan los apoyos».
+  const chooseMeasure = (m: Measure) => {
+    setMeasure(m);
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("donde-llegan")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  };
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
@@ -141,7 +149,7 @@ export function DashboardView() {
         />
         <Filter id="f-entidad" label="Entidad" value={filters.entidad} options={data.options.entities} all="Todas las entidades" onChange={(v) => change({ entidad: v })} />
         <Filter id="f-tipo" label="Tipo de apoyo" value={filters.tipo} options={data.options.supportTypes} all="Todos los apoyos" onChange={(v) => change({ tipo: v })} />
-        <MeasureToggle value={measure} onChange={setMeasure} />
+        <MeasureToggle value={measure} onChange={chooseMeasure} />
         {notice && (
           <p role="status" className="flex items-start gap-2 rounded-lg bg-viz-track px-3 py-2 text-sm sm:col-span-2 lg:col-span-5">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />

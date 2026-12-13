@@ -10,6 +10,8 @@ export interface RequestDraft {
   businessFolio?: string;
   losses: Loss[];
   supportType?: SupportType;
+  /** Beneficio deseado (opcional, máx. 200): viaja como `desired_benefit`. */
+  desiredBenefit?: string;
   story: string;
   phone: string;
   /** Campos que llenó el chat: el formulario los marca «desde el chat». */
@@ -35,6 +37,8 @@ export interface RegistrationDraft {
   estimatedLoss?: LossRange;
   /** Apoyo que pide al registrarse: el registro también envía la solicitud. */
   supportType?: SupportType;
+  /** Beneficio deseado (opcional, máx. 200): viaja como `desired_benefit`. */
+  desiredBenefit?: string;
   /** Comentarios u observaciones: viajan como relato de la solicitud. */
   notes: string;
   fromChat: string[];
@@ -110,3 +114,6 @@ export const saveReportDraft = (draft: ReportDraft | null) => saveLocalValue(STO
 export function isValidMobile(phone: string): boolean {
   return /^3\d{9}$/.test(phone.replace(/\D/g, ""));
 }
+
+/** Largo máximo del «Beneficio deseado» (igual que el backend). */
+export const DESIRED_BENEFIT_MAX = 200;

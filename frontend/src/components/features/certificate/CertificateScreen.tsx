@@ -40,14 +40,17 @@ export function CertificateScreen({ folio }: { folio: string }) {
   }
 
   const { certificate } = load;
-  const share = `EmpatIA · ${certificate.kind === "registro" ? "Registro" : "Constancia"} ${certificate.folio} · ${certificate.title}`;
+  const shareTitle = { solicitud: "Constancia de Solicitud", registro: "Constancia de Registro", reporte: "Constancia de Reporte", lote: "Constancia de Lote" }[certificate.kind];
   const loggedIn = session.status === "active";
 
   return (
     <>
-      <CertificateCard certificate={certificate} stamp />
+      {/* Este contenedor es el que se captura como imagen al tocar «Compartir». */}
+      <div id="constancia-captura" className="rounded-xl">
+        <CertificateCard certificate={certificate} stamp />
+      </div>
       <div className="mt-4">
-        <ShareButtons folio={certificate.folio} message={share} />
+        <ShareButtons folio={certificate.folio} targetId="constancia-captura" title={shareTitle} />
       </div>
       <NextSteps certificate={certificate} />
       <div className="mt-8 flex flex-col gap-3">

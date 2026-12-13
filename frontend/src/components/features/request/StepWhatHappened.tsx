@@ -1,5 +1,6 @@
 import { Choice } from "@/components/ui/Choice";
-import { describedBy, Field, Textarea } from "@/components/ui/Field";
+import { describedBy, Field, Input, Textarea } from "@/components/ui/Field";
+import { DESIRED_BENEFIT_MAX } from "@/lib/drafts";
 import { useOpenSupportOptions } from "@/hooks/useOpenSupportOptions";
 import { lossLabel, REQUEST_LOSSES } from "@/lib/catalogs";
 import type { City } from "@/types";
@@ -64,6 +65,20 @@ export function StepWhatHappened({ draft, onChange, errors, prefilled, city, com
         </div>
         {errors.supportType && <p id="apoyo-error" role="alert" className="mt-2 text-sm font-semibold text-danger">{errors.supportType}</p>}
       </fieldset>
+
+      <Field
+        id="beneficio-deseado"
+        label="Beneficio deseado (opcional)"
+        hint="Si ya sabes qué te ayudaría, escríbelo. Ejemplo: una nevera para el puesto."
+      >
+        <Input
+          id="beneficio-deseado"
+          maxLength={DESIRED_BENEFIT_MAX}
+          value={draft.desiredBenefit ?? ""}
+          onChange={(e) => onChange({ desiredBenefit: e.target.value })}
+          aria-describedby={describedBy("beneficio-deseado", true)}
+        />
+      </Field>
 
       <Field
         id="relato"

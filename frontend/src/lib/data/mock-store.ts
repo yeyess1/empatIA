@@ -15,6 +15,14 @@ interface PersonChanges {
 interface DemoStore {
   people: Record<string, PersonChanges>; // por número de documento
   certificates: Record<string, Certificate>;
+  /** Decisiones de la entidad por folio: las ve la persona en Mi espacio aunque recargue. */
+  decisions?: Record<string, Decision>;
+}
+
+export interface Decision {
+  label: string; // «Aprobada», «Rechazada», «Información pendiente», «Entregada»…
+  at: string; // ISO con hora
+  reason?: string;
 }
 
 const KEY = "empatia.demo.v1";
@@ -51,4 +59,15 @@ export function changesFor(store: DemoStore, number: string): PersonChanges {
 /** Retraso simulado de red (300–600 ms), como pide frontend/AGENTS.md. */
 export function delay(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 300));
+}
+
+/** Guarda la decisión de la entidad sobre un folio (solicitud, disputa o duplicado). */
+export function recordDecision(folio: string, decision: Decision): void {
+  updateStore((store) => {
+    store.decisions = { ...store.decisions, [folio]: decision };
+  });
+}
+
+export function decisionFor(folio: string): Decision | undefined {
+  return readStore().decisions?.[folio];
 }

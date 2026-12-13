@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { EntityShell } from "@/components/layout/EntityShell";
@@ -20,18 +19,14 @@ interface CaseLoaderProps<T> {
 }
 
 /** Marco de una ficha de caso de la entidad: volver, carga, error con reintento y «no encontrado». */
-const HOME = { href: "/entidades/inicio", label: "Volver a Inicio" };
 
-export function CaseLoader<T>({ section, back = HOME, load, children }: CaseLoaderProps<T>) {
+export function CaseLoader<T>({ section, load, children }: CaseLoaderProps<T>) {
   return (
     <EntityShell>
       {() => (
         <>
-          <Link href={back.href} className="-ml-2 inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
-            <ArrowLeft aria-hidden className="size-5" />
-            <span>{back.label}</span>
-          </Link>
-          <p className="tabular mt-2 text-xs tracking-widest text-muted uppercase">{section} / Entidades</p>
+          {/* «Volver» lo pone EntityShell, con respaldo a la lista del caso. */}
+          <p className="tabular text-xs tracking-widest text-muted uppercase">{section} / Entidades</p>
           <CaseBody load={load}>{children}</CaseBody>
         </>
       )}

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, NotebookPen, Phone, RotateCcw, SendHorizontal } from "lucide-react";
+import { BackButton } from "@/components/layout/BackButton";
+import { Check, NotebookPen, Phone, RotateCcw, SendHorizontal } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useCitizenSession } from "@/hooks/useCitizenSession";
@@ -37,10 +38,7 @@ export function ChatScreen({ mode }: { mode: ChatMode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 sm:px-6">
       <header className="flex min-h-16 items-center justify-between gap-2 border-b border-border">
-        <Link href="/" className="-ml-2 inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
-          <ArrowLeft aria-hidden className="size-5" />
-          <span>Atrás</span>
-        </Link>
+        <BackButton />
         <Link href={mode === "pedir" ? "/solicitar" : "/reportar"} className="inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
           <NotebookPen aria-hidden className="size-5" />
           <span>Ver formulario</span>
@@ -83,6 +81,7 @@ function Conversation({ mode }: { mode: ChatMode }) {
   const nextId = useRef(0);
   const started = useRef(false);
   const listRef = useRef<HTMLOListElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
   const { enabled: readAloud } = useReadAloud();
   // Lo nuevo del asistente se anuncia al lector de pantalla (TalkBack/VoiceOver) en esta región…
   const [announcement, setAnnouncement] = useState("");
@@ -166,15 +165,17 @@ function Conversation({ mode }: { mode: ChatMode }) {
     })();
   }, [citizen.status, deliveryFolio, mode, reportFolio, send, token]);
 
+  // Cada mensaje nuevo (de la persona o del asistente) y el «Escribiendo…» llevan la vista al final.
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const target = focusItem.current;
     focusItem.current = null;
     const item = target === null ? null : list.querySelector<HTMLElement>(`[data-item="${target}"]`);
-    if (item) item.focus();
-    else list.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [items.length]);
+    item?.focus({ preventScroll: true }); // el lector de pantalla lee la respuesta; el scroll lo hace el final
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    endRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" });
+  }, [items.length, pending]);
 
   // Al salir del chat se calla la voz.
   useEffect(() => stopSpeaking, []);
@@ -229,6 +230,7 @@ function Conversation({ mode }: { mode: ChatMode }) {
           </li>
         )}
       </ol>
+      <div ref={endRef} aria-hidden className="h-px scroll-mb-28" />
 
       {failed && (
         <div className="pb-3">

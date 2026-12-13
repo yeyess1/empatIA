@@ -221,6 +221,7 @@ export const apiRepository: Repository = {
         phone: input.phone,
         consent: { accepted: true, version: "solicitud-v1" },
         ...(input.chatConversationId ? { chat_conversation_id: input.chatConversationId } : {}),
+        ...(input.desiredBenefit ? { desired_benefit: input.desiredBenefit } : {}),
       },
     });
     return keepCert({

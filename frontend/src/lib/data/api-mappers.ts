@@ -141,6 +141,9 @@ export interface ApiRequestItem {
   support_type_label: string;
   created_at: string;
   entity_name?: string | null;
+  updated_at?: string | null;
+  desired_benefit?: string | null;
+  status_note?: string | null;
 }
 export interface ApiReportItem {
   folio: string;
@@ -203,10 +206,13 @@ export function spaceFromApi(space: ApiSpace): CitizenSpace {
         supportLabel: r.support_type_label,
         state,
         createdAt: localIso(r.created_at),
+        updatedAt: r.updated_at ? localIso(r.updated_at) : undefined,
+        desiredBenefit: r.desired_benefit ?? undefined,
+        reason: r.status_note ?? undefined,
         reviewingEntity: r.entity_name ?? "Entidad a cargo",
         timeline: ["Recibida", "En revisión", "Aprobada", "Entregada"].map((label, i) => ({
           label,
-          date: i === 0 ? r.created_at.slice(0, 10) : undefined,
+          date: i === 0 ? r.created_at.slice(0, 10) : i === reached && r.updated_at ? r.updated_at.slice(0, 10) : undefined,
           done: i <= reached,
         })),
       };

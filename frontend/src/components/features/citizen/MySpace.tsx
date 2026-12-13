@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
+import { formatDateTime, nowIso } from "@/lib/format";
 import type { CitizenSession, CitizenSpace } from "@/types";
 import { SpaceSupports } from "./SpaceSupports";
 import { ReportList } from "./ReportList";
@@ -16,17 +17,59 @@ export function MySpace({ session }: { session: CitizenSession }) {
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [tab, setTab] = useState("apoyos");
   const [attempt, setAttempt] = useState(0);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState<"idle" | "pending" | "error" | "done">("idle");
+  const refreshing = useRef(false);
 
   useEffect(() => {
     let active = true;
     import("@/lib/data")
       .then(({ repo }) => repo.getSpace(session.token))
-      .then((space) => active && setLoad({ status: "ready", space }))
+      .then((space) => {
+        if (!active) return;
+        setLoad({ status: "ready", space });
+        setCheckedAt(nowIso());
+      })
       .catch(() => active && setLoad({ status: "error" }));
     return () => {
       active = false;
     };
   }, [session.token, attempt]);
+
+  /** Vuelve a pedir el estado sin borrar la pantalla; un fallo no esconde lo que ya se ve. */
+  const refetch = useCallback(
+    async (manual: boolean) => {
+      if (refreshing.current) return;
+      refreshing.current = true;
+      if (manual) setRefresh("pending");
+      try {
+        const { repo } = await import("@/lib/data");
+        const space = await repo.getSpace(session.token);
+        setLoad({ status: "ready", space });
+        setCheckedAt(nowIso());
+        if (manual) setRefresh("done");
+      } catch (error) {
+        console.error("No se pudo actualizar el estado de Mi espacio", error);
+        if (manual) setRefresh("error");
+      } finally {
+        refreshing.current = false;
+      }
+    },
+    [session.token],
+  );
+
+  // Si la entidad decide mientras la persona tiene la página abierta, se ve al volver a la pestaña.
+  useEffect(() => {
+    const onFocus = () => {
+      if (document.visibilityState === "visible") void refetch(false);
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [refetch]);
 
   const retry = () => {
     setLoad({ status: "loading" });
@@ -68,15 +111,34 @@ export function MySpace({ session }: { session: CitizenSession }) {
 
   const { space } = load;
   return (
-    <SpaceTabs
-      active={tab}
-      onChange={setTab}
-      tabs={[
-        { id: "apoyos", label: "Mis apoyos" },
-        { id: "reportes", label: "Mis reportes", count: space.reports.length || undefined },
-      ]}
-    >
-      {tab === "apoyos" ? <SpaceSupports space={space} onDispute={dispute} onConfirm={confirm} /> : <ReportList reports={space.reports} />}
-    </SpaceTabs>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-sm text-muted" aria-live="polite">
+          {refresh === "error"
+            ? "No pudimos actualizar. Revisa tu señal e intenta de nuevo."
+            : checkedAt && <>Última actualización: <span className="tabular">{formatDateTime(checkedAt)}</span>{refresh === "done" && " · al día"}</>}
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => void refetch(true)}
+          pending={refresh === "pending"}
+          pendingLabel="Actualizando…"
+          icon={<RotateCw aria-hidden className="size-5" />}
+          className="max-sm:w-full"
+        >
+          Actualizar estado
+        </Button>
+      </div>
+      <SpaceTabs
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "apoyos", label: "Mis apoyos" },
+          { id: "reportes", label: "Mis reportes", count: space.reports.length || undefined },
+        ]}
+      >
+        {tab === "apoyos" ? <SpaceSupports space={space} onDispute={dispute} onConfirm={confirm} /> : <ReportList reports={space.reports} />}
+      </SpaceTabs>
+    </div>
   );
 }

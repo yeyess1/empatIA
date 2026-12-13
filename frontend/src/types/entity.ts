@@ -57,6 +57,8 @@ export interface RequestFile {
   business: { label: string; value: string }[];
   checks: { label: string; ok: boolean | null }[];
   narrative?: string;
+  /** «Beneficio deseado» que escribió la persona (opcional). */
+  desiredBenefit?: string;
   checklist: { code: string; label: string }[];
   decided?: string; // etiqueta de la decisión si ya se decidió
   /** Traza del agente del chat, si la solicitud nació en el chat (explicabilidad). */

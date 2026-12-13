@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackButton } from "@/components/layout/BackButton";
 import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { ClipboardList, CopyCheck, MessageSquareReply } from "lucide-react";
@@ -19,7 +20,8 @@ export default function EntityLoginPage() {
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <aside className="flex flex-col justify-between gap-10 border-b border-border bg-background px-6 py-8 lg:border-r lg:border-b-0 lg:px-16 lg:py-14">
         <div>
-          <Link href="/" className="inline-flex min-h-touch items-center" aria-label="EmpatIA, ir al inicio"><Logo size={48} priority /></Link>
+          <BackButton className="mb-2" />
+          <Link href="/" className="flex min-h-touch w-fit items-center" aria-label="EmpatIA, ir al inicio"><Logo size={48} priority /></Link>
           <p className="tabular text-xs tracking-widest text-muted uppercase">Entidades / Acceso institucional</p>
         </div>
         <div className="hidden lg:block">

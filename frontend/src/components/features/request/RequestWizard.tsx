@@ -86,6 +86,7 @@ export function RequestWizard({ session, businesses }: { session: CitizenSession
         businessFolio: draft.businessFolio!,
         losses: draft.losses,
         supportType: draft.supportType!,
+        desiredBenefit: draft.desiredBenefit?.trim() || undefined,
         story: draft.story.trim(),
         phone: draft.phone.replace(/\D/g, ""),
         consent: true,

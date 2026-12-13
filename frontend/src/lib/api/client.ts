@@ -65,6 +65,7 @@ async function send(path: string, options: RequestOptions, accept: string): Prom
       body:
         options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
       signal: options.signal,
+      cache: "no-store",
     });
   } catch {
     throw new ApiError(0, "No hay conexión con el servidor. Revisa tu señal e intenta de nuevo.");
