@@ -1,0 +1,76 @@
+import { Choice } from "@/components/ui/Choice";
+import { describedBy, Field, Textarea } from "@/components/ui/Field";
+import { lossLabel, REQUEST_LOSSES, SUPPORT_OPTIONS } from "@/lib/catalogs";
+import type { RequestDraft } from "@/lib/drafts";
+import type { Loss } from "@/types";
+import { FromChat } from "./FromChat";
+
+export type WhatHappenedErrors = Partial<Record<"losses" | "supportType" | "story", string>>;
+
+interface StepProps {
+  draft: RequestDraft;
+  onChange: (patch: Partial<RequestDraft>) => void;
+  errors: WhatHappenedErrors;
+  prefilled: boolean;
+}
+
+/** Paso 2 · Qué te pasó: qué perdiste, qué apoyo necesitas y tu relato (sin fotos: son Could). */
+export function StepWhatHappened({ draft, onChange, errors, prefilled }: StepProps) {
+  const toggle = (loss: Loss) =>
+    onChange({ losses: draft.losses.includes(loss) ? draft.losses.filter((l) => l !== loss) : [...draft.losses, loss] });
+  const chat = (field: string) => draft.fromChat.includes(field);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <fieldset aria-describedby={errors.losses ? "perdidas-error" : prefilled ? "perdidas-hint" : undefined}>
+        <legend className="mb-2 text-lg font-semibold">
+          ¿Qué perdiste?<FromChat show={chat("losses")} />
+        </legend>
+        <div className="grid grid-cols-2 gap-2">
+          {REQUEST_LOSSES.map((loss) => (
+            <Choice key={loss} type="checkbox" checked={draft.losses.includes(loss)} onChange={() => toggle(loss)} title={lossLabel(loss)} />
+          ))}
+        </div>
+        {prefilled && !errors.losses && <p id="perdidas-hint" className="mt-2 text-sm text-muted">Lo trajimos de tu registro. Puedes cambiarlo.</p>}
+        {errors.losses && <p id="perdidas-error" role="alert" className="mt-2 text-sm font-semibold text-danger">{errors.losses}</p>}
+      </fieldset>
+
+      <fieldset aria-describedby={errors.supportType ? "apoyo-error" : undefined}>
+        <legend className="mb-2 text-lg font-semibold">
+          ¿Qué apoyo necesitas?<FromChat show={chat("supportType")} />
+        </legend>
+        <div className="flex flex-col gap-2">
+          {SUPPORT_OPTIONS.map((o) => (
+            <Choice
+              key={o.value}
+              type="radio"
+              name="apoyo"
+              checked={draft.supportType === o.value}
+              onChange={() => onChange({ supportType: o.value })}
+              title={o.label}
+              description={o.description}
+            />
+          ))}
+        </div>
+        {errors.supportType && <p id="apoyo-error" role="alert" className="mt-2 text-sm font-semibold text-danger">{errors.supportType}</p>}
+      </fieldset>
+
+      <Field
+        id="relato"
+        label={<>Cuéntanos con tus palabras qué necesitas<FromChat show={chat("story")} /></>}
+        hint="Guardamos tus palabras tal cual. Nadie las reescribe."
+        error={errors.story}
+      >
+        <Textarea
+          id="relato"
+          placeholder="Escribe aquí"
+          maxLength={1000}
+          value={draft.story}
+          onChange={(e) => onChange({ story: e.target.value })}
+          aria-invalid={errors.story ? true : undefined}
+          aria-describedby={describedBy("relato", true, errors.story)}
+        />
+      </Field>
+    </div>
+  );
+}

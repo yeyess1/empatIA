@@ -3,10 +3,7 @@ export function Steps({ current, total, title }: { current: number; total: numbe
   return (
     <div>
       <p className="text-sm text-muted">
-        <span className="tabular">
-          Paso {current} de {total}
-        </span>{" "}
-        · {title}
+        Paso {current} de {total} · {title}
       </p>
       <div
         className="mt-2 grid gap-1.5"
