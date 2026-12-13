@@ -51,7 +51,7 @@ export function Input({ className = "", ...props }: ComponentProps<"input">) {
 
 export function Select({ className = "", children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={`${CONTROL_CLASSES} appearance-auto pr-8 ${className}`} {...props}>
+    <select className={`${CONTROL_CLASSES} appearance-auto ${className}`} {...props}>
       {children}
     </select>
   );

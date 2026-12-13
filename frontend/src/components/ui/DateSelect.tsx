@@ -46,20 +46,20 @@ export function DateSelect({ id, value, onChange, invalid, describedBy }: DateSe
   const set = (part: keyof DateParts) => (e: React.ChangeEvent<HTMLSelectElement>) =>
     onChange({ ...value, [part]: e.target.value });
   return (
-    <div className="grid grid-cols-[1fr_1.4fr_1.2fr] gap-2">
-      <Select id={`${id}-day`} aria-label="Día" value={value.day} onChange={set("day")} aria-invalid={invalid || undefined} aria-describedby={describedBy}>
+    <div className="grid grid-cols-[4.25rem_minmax(0,1fr)_5rem] gap-2">
+      <Select id={`${id}-day`} className="px-2!" aria-label="Día" value={value.day} onChange={set("day")} aria-invalid={invalid || undefined} aria-describedby={describedBy}>
         <option value="">Día</option>
         {DAYS.map((d) => (
           <option key={d} value={d}>{d}</option>
         ))}
       </Select>
-      <Select id={`${id}-month`} aria-label="Mes" value={value.month} onChange={set("month")} aria-invalid={invalid || undefined} aria-describedby={describedBy}>
+      <Select id={`${id}-month`} className="px-2!" aria-label="Mes" value={value.month} onChange={set("month")} aria-invalid={invalid || undefined} aria-describedby={describedBy}>
         <option value="">Mes</option>
         {MONTHS.map((m, i) => (
           <option key={m} value={String(i + 1)}>{m}</option>
         ))}
       </Select>
-      <Select id={`${id}-year`} aria-label="Año" value={value.year} onChange={set("year")} aria-invalid={invalid || undefined} aria-describedby={describedBy}>
+      <Select id={`${id}-year`} className="px-2!" aria-label="Año" value={value.year} onChange={set("year")} aria-invalid={invalid || undefined} aria-describedby={describedBy}>
         <option value="">Año</option>
         {YEARS.map((y) => (
           <option key={y} value={y}>{y}</option>

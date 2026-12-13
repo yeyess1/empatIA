@@ -12,7 +12,7 @@ export function CitizenShell({ children, action }: CitizenShellProps) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-10 sm:px-6">
       <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border">
-        <Link href="/" className="font-serif text-2xl font-semibold text-primary" aria-label="EmpatIA, ir al inicio">
+        <Link href="/" className="flex min-h-touch items-center font-serif text-2xl font-semibold text-primary" aria-label="EmpatIA, ir al inicio">
           EmpatIA
         </Link>
         {action}
