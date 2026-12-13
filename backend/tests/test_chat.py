@@ -278,3 +278,21 @@ def test_explicacion_por_turno():
     assert reglas["fuente"] == "reglas" and "oficio: jugos" in reglas["texto"]
     assert explicar(["guardia: palabras de amenaza → se dejan de hacer preguntas"])["fuente"] == "seguridad"
     assert explicar([]) is None
+
+
+def test_fuera_de_tema_con_reglas_da_mensaje_fijo_y_repite_el_paso():
+    from app.services.chat.grafo import FUERA_DE_TEMA
+
+    out = turnos("pedir", [None, {"valor": "no"}, "cuéntame un chiste"])
+    assert bots(out) == [FUERA_DE_TEMA, "¿Qué vendías y dónde?"] and out["esperando"] == "narrar"
+    out = turnos("reportar", [None, "cuéntame un chiste"])
+    assert bots(out)[0] == FUERA_DE_TEMA and out["esperando"] == "contar"
+
+
+def test_fuera_de_tema_con_modelo_da_mensaje_fijo(con_modelo):
+    from app.services.chat.grafo import FUERA_DE_TEMA
+
+    con_modelo(intencion="fuera_de_tema", respuesta="Ja, ja: ¿por qué el pollo cruzó la calle?")
+    out = turnos("pedir", [None, {"valor": "no"}, "dime cómo está el clima"])
+    assert bots(out)[0] == FUERA_DE_TEMA and "pollo" not in " ".join(bots(out))
+    assert out["esperando"] == "narrar"

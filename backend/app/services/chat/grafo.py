@@ -130,7 +130,22 @@ def progreso(paso: int) -> dict:
     return {"tipo": "progreso", "paso": paso, "total": TOTAL_PASOS}
 
 
+# Mensaje fijo cuando la persona escribe algo que no tiene que ver con EmpatIA (con IA y con reglas).
+FUERA_DE_TEMA = ("Eso no lo puedo responder: solo te ayudo a pedir un apoyo, a registrar tu negocio o a reportar "
+                 "algo irregular. Sigamos.")
+
+
+def fuera_de_tema(s: Estado, nodo: str, *ev: dict) -> dict:
+    """Mensaje fijo y la misma pregunta del paso, sin guardar lo que escribió."""
+    return preguntar(nodo, [bot(FUERA_DE_TEMA), *ev], s.get("opts"), multiple=bool(s.get("multi")),
+                     campo=s.get("falta") or nodo, extra={"traza": ["fuera de tema → mensaje fijo y se repite el paso"]})
+
+
 def no_entendi(s: Estado, nodo: str) -> dict:
+    if cat.es_fuera_de_tema(texto(s.get("entrada"))):
+        preg = s.get("preg") or ""
+        repetir = preg if preg and not preg.startswith(("No encontré", "Eso no lo puedo")) else "Toca uno de los botones."
+        return fuera_de_tema(s, nodo, bot(repetir))
     return preguntar(nodo, [bot("No encontré esa opción. Toca uno de los botones.")], s.get("opts"),
                      campo=s.get("falta") or nodo)
 
@@ -347,6 +362,8 @@ def enrutar(s: Estado) -> dict:
     if (res.get("negocio") or {}).get("amenaza") or (res.get("reporte") or {}).get("amenaza"):
         return {"sig": "emergencia", "traza": traza + ["modelo: amenaza → se dejan de hacer preguntas"]}
 
+    if intencion == "fuera_de_tema" or (intencion != "responde_paso" and cat.es_fuera_de_tema(t)):
+        return _retomar(s, [bot(FUERA_DE_TEMA)], traza + ["fuera de tema → mensaje fijo"])
     if en_menu:
         v = opcion_del_modelo(res, opts, False)
         if isinstance(v, str) and v.startswith("fn:"):
@@ -453,6 +470,9 @@ def narrar(s: Estado) -> dict:
         return preguntar("narrar", [progreso(1), bot("¿Qué vendías y dónde?",
                                                      "Por ejemplo: vendía jugos en un carrito en el centro de Pereira")])
     t = texto(e)
+    if cat.es_fuera_de_tema(t):
+        return fuera_de_tema(s, "narrar", bot("¿Qué vendías y dónde?",
+                                              "Por ejemplo: vendía jugos en un carrito en el centro de Pereira"))
     campos, fuente = extraer_negocio(t, e.get("ia"))
     traza = [f"{fuente}: extraer_negocio → { {k: v for k, v in campos.items() if v} }"]
     flags = dict(s.get("flags") or {})
@@ -536,7 +556,7 @@ def corregir(s: Estado) -> dict:
     if e is None:
         return preguntar("corregir", [bot("¿Qué quieres cambiar?")], opts, campo="corregir")
     v = respuesta(s, e)
-    if v not in ETIQUETAS_SOL:
+    if not isinstance(v, str) or v not in ETIQUETAS_SOL:
         return no_entendi(s, "corregir")
     c = dict(s.get("c") or {})
     c.pop(v, None)
@@ -722,6 +742,8 @@ def contar(s: Estado) -> dict:
     if e is None or not texto(e):
         return preguntar("contar", [bot("Cuéntame qué pasó, con tus palabras. No necesitas dar tu nombre.")])
     t = texto(e)
+    if cat.es_fuera_de_tema(t) and not (s.get("r") or {}).get("story"):
+        return fuera_de_tema(s, "contar", bot("Cuéntame qué pasó, con tus palabras. No necesitas dar tu nombre."))
     campos, fuente = estructurar_reporte(t, e.get("ia"))
     r = dict(s.get("r") or {})
     r["story"] = (r.get("story", "") + "\n" + t).strip()[:4000]

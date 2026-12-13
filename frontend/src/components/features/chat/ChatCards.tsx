@@ -157,7 +157,12 @@ export function RegistrationCard({
     setIdErrors(foundId);
     setErrors(found);
     setProblem(null);
-    if (!verified || Object.keys(found).length) return;
+    if (!verified || Object.keys(found).length) {
+      // El nombre queda arriba, fuera de la vista en el celular: llevar el foco al primer campo con error.
+      const form = event.currentTarget;
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     if (!datos.city || !datos.comuna || !datos.estimatedLoss) {
       setProblem("Faltan datos del negocio. Usa «Ver formulario» para completarlos.");
       return;

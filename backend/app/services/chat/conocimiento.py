@@ -17,7 +17,7 @@ from app.services.chat import catalogo as cat
 log = logging.getLogger(__name__)
 
 _TTL_S = 300.0
-_cache: dict = {"t": 0.0, "programas": None}
+_cache: dict = {"t": 0.0, "programas": None, "sin_datos": False}  # sin_datos: la BD no respondió
 _lock = threading.Lock()  # protege _cache
 _carga = threading.Lock()  # una sola consulta a la vez; quien llega después espera esa misma
 
@@ -63,7 +63,7 @@ def _refrescar() -> None:
             programas = None
         with _lock:
             if programas is not None or _cache["programas"] is None:
-                _cache.update(t=time.monotonic(), programas=programas or [])
+                _cache.update(t=time.monotonic(), programas=programas or [], sin_datos=programas is None)
 
 
 def _vencido() -> bool:
@@ -201,4 +201,7 @@ def tipos_disponibles(ciudad: str | None, comuna: str | None = None) -> set[str]
     """Códigos de API con programa abierto en la ciudad (y que cubre la comuna, si se sabe). None = sin ciudad."""
     if not ciudad:
         return None
-    return {code for p in programas_de(ciudad) if _cubre_comuna(p, comuna) is not False for code in p.get("codigos", [])}
+    programas_ciudad = programas_de(ciudad)
+    if _cache["sin_datos"]:  # sin BD no sabemos qué hay abierto: se ofrecen todos (el envío lo valida la API)
+        return None
+    return {code for p in programas_ciudad if _cubre_comuna(p, comuna) is not False for code in p.get("codigos", [])}

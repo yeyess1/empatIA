@@ -86,6 +86,17 @@ _AMENAZA = (r"amenaz|\bmatar|me matan|matarme|me mata\b|hacerme dano|me van a ha
 _ENVIAR = r"\b(enviala|envialo|mandala|mandalo|enviala ya|envia(r)? (la|mi) solicitud|enviar ya)\b"
 
 
+# Temas que no tienen nada que ver con EmpatIA (modo reglas). Lista corta y explícita: ante la duda, se sigue el paso.
+_FUERA_DE_TEMA = (r"\bchistes?\b|\bbromas?\b|adivinanza|\bpoemas?\b|\bcancion|\bcantame|\bcuentos?\b|"
+                  r"\bclima\b|\bfutbol|\bpartido de|\bnovela|\bpelicula|\breceta|\bhoroscopo|\bloteria|"
+                  r"\btareas? de|\bmatematica|\bquien eres|\bque eres\b|\beres (un )?robot|\bchatgpt|"
+                  r"\bte quiero\b|\bnovia\b|\bnovio\b|\bjuguemos|\bjugar a")
+
+
+def es_fuera_de_tema(text: str) -> bool:
+    return _has(norm(text), _FUERA_DE_TEMA)
+
+
 def es_amenaza(text: str) -> bool:
     return _has(norm(text), _AMENAZA)
 
