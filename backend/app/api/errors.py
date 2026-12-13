@@ -29,6 +29,9 @@ _MESSAGES = {
     "date_from_datetime_inexact": "Escribe solo la fecha (AAAA-MM-DD), sin hora.",
     "model_attributes_type": "Falta este bloque de datos o no tiene la forma esperada.",
     "dict_type": "Falta este bloque de datos o no tiene la forma esperada.",
+    "extra_forbidden": "Este dato no se puede guardar aquí.",
+    "greater_than_equal": "El valor es demasiado pequeño.",
+    "less_than_equal": "El valor es demasiado grande.",
     "json_invalid": "El cuerpo de la petición no es un JSON válido.",
 }
 

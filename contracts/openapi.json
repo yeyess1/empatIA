@@ -567,6 +567,344 @@
         }
       }
     },
+    "/api/v1/programas": {
+      "get": {
+        "tags": [
+          "solicitudes"
+        ],
+        "summary": "Ofertas abiertas y vigentes hoy (público; tarjetas de programas del chat)",
+        "operationId": "programas_api_v1_programas_get",
+        "parameters": [
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)",
+              "title": "Municipio"
+            },
+            "description": "Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tipo de apoyo (p. ej. working_capital)",
+              "title": "Tipo"
+            },
+            "description": "Tipo de apoyo (p. ej. working_capital)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgramOffer"
+                  },
+                  "title": "Response Programas Api V1 Programas Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Municipio fuera de EmpatIA"
+          },
+          "422": {
+            "description": "Tipo de apoyo no válido"
+          }
+        }
+      }
+    },
+    "/api/v1/borradores": {
+      "post": {
+        "tags": [
+          "solicitudes"
+        ],
+        "summary": "Crear el borrador de una solicitud (chat o formulario)",
+        "operationId": "crear_borrador_api_v1_borradores_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/borradores/{draft_id}": {
+      "get": {
+        "tags": [
+          "solicitudes"
+        ],
+        "summary": "Ver el borrador, campos faltantes y paso",
+        "operationId": "ver_borrador_api_v1_borradores__draft_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "El borrador no existe o no es de esta persona"
+          },
+          "410": {
+            "description": "El borrador venció (7 días)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "solicitudes"
+        ],
+        "summary": "Actualizar campos del borrador (chat o formulario); el servidor valida contra catálogos",
+        "description": "Campos parciales: los que no se envían se conservan; `null` borra el campo. Cada campo guarda su origen en `field_sources` para marcar «desde el chat». No admite cédula, fecha ni celular.",
+        "operationId": "actualizar_borrador_api_v1_borradores__draft_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "El borrador no existe o no es de esta persona"
+          },
+          "410": {
+            "description": "El borrador venció (7 días)"
+          },
+          "422": {
+            "description": "Valor fuera de catálogo o no válido (mensaje por campo)"
+          }
+        }
+      }
+    },
+    "/api/v1/solicitudes": {
+      "post": {
+        "tags": [
+          "solicitudes"
+        ],
+        "summary": "Enviar la solicitud (solo el botón Enviar) y obtener la constancia",
+        "operationId": "enviar_solicitud_api_v1_solicitudes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestSubmit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestCertificate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "El borrador no existe o no es de esta persona"
+          },
+          "410": {
+            "description": "El borrador venció (7 días)"
+          },
+          "409": {
+            "description": "No está registrado, o ya tiene una solicitud abierta del mismo tipo (con su folio)"
+          },
+          "422": {
+            "description": "Borrador incompleto, celular no válido o sin autorización"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/solicitudes/{folio}": {
+      "get": {
+        "tags": [
+          "solicitudes"
+        ],
+        "summary": "Estado y línea de tiempo de una solicitud propia",
+        "operationId": "estado_solicitud_api_v1_solicitudes__folio__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatusOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión ciudadana, token inválido o vencido (15 min)"
+          },
+          "404": {
+            "description": "La solicitud no existe o no es de esta persona"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/mi-entidad": {
       "get": {
         "tags": [
@@ -1990,6 +2328,41 @@
             "examples": [
               "Centro"
             ]
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Para `productive_unit_id` del borrador de solicitud"
+          },
+          "municipality_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipality Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "losses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Losses",
+            "description": "Afectación declarada en el registro"
           }
         },
         "type": "object",
@@ -2096,6 +2469,34 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "program_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Name",
+            "examples": [
+              "Reactívate Pereira – Capital de trabajo"
+            ]
+          },
+          "entity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Name",
+            "examples": [
+              "Alcaldía de Pereira"
+            ]
           }
         },
         "type": "object",
@@ -2947,6 +3348,422 @@
         ],
         "title": "DeliveryPage"
       },
+      "DraftCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "request",
+            "title": "Kind",
+            "description": "Por ahora solo solicitudes de apoyo",
+            "default": "request"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "form"
+            ],
+            "title": "Origin",
+            "description": "Dónde empezó la persona",
+            "examples": [
+              "chat"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin"
+        ],
+        "title": "DraftCreate"
+      },
+      "DraftFields": {
+        "properties": {
+          "productive_unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productive Unit Id",
+            "description": "Unidad productiva propia (paso 1)"
+          },
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id",
+            "description": "Programa abierto que cubre la comuna del negocio (paso 2)"
+          },
+          "support_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Type",
+            "description": "Tipo de apoyo dentro del programa (paso 2)",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "losses": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "stand",
+                    "merchandise",
+                    "customers",
+                    "tools",
+                    "displaced"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Losses",
+            "description": "Qué perdió (paso 2)",
+            "examples": [
+              [
+                "stand",
+                "merchandise"
+              ]
+            ]
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative",
+            "description": "Relato con las palabras de la persona, máx. 1.000 caracteres (paso 3)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DraftFields",
+        "description": "Campos parciales. Enviar `null` borra el campo. No admite datos personales (cédula, celular)."
+      },
+      "DraftLabels": {
+        "properties": {
+          "productive_unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftUnitRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "program": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftProgramRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "support_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Type",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "losses": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Losses",
+            "examples": [
+              [
+                "Puesto o local",
+                "Mercancía"
+              ]
+            ]
+          }
+        },
+        "type": "object",
+        "title": "DraftLabels"
+      },
+      "DraftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "request",
+            "title": "Kind"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "form"
+            ],
+            "title": "Origin"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Fields",
+            "description": "Valores guardados (códigos e ids)"
+          },
+          "field_sources": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "chat",
+                "form"
+              ]
+            },
+            "type": "object",
+            "title": "Field Sources",
+            "description": "campo → chat | form (para marcar «desde el chat»)"
+          },
+          "labels": {
+            "$ref": "#/components/schemas/DraftLabels"
+          },
+          "missing_fields": {
+            "items": {
+              "$ref": "#/components/schemas/MissingField"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "Listo para el paso 4 (celular, autorización y Enviar)"
+          },
+          "current_step": {
+            "type": "integer",
+            "title": "Current Step"
+          },
+          "suggested_step": {
+            "type": "integer",
+            "title": "Suggested Step",
+            "description": "Primer paso con campos faltantes; 4 si está completo"
+          },
+          "total_steps": {
+            "type": "integer",
+            "title": "Total Steps",
+            "default": 4
+          },
+          "progress_label": {
+            "type": "string",
+            "title": "Progress Label",
+            "examples": [
+              "3 de 4"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "origin",
+          "fields",
+          "field_sources",
+          "labels",
+          "missing_fields",
+          "complete",
+          "current_step",
+          "suggested_step",
+          "progress_label",
+          "expires_at",
+          "updated_at"
+        ],
+        "title": "DraftOut"
+      },
+      "DraftPatch": {
+        "properties": {
+          "fields": {
+            "$ref": "#/components/schemas/DraftFields"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "form"
+            ],
+            "title": "Source",
+            "description": "Quién llenó estos campos: chat o formulario"
+          },
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Step",
+            "description": "Paso en que está la persona (1 a 4)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "DraftPatch"
+      },
+      "DraftProgramRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name",
+            "examples": [
+              "Alcaldía de Pereira"
+            ]
+          },
+          "amount_per_person_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Per Person Cop"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "entity_name",
+          "amount_per_person_cop"
+        ],
+        "title": "DraftProgramRef"
+      },
+      "DraftUnitRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "REG-2026-000456"
+            ]
+          },
+          "trade_label": {
+            "type": "string",
+            "title": "Trade Label",
+            "examples": [
+              "Jugos"
+            ]
+          },
+          "modality_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modality Label",
+            "examples": [
+              "Ambulante"
+            ]
+          },
+          "municipality": {
+            "type": "string",
+            "title": "Municipality",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "comuna": {
+            "type": "string",
+            "title": "Comuna",
+            "examples": [
+              "Cuba"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "folio",
+          "trade_label",
+          "modality_label",
+          "municipality",
+          "comuna"
+        ],
+        "title": "DraftUnitRef"
+      },
       "DuplicateAlertOut": {
         "properties": {
           "alert_id": {
@@ -3293,6 +4110,38 @@
         ],
         "title": "LocationIn"
       },
+      "MissingField": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "examples": [
+              "narrative"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Cuéntanos qué pasó"
+            ]
+          },
+          "step": {
+            "type": "integer",
+            "title": "Step",
+            "examples": [
+              3
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "step"
+        ],
+        "title": "MissingField"
+      },
       "MunicipalityOut": {
         "properties": {
           "code": {
@@ -3463,6 +4312,49 @@
         ],
         "title": "MyEntityOut"
       },
+      "NamedCode": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Pereira"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "NamedCode"
+      },
+      "NamedId": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NamedId"
+      },
       "NamedRef": {
         "properties": {
           "code": {
@@ -3486,6 +4378,145 @@
           "name"
         ],
         "title": "NamedRef"
+      },
+      "ProgramOffer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Reactívate Pereira – Capital de trabajo"
+            ]
+          },
+          "entity": {
+            "$ref": "#/components/schemas/NamedId"
+          },
+          "support_types": {
+            "items": {
+              "$ref": "#/components/schemas/SupportTypeInfo"
+            },
+            "type": "array",
+            "title": "Support Types"
+          },
+          "amount_per_person_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Per Person Cop",
+            "examples": [
+              1000000
+            ]
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slots",
+            "description": "Cupos totales",
+            "examples": [
+              1500
+            ]
+          },
+          "slots_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slots Remaining",
+            "description": "Cupos totales menos solicitudes aprobadas o entregadas del programa",
+            "examples": [
+              1499
+            ]
+          },
+          "municipalities": {
+            "items": {
+              "$ref": "#/components/schemas/NamedCode"
+            },
+            "type": "array",
+            "title": "Municipalities"
+          },
+          "comunas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NamedId"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comunas",
+            "description": "null = todo el municipio"
+          },
+          "coverage_label": {
+            "type": "string",
+            "title": "Coverage Label",
+            "examples": [
+              "Todo el municipio"
+            ]
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "entity",
+          "support_types",
+          "amount_per_person_cop",
+          "slots",
+          "slots_remaining",
+          "municipalities",
+          "comunas",
+          "coverage_label",
+          "valid_from",
+          "valid_to"
+        ],
+        "title": "ProgramOffer"
       },
       "ProgramOut": {
         "properties": {
@@ -3778,6 +4809,226 @@
         ],
         "title": "RegistrationOut"
       },
+      "RequestCertificate": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "SOL-2026-000123"
+            ]
+          },
+          "masked": {
+            "type": "string",
+            "title": "Masked",
+            "examples": [
+              "CC ****0202"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "program": {
+            "$ref": "#/components/schemas/NamedId"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name",
+            "examples": [
+              "Alcaldía de Pereira"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "received"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Recibida"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "form",
+              "field_agent"
+            ],
+            "title": "Channel"
+          },
+          "channel_label": {
+            "type": "string",
+            "title": "Channel Label",
+            "examples": [
+              "Chat"
+            ]
+          },
+          "seal": {
+            "$ref": "#/components/schemas/Seal"
+          },
+          "next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next Steps"
+          },
+          "share_text": {
+            "type": "string",
+            "title": "Share Text",
+            "description": "Texto para «Compartir» por WhatsApp"
+          },
+          "whatsapp_url": {
+            "type": "string",
+            "title": "Whatsapp Url",
+            "description": "https://wa.me/?text=<share_text codificado>"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "masked",
+          "support_type",
+          "support_type_label",
+          "program",
+          "entity_name",
+          "created_at",
+          "status",
+          "status_label",
+          "channel",
+          "channel_label",
+          "seal",
+          "next_steps",
+          "share_text",
+          "whatsapp_url"
+        ],
+        "title": "RequestCertificate",
+        "description": "Constancia de solicitud (Vista 1.4)."
+      },
+      "RequestStatusOut": {
+        "properties": {
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "SOL-2026-000123"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "type": "array",
+            "title": "Timeline",
+            "description": "Del más antiguo al más reciente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folio",
+          "support_type",
+          "support_type_label",
+          "program",
+          "entity_name",
+          "status",
+          "status_label",
+          "created_at",
+          "timeline"
+        ],
+        "title": "RequestStatusOut"
+      },
+      "RequestSubmit": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Draft Id"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 7,
+            "title": "Phone",
+            "description": "Celular para avisos (va a la bóveda cifrada)",
+            "examples": [
+              "3104567890"
+            ]
+          },
+          "consent": {
+            "$ref": "#/components/schemas/app__schemas__registration__ConsentIn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft_id",
+          "phone",
+          "consent"
+        ],
+        "title": "RequestSubmit"
+      },
       "RowDecisionIn": {
         "properties": {
           "row": {
@@ -3814,6 +5065,99 @@
           "action"
         ],
         "title": "RowDecisionIn"
+      },
+      "Seal": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "CONSTANCIA EMITIDA · VERIFICADO"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Seal"
+      },
+      "SupportTypeInfo": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "examples": [
+              "Dinero para volver a surtir tu negocio: mercancía, insumos o herramientas."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label",
+          "description"
+        ],
+        "title": "SupportTypeInfo"
+      },
+      "TimelineEvent": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "received"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Recibida"
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "examples": [
+              "Solicitud recibida por chat"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "status_label",
+          "note",
+          "at"
+        ],
+        "title": "TimelineEvent"
       },
       "ValidationError": {
         "properties": {

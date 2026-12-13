@@ -7,7 +7,7 @@ __all__ = [
     "REPORT_KIND_LABELS", "TRADE_LABELS", "MODALITY_LABELS", "FORMALITY_LABELS", "LOSS_LABELS",
     "LOSS_RANGE_LABELS", "DOC_TYPE_LABELS", "ORIGIN_LABELS", "DELIVERY_STATUS_ENTITY_LABELS",
     "LEGAL_BASIS_LABELS", "ZONE_LABELS", "BENEFICIARY_KIND_LABELS", "ENTITY_KIND_LABELS",
-    "DUPLICATE_DECISION_LABELS", "TRANSFER_MEDIUM_LABELS", "label",
+    "DUPLICATE_DECISION_LABELS", "TRANSFER_MEDIUM_LABELS", "SUPPORT_TYPE_DESCRIPTIONS", "label",
 ]
 
 # Lo que ve el ciudadano en «Mis apoyos» (Vista 1.2).
@@ -16,6 +16,17 @@ DELIVERY_STATUS_LABELS = {
     "confirmed": "Confirmada",
     "disputed": "En disputa",
     "cancelled": "Cancelada",
+}
+
+# Explicación corta de cada tipo de apoyo (Vista 1.3 paso 2 y tarjetas de programas del chat).
+SUPPORT_TYPE_DESCRIPTIONS = {
+    "transfer": "Dinero que te consignan para tus gastos más urgentes.",
+    "working_capital": "Dinero para volver a surtir tu negocio: mercancía, insumos o herramientas.",
+    "rent": "Ayuda para pagar el arriendo del local o del puesto por unos meses.",
+    "repair": "Dinero o materiales para arreglar el local o el puesto dañado.",
+    "credit": "Préstamo con condiciones favorables que se devuelve por cuotas.",
+    "humanitarian_kit": "Mercado y artículos de aseo para tu hogar.",
+    "tax_relief": "Descuento o plazo en impuestos municipales para tu negocio.",
 }
 
 REQUEST_STATUS_LABELS = {

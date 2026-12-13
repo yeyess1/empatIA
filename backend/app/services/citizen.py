@@ -129,8 +129,12 @@ def build_space(db: Session, person: Person, session_expires_at: datetime) -> Ci
         .where(Delivery.person_key == key)
         .order_by(Delivery.delivered_at.desc(), Delivery.folio.desc())
     ).all()
-    requests = db.scalars(
-        select(Request).where(Request.person_key == key).order_by(Request.created_at.desc())
+    requests = db.execute(
+        select(Request, Program.name, Entity.name)
+        .outerjoin(Program, Program.id == Request.program_id)
+        .outerjoin(Entity, Entity.id == Program.entity_id)
+        .where(Request.person_key == key)
+        .order_by(Request.created_at.desc())
     ).all()
     reports = db.scalars(
         select(Report).where(Report.reporter_person_key == key).order_by(Report.created_at.desc())
@@ -150,9 +154,9 @@ def build_space(db: Session, person: Person, session_expires_at: datetime) -> Ci
             CitizenRequest(
                 folio=r.folio, status=r.status, status_label=label(REQUEST_STATUS_LABELS, r.status),
                 support_type=r.support_type, support_type_label=label(SUPPORT_TYPE_LABELS, r.support_type),
-                created_at=r.created_at,
+                created_at=r.created_at, program_name=program_name, entity_name=entity_name,
             )
-            for r in requests
+            for r, program_name, entity_name in requests
         ],
         reports=[
             CitizenReport(
@@ -164,6 +168,7 @@ def build_space(db: Session, person: Person, session_expires_at: datetime) -> Ci
         productive_units=[
             CitizenProductiveUnit(
                 folio=u.folio, trade=u.trade, trade_label=label(TRADE_LABELS, u.trade), comuna=comuna,
+                id=u.id, municipality_code=u.municipality_code, losses=list(u.losses or []),
             )
             for u, comuna in units
         ],

@@ -108,7 +108,8 @@ def test_my_entity_header(ctx, db):
     assert body["legal_basis"] == "A" and body["agreement"]["number"] == "045-2026"
     assert body["agreement"]["public_entity_name"] == "Alcaldía de Pereira"
     assert {"code": "66001", "name": "Pereira"} in body["agreement"]["scope_municipalities"]
-    assert body["programs"] and body["programs"][0]["support_types"][0]["label"] == "Transferencia"
+    transfer = [p for p in body["programs"] if any(t["code"] == "transfer" for t in p["support_types"])]
+    assert transfer and transfer[0]["support_types"][0]["label"] == "Transferencia"
 
     ctx["user"] = _user(db, "funcionario.pereira@demo.gov.co")
     body = ctx["client"].get("/api/v1/mi-entidad").json()

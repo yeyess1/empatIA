@@ -3,6 +3,7 @@
 Nunca incluyen person_key, el documento completo ni datos de la bóveda.
 """
 
+import uuid
 from datetime import date, datetime
 from typing import Literal
 
@@ -37,6 +38,8 @@ class CitizenRequest(BaseModel):
     support_type: str = Field(examples=["working_capital"])
     support_type_label: str = Field(examples=["Capital de trabajo"])
     created_at: datetime
+    program_name: str | None = Field(None, examples=["Reactívate Pereira – Capital de trabajo"])
+    entity_name: str | None = Field(None, examples=["Alcaldía de Pereira"])
 
 
 class CitizenReport(BaseModel):
@@ -53,6 +56,9 @@ class CitizenProductiveUnit(BaseModel):
     trade: str = Field(examples=["juices"])
     trade_label: str = Field(examples=["Jugos"])
     comuna: str = Field(examples=["Centro"])
+    id: uuid.UUID | None = Field(None, description="Para `productive_unit_id` del borrador de solicitud")
+    municipality_code: str | None = Field(None, examples=["66001"])
+    losses: list[str] = Field(default_factory=list, description="Afectación declarada en el registro")
 
 
 class CitizenSpace(BaseModel):
