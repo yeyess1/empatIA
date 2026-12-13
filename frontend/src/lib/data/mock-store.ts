@@ -4,6 +4,7 @@
 import type { Business, Certificate, Report, SupportRequest } from "@/types";
 
 interface PersonChanges {
+  issueDate?: string; // personas nuevas que se registraron en la demo
   businesses: Business[];
   requests: SupportRequest[];
   reports: Report[];

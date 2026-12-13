@@ -59,7 +59,9 @@ export const mockRepository: Repository = {
   async consult({ docType, number, issueDate }) {
     await delay();
     const person = findPerson(docType, number);
-    if (!person || person.issueDate !== issueDate) return null;
+    const registeredDate = readStore().people[number]?.issueDate;
+    const matches = person ? person.issueDate === issueDate : registeredDate === issueDate;
+    if (!matches) return null;
     const session = makeSession(docType, number);
     return { session, space: buildSpace(number) };
   },
@@ -89,7 +91,9 @@ export const mockRepository: Repository = {
     const { docType, number } = input.identity;
     const folio = nextFolio(DEMO_FOLIOS.registro, "registro");
     updateStore((store) => {
-      changesFor(store, number).businesses.push({
+      const changes = changesFor(store, number);
+      if (!findPerson(docType, number)) changes.issueDate = input.identity.issueDate;
+      changes.businesses.push({
         folio,
         name: input.businessName,
         formal: input.formal,
