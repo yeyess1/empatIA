@@ -1,11 +1,13 @@
 """Etiquetas en español de los catálogos internos (un solo lugar para toda la API)."""
 
-from app.services.batches import SUPPORT_TYPE_LABELS
+from app.services.delivery_rules import SUPPORT_TYPE_LABELS
 
 __all__ = [
     "SUPPORT_TYPE_LABELS", "DELIVERY_STATUS_LABELS", "REQUEST_STATUS_LABELS", "REPORT_STATUS_LABELS",
     "REPORT_KIND_LABELS", "TRADE_LABELS", "MODALITY_LABELS", "FORMALITY_LABELS", "LOSS_LABELS",
-    "LOSS_RANGE_LABELS", "DOC_TYPE_LABELS", "ORIGIN_LABELS", "label",
+    "LOSS_RANGE_LABELS", "DOC_TYPE_LABELS", "ORIGIN_LABELS", "DELIVERY_STATUS_ENTITY_LABELS",
+    "LEGAL_BASIS_LABELS", "ZONE_LABELS", "BENEFICIARY_KIND_LABELS", "ENTITY_KIND_LABELS",
+    "DUPLICATE_DECISION_LABELS", "TRANSFER_MEDIUM_LABELS", "label",
 ]
 
 # Lo que ve el ciudadano en «Mis apoyos» (Vista 1.2).
@@ -87,6 +89,51 @@ ORIGIN_LABELS = {
     "form": "Formulario",
     "chat": "Chat",
     "field_agent": "Gestor en campo",
+}
+
+# Lo que ve la entidad en su lista de entregas (Vista 2.6 y 2.7).
+DELIVERY_STATUS_ENTITY_LABELS = {
+    "active": "Registrada",
+    "confirmed": "Confirmada por el beneficiario",
+    "disputed": "En disputa",
+    "cancelled": "Cancelada",
+}
+
+LEGAL_BASIS_LABELS = {
+    "public": "Entidad pública · Función legal",
+    "A": "Ruta A · Encargada por convenio",
+    "B": "Ruta B · Autorización del titular",
+}
+
+ZONE_LABELS = {
+    "urban": "Urbana",
+    "rural": "Rural",
+}
+
+BENEFICIARY_KIND_LABELS = {
+    "natural_person": "Persona natural",
+    "public_entity": "Entidad pública",
+    "organization": "Organización",
+}
+
+ENTITY_KIND_LABELS = {
+    "public": "Entidad pública",
+    "foundation": "Fundación",
+    "company": "Empresa",
+    "control_body": "Ente de control",
+    "platform": "Plataforma",
+}
+
+DUPLICATE_DECISION_LABELS = {
+    "pending": "Sin resolver",
+    "cancelled": "Cancelada (duplicado evitado)",
+    "registered_justified": "Registrada con justificación",
+}
+
+TRANSFER_MEDIUM_LABELS = {
+    "bank": "Banco",
+    "digital_wallet": "Billetera digital",
+    "money_order": "Giro",
 }
 
 

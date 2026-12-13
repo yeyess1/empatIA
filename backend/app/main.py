@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import batches, citizen, registration
+from app.api import batches, citizen, deliveries, my_entity, registration
 from app.core.config import settings
 from app.db.session import engine
 from app.schemas.health import HealthOut
@@ -23,6 +23,9 @@ app.add_middleware(
 app.include_router(batches.router)
 app.include_router(citizen.router)
 app.include_router(registration.router)
+app.include_router(my_entity.router)
+app.include_router(deliveries.router)
+app.include_router(deliveries.alerts_router)
 
 
 @app.get(

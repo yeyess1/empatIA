@@ -567,6 +567,376 @@
         }
       }
     },
+    "/api/v1/mi-entidad": {
+      "get": {
+        "tags": [
+          "mi entidad"
+        ],
+        "summary": "Encabezado de la entidad, convenio y programas abiertos",
+        "operationId": "get_my_entity_api_v1_mi_entidad_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyEntityOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/mi-entidad/resumen": {
+      "get": {
+        "tags": [
+          "mi entidad"
+        ],
+        "summary": "Cifras de «Inicio de la entidad»",
+        "operationId": "get_summary_api_v1_mi_entidad_resumen_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitySummaryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/entregas": {
+      "post": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Registrar una entrega (revisa duplicados antes de guardar)",
+        "operationId": "create_delivery_api_v1_entregas_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "No encontrado en su entidad"
+          },
+          "409": {
+            "description": "La persona ya recibió este tipo de apoyo: no se creó la entrega. También si la alerta enviada ya fue resuelta (detail).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateAlertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos no válidos (detail en español)"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Entregas de la entidad (documento enmascarado)",
+        "operationId": "list_deliveries_api_v1_entregas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "program_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Program Id"
+            }
+          },
+          {
+            "name": "support_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "transfer",
+                    "working_capital",
+                    "rent",
+                    "repair",
+                    "credit",
+                    "humanitarian_kit",
+                    "tax_relief"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Support Type"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "confirmed",
+                    "disputed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "No encontrado en su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/entregas/{folio}": {
+      "get": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Detalle de una entrega (queda en el log de visualizaciones)",
+        "operationId": "get_delivery_api_v1_entregas__folio__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "folio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Folio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "No encontrado en su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alertas-duplicado/{alert_id}/cancelar": {
+      "post": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "«Cancelar» una alerta de duplicado: no se registra y cuenta como duplicado evitado",
+        "operationId": "cancel_alert_api_v1_alertas_duplicado__alert_id__cancelar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertDecisionOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o entidad no habilitada"
+          },
+          "404": {
+            "description": "No encontrado en su entidad"
+          },
+          "409": {
+            "description": "La alerta ya fue resuelta"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -598,6 +968,129 @@
   },
   "components": {
     "schemas": {
+      "AgreementOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "examples": [
+              "045-2026"
+            ]
+          },
+          "public_entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Public Entity Id"
+          },
+          "public_entity_name": {
+            "type": "string",
+            "title": "Public Entity Name",
+            "examples": [
+              "Alcaldía de Pereira"
+            ]
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid To"
+          },
+          "days_to_expire": {
+            "type": "integer",
+            "title": "Days To Expire",
+            "description": "Días que faltan para que venza (negativo si ya venció)"
+          },
+          "scope_municipalities": {
+            "items": {
+              "$ref": "#/components/schemas/MunicipalityRef"
+            },
+            "type": "array",
+            "title": "Scope Municipalities"
+          },
+          "scope_support_types": {
+            "items": {
+              "$ref": "#/components/schemas/LabeledCode"
+            },
+            "type": "array",
+            "title": "Scope Support Types"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "public_entity_id",
+          "public_entity_name",
+          "valid_from",
+          "valid_to",
+          "days_to_expire",
+          "scope_municipalities",
+          "scope_support_types"
+        ],
+        "title": "AgreementOut"
+      },
+      "AlertDecisionOut": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alert Id"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "cancelled",
+              "registered_justified"
+            ],
+            "title": "Decision"
+          },
+          "decision_label": {
+            "type": "string",
+            "title": "Decision Label",
+            "examples": [
+              "Cancelada (duplicado evitado)"
+            ]
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "No se creó el registro. Sumamos un duplicado evitado."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "decision",
+          "decision_label",
+          "decided_at",
+          "message"
+        ],
+        "title": "AlertDecisionOut"
+      },
       "BatchConfirmIn": {
         "properties": {
           "decisions": {
@@ -1766,30 +2259,6 @@
         ],
         "title": "ComunaRef"
       },
-      "ConsentIn": {
-        "properties": {
-          "accepted": {
-            "type": "boolean",
-            "title": "Accepted",
-            "description": "Debe ser true: autorización de tratamiento de datos"
-          },
-          "version": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Version",
-            "examples": [
-              "registro-v1"
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "accepted",
-          "version"
-        ],
-        "title": "ConsentIn"
-      },
       "ConsultaIn": {
         "properties": {
           "doc_type": {
@@ -1904,6 +2373,739 @@
           "citizen_token"
         ],
         "title": "ConsultaOut"
+      },
+      "DeliveryCreateIn": {
+        "properties": {
+          "program_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Program Id"
+          },
+          "beneficiary_kind": {
+            "type": "string",
+            "enum": [
+              "natural_person",
+              "public_entity",
+              "organization"
+            ],
+            "title": "Beneficiary Kind",
+            "default": "natural_person"
+          },
+          "doc_type": {
+            "type": "string",
+            "enum": [
+              "CC",
+              "CE",
+              "PPT",
+              "PEP"
+            ],
+            "title": "Doc Type",
+            "default": "CC"
+          },
+          "doc_number": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Doc Number",
+            "examples": [
+              "1088000101"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "working_capital",
+              "rent",
+              "repair",
+              "credit",
+              "humanitarian_kit",
+              "tax_relief"
+            ],
+            "title": "Support Type"
+          },
+          "amount_cop": {
+            "type": "integer",
+            "title": "Amount Cop",
+            "examples": [
+              800000
+            ]
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered At"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details",
+            "description": "Campos por tipo de apoyo. transfer: medium (bank|digital_wallet|money_order), transaction_number · working_capital: intended_use · rent: monthly_amount_cop, months · repair: repaired_item, materials? · credit: interest_rate, term_months, financial_institution · humanitarian_kit: contents · tax_relief: tax, period",
+            "examples": [
+              {
+                "medium": "digital_wallet",
+                "transaction_number": "NQ-88412093"
+              }
+            ]
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{5}$",
+            "title": "Municipality Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "zone": {
+            "type": "string",
+            "enum": [
+              "urban",
+              "rural"
+            ],
+            "title": "Zone"
+          },
+          "comuna_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Comuna Id"
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood",
+            "examples": [
+              "Lago Uribe"
+            ]
+          },
+          "receipt_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Code",
+            "examples": [
+              "RC-2026-1187"
+            ]
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__deliveries__ConsentIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Obligatorio solo en Ruta B"
+          },
+          "duplicate_resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateResolutionIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Para «Registrar de todas formas» tras una alerta de duplicado (409)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_id",
+          "doc_number",
+          "support_type",
+          "amount_cop",
+          "delivered_at",
+          "municipality_code",
+          "zone",
+          "comuna_id"
+        ],
+        "title": "DeliveryCreateIn"
+      },
+      "DeliveryListItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "ENT-2026-005013"
+            ]
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "program_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Program Id"
+          },
+          "program_name": {
+            "type": "string",
+            "title": "Program Name"
+          },
+          "support_type": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "working_capital",
+              "rent",
+              "repair",
+              "credit",
+              "humanitarian_kit",
+              "tax_relief"
+            ],
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label"
+          },
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop"
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered At"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "comuna_name": {
+            "type": "string",
+            "title": "Comuna Name"
+          },
+          "legal_basis": {
+            "type": "string",
+            "enum": [
+              "public",
+              "A",
+              "B"
+            ],
+            "title": "Legal Basis"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "confirmed",
+              "disputed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "from_batch": {
+            "type": "boolean",
+            "title": "From Batch",
+            "description": "Vino de una carga masiva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "folio",
+          "document_masked",
+          "program_id",
+          "program_name",
+          "support_type",
+          "support_type_label",
+          "amount_cop",
+          "delivered_at",
+          "municipality_name",
+          "comuna_name",
+          "legal_basis",
+          "status",
+          "status_label",
+          "from_batch"
+        ],
+        "title": "DeliveryListItem"
+      },
+      "DeliveryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "folio": {
+            "type": "string",
+            "title": "Folio",
+            "examples": [
+              "ENT-2026-005013"
+            ]
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "beneficiary_kind": {
+            "type": "string",
+            "title": "Beneficiary Kind"
+          },
+          "beneficiary_kind_label": {
+            "type": "string",
+            "title": "Beneficiary Kind Label",
+            "examples": [
+              "Persona natural"
+            ]
+          },
+          "program_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Program Id"
+          },
+          "program_name": {
+            "type": "string",
+            "title": "Program Name"
+          },
+          "support_type": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "working_capital",
+              "rent",
+              "repair",
+              "credit",
+              "humanitarian_kit",
+              "tax_relief"
+            ],
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Kit humanitario"
+            ]
+          },
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop"
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivered At"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name",
+            "examples": [
+              "Risaralda"
+            ]
+          },
+          "municipality_code": {
+            "type": "string",
+            "title": "Municipality Code"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "zone": {
+            "type": "string",
+            "title": "Zone"
+          },
+          "zone_label": {
+            "type": "string",
+            "title": "Zone Label",
+            "examples": [
+              "Urbana"
+            ]
+          },
+          "comuna_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Comuna Id"
+          },
+          "comuna_name": {
+            "type": "string",
+            "title": "Comuna Name",
+            "examples": [
+              "Centro"
+            ]
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
+          "receipt_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Code"
+          },
+          "legal_basis": {
+            "type": "string",
+            "enum": [
+              "public",
+              "A",
+              "B"
+            ],
+            "title": "Legal Basis"
+          },
+          "legal_basis_label": {
+            "type": "string",
+            "title": "Legal Basis Label",
+            "examples": [
+              "Ruta A · Encargada por convenio"
+            ]
+          },
+          "legal_header": {
+            "type": "string",
+            "title": "Legal Header",
+            "examples": [
+              "Fundación Ejemplo · Encargada de la Alcaldía de Pereira · Convenio N.° 045-2026 · Vigente hasta 31/03/2027"
+            ]
+          },
+          "agreement_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement Number",
+            "examples": [
+              "045-2026"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "confirmed",
+              "disputed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Registrada"
+            ]
+          },
+          "duplicate_justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Justification",
+            "description": "Si se registró pese a una alerta de duplicado, la justificación"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "folio",
+          "document_masked",
+          "beneficiary_kind",
+          "beneficiary_kind_label",
+          "program_id",
+          "program_name",
+          "support_type",
+          "support_type_label",
+          "amount_cop",
+          "delivered_at",
+          "details",
+          "department_name",
+          "municipality_code",
+          "municipality_name",
+          "zone",
+          "zone_label",
+          "comuna_id",
+          "comuna_name",
+          "neighborhood",
+          "receipt_code",
+          "legal_basis",
+          "legal_basis_label",
+          "legal_header",
+          "status",
+          "status_label",
+          "created_at"
+        ],
+        "title": "DeliveryOut"
+      },
+      "DeliveryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "DeliveryPage"
+      },
+      "DuplicateAlertOut": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alert Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Esta persona ya recibió este tipo de apoyo."
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "working_capital",
+              "rent",
+              "repair",
+              "credit",
+              "humanitarian_kit",
+              "tax_relief"
+            ],
+            "title": "Support Type"
+          },
+          "support_type_label": {
+            "type": "string",
+            "title": "Support Type Label",
+            "examples": [
+              "Transferencia"
+            ]
+          },
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0101"
+            ]
+          },
+          "options": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "cancel",
+                "register"
+              ]
+            },
+            "type": "array",
+            "title": "Options",
+            "examples": [
+              [
+                "cancel",
+                "register"
+              ]
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "message",
+          "support_type",
+          "support_type_label",
+          "document_masked",
+          "options"
+        ],
+        "title": "DuplicateAlertOut",
+        "description": "Respuesta 409: hay una entrega previa del mismo tipo. No revela folio, entidad ni monto previos."
+      },
+      "DuplicateResolutionIn": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Alert Id"
+          },
+          "action": {
+            "type": "string",
+            "const": "register",
+            "title": "Action"
+          },
+          "justification": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Justification",
+            "examples": [
+              "Segundo desembolso aprobado por comité del 30/10/2026"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "action",
+          "justification"
+        ],
+        "title": "DuplicateResolutionIn"
+      },
+      "EntitySummaryOut": {
+        "properties": {
+          "deliveries": {
+            "type": "integer",
+            "title": "Deliveries",
+            "description": "Entregas registradas (sin contar canceladas)"
+          },
+          "total_amount_cop": {
+            "type": "integer",
+            "title": "Total Amount Cop"
+          },
+          "active_programs": {
+            "type": "integer",
+            "title": "Active Programs"
+          },
+          "duplicates_avoided": {
+            "type": "integer",
+            "title": "Duplicates Avoided",
+            "description": "Alertas de duplicado canceladas por la entidad"
+          },
+          "pending_duplicate_alerts": {
+            "type": "integer",
+            "title": "Pending Duplicate Alerts"
+          },
+          "open_disputes": {
+            "type": "integer",
+            "title": "Open Disputes",
+            "description": "Disputas «No lo recibí» abiertas sobre sus entregas"
+          },
+          "pending_requests": {
+            "type": "integer",
+            "title": "Pending Requests",
+            "description": "Solicitudes ciudadanas a sus programas por revisar"
+          },
+          "agreement_days_to_expire": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement Days To Expire",
+            "description": "Solo Ruta A"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deliveries",
+          "total_amount_cop",
+          "active_programs",
+          "duplicates_avoided",
+          "pending_duplicate_alerts",
+          "open_disputes",
+          "pending_requests"
+        ],
+        "title": "EntitySummaryOut",
+        "description": "Cifras de «Inicio de la entidad» (Vista 2.3)."
       },
       "HTTPValidationError": {
         "properties": {
@@ -2043,6 +3245,30 @@
         ],
         "title": "ImpactIn"
       },
+      "LabeledCode": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "transfer"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Transferencia"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label"
+        ],
+        "title": "LabeledCode"
+      },
       "LocationIn": {
         "properties": {
           "municipality_code": {
@@ -2108,6 +3334,135 @@
         ],
         "title": "MunicipalityOut"
       },
+      "MunicipalityRef": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Pereira"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "MunicipalityRef"
+      },
+      "MyEntityOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Fundación Ejemplo"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "examples": [
+              "foundation"
+            ]
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label",
+            "examples": [
+              "Fundación"
+            ]
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis",
+            "description": "Base legal con la que registra entregas (None = no habilitada)"
+          },
+          "legal_basis_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis Label",
+            "examples": [
+              "Ruta A · Encargada por convenio"
+            ]
+          },
+          "header": {
+            "type": "string",
+            "title": "Header",
+            "description": "Encabezado automático listo para mostrar",
+            "examples": [
+              "Fundación Ejemplo · Encargada de la Alcaldía de Pereira · Convenio N.° 045-2026 · Vigente hasta 31/03/2027"
+            ]
+          },
+          "requires_consent": {
+            "type": "boolean",
+            "title": "Requires Consent",
+            "description": "Ruta B: el formulario debe pedir la autorización del titular"
+          },
+          "agreement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgreementOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Solo Ruta A: convenio vigente"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramOut"
+            },
+            "type": "array",
+            "title": "Programs",
+            "description": "Programas abiertos de la entidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "kind_label",
+          "legal_basis",
+          "header",
+          "requires_consent",
+          "programs"
+        ],
+        "title": "MyEntityOut"
+      },
       "NamedRef": {
         "properties": {
           "code": {
@@ -2131,6 +3486,109 @@
           "name"
         ],
         "title": "NamedRef"
+      },
+      "ProgramOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Fundación Ejemplo – Transferencia solidaria Pereira"
+            ]
+          },
+          "support_types": {
+            "items": {
+              "$ref": "#/components/schemas/LabeledCode"
+            },
+            "type": "array",
+            "title": "Support Types"
+          },
+          "municipalities": {
+            "items": {
+              "$ref": "#/components/schemas/MunicipalityRef"
+            },
+            "type": "array",
+            "title": "Municipalities"
+          },
+          "comuna_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna Ids",
+            "description": "NULL = todas las comunas de los municipios"
+          },
+          "amount_per_person_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Per Person Cop",
+            "examples": [
+              500000
+            ]
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slots"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "support_types",
+          "municipalities"
+        ],
+        "title": "ProgramOut"
       },
       "RegistrationCertificate": {
         "properties": {
@@ -2223,7 +3681,7 @@
             "$ref": "#/components/schemas/ImpactIn"
           },
           "consent": {
-            "$ref": "#/components/schemas/ConsentIn"
+            "$ref": "#/components/schemas/app__schemas__registration__ConsentIn"
           }
         },
         "type": "object",
@@ -2396,12 +3854,93 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "app__schemas__deliveries__ConsentIn": {
+        "properties": {
+          "medium": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Medium",
+            "examples": [
+              "Formato físico firmado"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Fecha en que el titular autorizó"
+          },
+          "support_code": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Support Code",
+            "examples": [
+              "AUT-2026-0153"
+            ]
+          },
+          "collected_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected By",
+            "examples": [
+              "Gestor de campo"
+            ]
+          },
+          "custody_declared": {
+            "type": "boolean",
+            "title": "Custody Declared",
+            "description": "Declara que la entidad custodia el soporte de la autorización"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medium",
+          "date",
+          "support_code",
+          "custody_declared"
+        ],
+        "title": "ConsentIn",
+        "description": "Evidencia de la autorización del titular (solo Ruta B)."
+      },
+      "app__schemas__registration__ConsentIn": {
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted",
+            "description": "Debe ser true: autorización de tratamiento de datos"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version",
+            "examples": [
+              "registro-v1"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "version"
+        ],
+        "title": "ConsentIn"
       }
     },
     "securitySchemes": {
       "HTTPBearer": {
         "type": "http",
-        "description": "citizen_token de POST /api/v1/consulta (15 min)",
+        "description": "Access token de Supabase Auth",
         "scheme": "bearer"
       }
     }

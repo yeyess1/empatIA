@@ -25,7 +25,7 @@ import unicodedata
 import uuid
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from typing import Any
 
 from sqlalchemy import func, insert, select
@@ -37,13 +37,15 @@ from app.models import (
     Agreement, AppUser, AuditLog, Batch, Comuna, Delivery, DuplicateAlert, Entity, Municipality,
     Person, Program,
 )
-from app.models.entities import PRIVATE_KINDS
+from app.services.delivery_rules import (
+    NO_AGREEMENT_MESSAGE, SUPPORT_TYPE_LABELS, amount_errors, consent_errors,
+    delivery_date_errors, document_number_errors, find_covering_agreement, legal_basis_for, program_errors,
+    support_type_label, today_colombia,
+)
 from app.services.duplicates import find_previous_deliveries
 
 MAX_ROWS = 5000
 MAX_BYTES = 4 * 1024 * 1024  # límite de cuerpo de Vercel (~4,5 MB)
-EARTHQUAKE_DATE = date(2026, 8, 10)
-COLOMBIA_TZ = timezone(timedelta(hours=-5))
 FIRST_DATA_ROW = 2  # la fila 1 es el encabezado: la numeración coincide con Excel
 
 # Columnas canónicas (nombre interno → etiqueta para el usuario).
@@ -99,15 +101,6 @@ HEADER_SYNONYMS: dict[str, tuple[str, ...]] = {
                              "soporte autorizacion", "codigo autorizacion", "codigo consentimiento"),
 }
 
-SUPPORT_TYPE_LABELS = {
-    "transfer": "Transferencia",
-    "working_capital": "Capital de trabajo",
-    "rent": "Arriendo",
-    "repair": "Reparación",
-    "credit": "Crédito",
-    "humanitarian_kit": "Kit humanitario",
-    "tax_relief": "Alivio tributario",
-}
 _SUPPORT_ALIASES = {
     "transferencia": "transfer", "transferencia monetaria": "transfer", "transfer": "transfer",
     "capital de trabajo": "working_capital", "capital trabajo": "working_capital",
@@ -175,10 +168,6 @@ def normalize_text(value: str | None) -> str:
     return " ".join(re.sub(r"[^0-9a-z]+", " ", text).split())
 
 
-def today_colombia() -> date:
-    return datetime.now(COLOMBIA_TZ).date()
-
-
 def parse_date(value: str) -> date | None:
     raw = (value or "").strip().split(" ")[0].split("T")[0]
     for fmt in _DATE_FORMATS:
@@ -196,10 +185,6 @@ def parse_amount(value: str) -> int | None:
     if re.fullmatch(r"\d{1,3}([.,]\d{3})+", raw):
         raw = re.sub(r"[.,]", "", raw)
     return int(raw) if re.fullmatch(r"\d+", raw) else None
-
-
-def support_type_label(code: str | None) -> str:
-    return SUPPORT_TYPE_LABELS.get(code or "", code or "")
 
 
 def _safe_last4(raw: str) -> str | None:
@@ -323,11 +308,10 @@ def resolve_mapping(
 
 
 def _legal_basis(entity: Entity) -> str:
-    if entity.kind == "public":
-        return "public"
-    if entity.kind in PRIVATE_KINDS and entity.legal_route in ("A", "B"):
-        return entity.legal_route
-    raise BatchError(403, "Su entidad no está habilitada para registrar entregas.")
+    basis = legal_basis_for(entity)
+    if basis is None:
+        raise BatchError(403, "Su entidad no está habilitada para registrar entregas.")
+    return basis
 
 
 class _Catalogs:
@@ -371,12 +355,7 @@ class _Catalogs:
         return None
 
     def agreement(self, municipality_code: str, support_type: str, on: date) -> Agreement | None:
-        for a in self.agreements:
-            if (municipality_code in (a.scope_municipalities or [])
-                    and support_type in (a.scope_support_types or [])
-                    and a.valid_from <= on <= a.valid_to):
-                return a
-        return None
+        return find_covering_agreement(self.agreements, municipality_code, support_type, on)
 
 
 def _validate_document(doc_type_raw: str, number_raw: str, row: dict[str, Any]) -> list[str]:
@@ -388,21 +367,9 @@ def _validate_document(doc_type_raw: str, number_raw: str, row: dict[str, Any]) 
     row["doc_type"] = doc_type
     row["last4"] = _safe_last4(number_raw)
     raw = number_raw.strip()
-    if not raw:
-        return errors + ["Falta el número de documento."]
-    if re.search(r"\d[eE][+-]?\d", raw):
-        return errors + ["El documento está en notación científica (p. ej. 1,08E+09). "
-                         "Guarde la columna como texto en Excel."]
-    if doc_type == "CC":
-        if not re.fullmatch(r"[\d.\s-]+", raw):
-            return errors + ["La cédula solo debe tener números."]
-        digits = re.sub(r"\D", "", raw)
-        if not 5 <= len(digits) <= 10:
-            return errors + ["La cédula debe tener entre 5 y 10 dígitos."]
-    else:
-        clean = re.sub(r"[^0-9A-Za-z]", "", raw)
-        if not 4 <= len(clean) <= 15:
-            return errors + [f"El documento {doc_type} debe tener entre 4 y 15 letras o números."]
+    number_errors = document_number_errors(doc_type, raw)
+    if number_errors:
+        return errors + number_errors
     if errors:
         return errors
     row["person_key"] = crypto.person_key(doc_type, raw)
@@ -456,17 +423,16 @@ def validate_rows(
         amount = parse_amount(amount_raw)
         if amount is None:
             errors.append(f"Valor «{amount_raw}» no válido. Escriba pesos sin decimales, p. ej. 1.000.000.")
-        elif amount <= 0:
-            errors.append("El valor debe ser mayor que cero.")
+        else:
+            errors += amount_errors(amount)
         row["amount_cop"] = amount
 
         delivered_raw = get(values, "fecha_entrega")
         delivered = parse_date(delivered_raw)
         if delivered is None:
             errors.append(f"Fecha de entrega «{delivered_raw}» no válida. Use DD/MM/AAAA.")
-        elif not EARTHQUAKE_DATE <= delivered <= today:
-            errors.append(f"La fecha de entrega debe estar entre el 10/08/2026 (sismo) y hoy "
-                          f"({today.strftime('%d/%m/%Y')}).")
+        else:
+            errors += delivery_date_errors(delivered, today)
         row["delivered_at"] = delivered.isoformat() if delivered else None
 
         muni_raw = get(values, "municipio")
@@ -498,31 +464,20 @@ def validate_rows(
                           else "Falta el programa: elíjalo al cargar el archivo o agregue la columna.")
         else:
             row["program_id"] = str(row_program.id)
-            if support_type and row_program.support_types and support_type not in row_program.support_types:
-                errors.append(f"El programa «{row_program.name}» no entrega {support_type_label(support_type).lower()}.")
-            if muni and row_program.municipalities and muni not in row_program.municipalities:
-                errors.append(f"El programa «{row_program.name}» no cubre el municipio "
-                              f"{cat.municipalities[muni].name}.")
+            errors += program_errors(row_program, support_type, muni,
+                                     cat.municipalities[muni].name if muni else None)
 
         if legal_basis == "A" and muni and support_type and delivered:
             agreement = cat.agreement(muni, support_type, delivered)
             if agreement is None:
-                errors.append("No hay un convenio activo que cubra este municipio, este tipo de apoyo "
-                              "y esta fecha de entrega.")
+                errors.append(NO_AGREEMENT_MESSAGE)
             else:
                 row["agreement_id"] = str(agreement.id)
         if legal_basis == "B":
             medium, code = get(values, "consent_medium"), get(values, "consent_support_code")
             consent_raw = get(values, "consent_date")
             consent = parse_date(consent_raw) if consent_raw else None
-            if not medium:
-                errors.append("Falta el medio de la autorización (Ruta B).")
-            if not code:
-                errors.append("Falta el código del soporte de autorización (Ruta B).")
-            if consent is None:
-                errors.append("Falta la fecha de la autorización o no es válida (Ruta B).")
-            elif consent > today or (delivered and consent > delivered):
-                errors.append("La autorización debe ser anterior o igual a la fecha de entrega.")
+            errors += consent_errors(medium, code, consent, delivered, today)
             row.update(consent_medium=medium or None, consent_support_code=code or None,
                        consent_date=consent.isoformat() if consent else None)
 
