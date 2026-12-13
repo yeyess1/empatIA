@@ -1,0 +1,44 @@
+// Contrato que usan las vistas. Hay dos implementaciones: mock (demo) y api (FastAPI).
+// Las vistas solo conocen esta interfaz; cambiar de fuente es cambiar NEXT_PUBLIC_DATA_SOURCE.
+
+import type {
+  Certificate,
+  CitizenSession,
+  CitizenSpace,
+  IdentityInput,
+  RegistrationInput,
+  ReportInput,
+  RequestInput,
+} from "@/types";
+import type {
+  BatchPreview,
+  BatchResult,
+  DemoRole,
+  DuplicateDecision,
+  EntityHome,
+  EntitySession,
+} from "@/types/entity";
+
+export interface ConsultResult {
+  session: CitizenSession;
+  space: CitizenSpace;
+}
+
+export interface Repository {
+  // Comerciante (Módulo 1)
+  /** null = «No encontramos apoyos registrados con esos datos» (mismo mensaje exista o no la cédula). */
+  consult(input: IdentityInput): Promise<ConsultResult | null>;
+  getSpace(token: string): Promise<CitizenSpace>;
+  disputeDelivery(token: string, deliveryFolio: string): Promise<Certificate>;
+  register(input: RegistrationInput): Promise<{ certificate: Certificate; session: CitizenSession }>;
+  submitRequest(input: RequestInput): Promise<Certificate>;
+  createReport(input: ReportInput): Promise<Certificate>;
+  getCertificate(folio: string): Promise<Certificate | null>;
+
+  // Entidad (Módulo 2)
+  entityLogin(email: string, password: string): Promise<EntitySession | null>;
+  entityDemoLogin(role: DemoRole): Promise<EntitySession>;
+  getEntityHome(): Promise<EntityHome>;
+  previewBatch(file: { name: string; headers?: string[] }): Promise<BatchPreview>;
+  confirmBatch(batchId: string, decisions: DuplicateDecision[]): Promise<BatchResult>;
+}
