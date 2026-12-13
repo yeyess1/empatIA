@@ -40,3 +40,6 @@ class ChatTurnOut(BaseModel):
     estado: str = Field(..., description="Estado firmado; reenviarlo tal cual en el siguiente turno")
     esperando: str | None = None
     traza: list[str] = Field(default_factory=list, description="Pasos del agente (para «Ver conversación del chat»)")
+    conversacion_id: str | None = Field(
+        None, description="Id de la conversación; enviarlo como chat_conversation_id en POST /solicitudes",
+        examples=["7d1c2a9e-4b1f-4c3a-9a51-2f0e8b6d3c10"])

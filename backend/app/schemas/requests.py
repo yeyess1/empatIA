@@ -135,6 +135,8 @@ class RequestSubmit(BaseModel):
     phone: str = Field(min_length=7, max_length=20, description="Celular para avisos (va a la bóveda cifrada)",
                        examples=["3104567890"])
     consent: ConsentIn
+    chat_conversation_id: uuid.UUID | None = Field(
+        None, description="`conversacion_id` del chat, si la solicitud se armó conversando (traza en la ficha)")
 
 
 class Seal(BaseModel):

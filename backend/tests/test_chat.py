@@ -6,15 +6,20 @@ from fastapi.testclient import TestClient
 from app.core.config import settings
 from app.main import app
 from app.services.chat import estado as firma
+from app.services.chat import traza
 from app.services.chat.privacidad import redactar
 
 client = TestClient(app)
+
+
+GUARDAR_REAL = traza.guardar
 
 
 @pytest.fixture(autouse=True)
 def sin_modelo(monkeypatch):
     monkeypatch.setattr(settings, "CHAT_LLM_ENABLED", False)
     monkeypatch.setattr(settings, "HMAC_SECRET", "test_hmac_secret")
+    monkeypatch.setattr(traza, "guardar", lambda *a, **k: None)  # sin escribir en la BD real
 
 
 def turnos(modo, pasos, contexto=None):
@@ -206,3 +211,58 @@ def test_pregunta_sobre_programas_la_responde_el_modelo_y_ofrece_pedir(con_model
     assert "cubre" in llamadas[0]["system"] or "todo el municipio" in llamadas[0]["system"]
     out = turnos("pedir", [None, "¿cuánto me dan?", {"valor": "fn:seguir"}])
     assert out["esperando"] == "ya_registrado"
+
+
+# --- Traza persistida (chat_trace) y ficha del caso, en una transacción que se revierte ---------
+
+
+def test_traza_por_turno_y_visible_en_la_ficha(monkeypatch):
+    import uuid
+
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.api.deps import get_current_user, get_db
+    from app.db import session as db_session
+    from app.models import AppUser, ChatTrace, Program, Request
+    from app.schemas.requests import RequestSubmit
+
+    conn = db_session.engine.connect()
+    trans = conn.begin()
+    db = Session(bind=conn, autoflush=False, join_transaction_mode="create_savepoint")
+    try:
+        monkeypatch.setattr(traza, "guardar", GUARDAR_REAL)
+        monkeypatch.setattr(db_session, "SessionLocal",
+                            lambda: Session(bind=conn, join_transaction_mode="create_savepoint"))
+        out = turnos("pedir", [None, {"valor": "no"}, "vendía jugos, mi cédula es 1088000202"])
+        cid = out["conversacion_id"]
+        filas = db.scalars(select(ChatTrace).where(ChatTrace.conversation_id == uuid.UUID(cid))
+                           .order_by(ChatTrace.turn)).all()
+        assert [f.turn for f in filas] == [1, 2, 3]
+        assert filas[1].user_text == "[botón] No, todavía no" and filas[1].node == "narrar"
+        assert "1088000202" not in filas[2].user_text and "[NÚMERO]" in filas[2].user_text
+        assert filas[2].events and filas[2].model is None and filas[2].latency_ms >= 0
+
+        # La solicitud enviada desde el chat guarda el id; la ficha muestra la traza.
+        assert RequestSubmit.model_validate({"draft_id": str(uuid.uuid4()), "phone": "3112223344",
+                                             "consent": {"accepted": True, "version": "v1"},
+                                             "chat_conversation_id": cid}).chat_conversation_id
+        req, entity_id = db.execute(select(Request, Program.entity_id).join(Program, Program.id == Request.program_id)
+                                    .limit(1)).first()
+        user = db.scalars(select(AppUser).where(AppUser.entity_id == entity_id,
+                                                AppUser.role.in_(("entity_operator", "entity_admin")))).first()
+        if user is None:
+            pytest.skip("No hay operador para la entidad de la solicitud de ejemplo")
+        req.form_fields = {**(req.form_fields or {}), "chat_conversation_id": cid}
+        db.flush()
+        app.dependency_overrides[get_db] = lambda: db
+        app.dependency_overrides[get_current_user] = lambda: user
+        r = client.get(f"/api/v1/solicitudes/{req.folio}/ficha")
+        assert r.status_code == 200, r.text
+        trace = r.json()["chat_trace"]
+        assert [t["turn"] for t in trace] == [1, 2, 3] and trace[1]["user_text"] == "[botón] No, todavía no"
+    finally:
+        app.dependency_overrides.clear()
+        db.close()
+        trans.rollback()
+        conn.close()

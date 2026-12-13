@@ -3885,7 +3885,7 @@
               }
             ],
             "title": "Chat Trace",
-            "description": "Traza del chat (aún no disponible: siempre null)"
+            "description": "«Ver conversación del chat»: turnos en orden {turn, node, user_text (redactado), events, model, latency_ms, created_at}. null si la solicitud no vino del chat"
           },
           "checklist": {
             "items": {
@@ -4431,6 +4431,21 @@
             "type": "array",
             "title": "Traza",
             "description": "Pasos del agente (para «Ver conversación del chat»)"
+          },
+          "conversacion_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversacion Id",
+            "description": "Id de la conversación; enviarlo como chat_conversation_id en POST /solicitudes",
+            "examples": [
+              "7d1c2a9e-4b1f-4c3a-9a51-2f0e8b6d3c10"
+            ]
           }
         },
         "type": "object",
@@ -10151,6 +10166,19 @@
           },
           "consent": {
             "$ref": "#/components/schemas/app__schemas__registration__ConsentIn"
+          },
+          "chat_conversation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Conversation Id",
+            "description": "`conversacion_id` del chat, si la solicitud se armó conversando (traza en la ficha)"
           }
         },
         "type": "object",

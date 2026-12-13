@@ -100,7 +100,9 @@ class CaseFile(BaseModel):
     registration: CaseRegistration
     checks: list[CaseCheck]
     narrative: str | None = Field(None, examples=["Se me cayó el carrito de jugos en el sismo."])
-    chat_trace: list[dict] | None = Field(None, description="Traza del chat (aún no disponible: siempre null)")
+    chat_trace: list[dict] | None = Field(None, description=(
+        "«Ver conversación del chat»: turnos en orden {turn, node, user_text (redactado), events, model, latency_ms, "
+        "created_at}. null si la solicitud no vino del chat"))
     checklist: list[ChecklistItem]
     timeline: list[CaseTimelineEvent]
     reviews: list[CaseReview]
