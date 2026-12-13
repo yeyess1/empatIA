@@ -10,7 +10,7 @@ import { ReviewForm } from "./ReviewForm";
 /** Vista 2.5 · Ficha de la solicitud: datos, verificaciones, relato y formulario de decisión. */
 export function RequestCaseView({ folio }: { folio: string }) {
   return (
-    <CaseLoader section="Solicitudes" load={(repo) => repo.getRequestFile(folio)}>
+    <CaseLoader section="Solicitudes" back={{ href: "/entidades/solicitudes", label: "Volver a Solicitudes" }} load={(repo) => repo.getRequestFile(folio)}>
       {(file, reload) => <RequestFileBody file={file} onDecided={reload} />}
     </CaseLoader>
   );

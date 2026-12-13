@@ -3,27 +3,29 @@
 
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { formatDate, formatMillions, formatNumber, localIso } from "@/lib/format";
-import type { AttentionCase, DisputeFile, DuplicateFile, KpiDetail, RequestFile } from "@/types/entity";
+import type { AttentionCase, DisputeAlert, DuplicateFile, InboxRow, KpiDetail, RequestFile } from "@/types/entity";
 import { entityToken } from "./api-entity";
 import type { Repository } from "./repository";
 
 type CasesPart = Pick<
   Repository,
-  | "getKpiDetail" | "getAttentionCases" | "getRequestFile" | "reviewRequest" | "markDelivered"
+  | "getKpiDetail" | "getAttentionCases" | "getInbox" | "getAlerts" | "getRequestFile" | "reviewRequest" | "markDelivered"
   | "getDispute" | "answerDispute" | "getDuplicateAlert" | "cancelDuplicate"
 >;
 
 interface ApiInboxItem {
-  folio: string; document_masked: string; support_type_label: string;
-  comuna_name: string; channel_label: string; days_waiting: number;
+  folio: string; document_masked: string; support_type_label: string; program_name: string | null;
+  comuna_name: string; trade_label: string; channel_label: string; status: string; status_label: string; days_waiting: number;
 }
 interface ApiDispute {
   id: string; delivery_folio: string; document_masked: string; program_name: string; support_type_label: string;
   amount_cop: number | null; delivered_at: string; municipality_name: string; comuna_name: string;
   receipt_code: string | null; citizen_comment: string | null; status_label: string; due_at: string;
+  business_days_left: number; overdue: boolean;
 }
 interface ApiDuplicate { id: string; document_masked: string; support_type_label: string; message: string; created_at: string }
-interface ApiAlerts { disputes: ApiDispute[]; duplicate_alerts: ApiDuplicate[] }
+interface ApiNotice { program_name: string | null; count: number; message: string }
+interface ApiAlerts { disputes: ApiDispute[]; duplicate_alerts: ApiDuplicate[]; report_notices?: ApiNotice[] }
 interface ApiCaseFile {
   folio: string; document_masked: string; status: string; status_label: string; support_type_label: string;
   program_name: string | null; suggested_amount_cop: number | null; municipality_name: string; comuna_name: string;
@@ -37,8 +39,9 @@ interface ApiCaseFile {
 const waiting = (days: number) => (days === 0 ? "hoy" : days === 1 ? "hace 1 día" : `hace ${days} días`);
 const alerts = () => apiFetch<ApiAlerts>("/alertas", { token: entityToken() });
 
-function disputeFrom(d: ApiDispute): DisputeFile {
+function disputeFrom(d: ApiDispute): DisputeAlert {
   return {
+    businessDaysLeft: d.business_days_left, overdue: d.overdue,
     id: d.id, deliveryFolio: d.delivery_folio, doc: d.document_masked, programName: d.program_name,
     supportLabel: d.support_type_label, amount: d.amount_cop ?? undefined, deliveredAt: d.delivered_at,
     place: `${d.municipality_name} · ${d.comuna_name}`, receiptCode: d.receipt_code ?? undefined,
@@ -101,6 +104,29 @@ export const apiCasesRepository: CasesPart = {
       }));
     }
     return [];
+  },
+
+  async getInbox(filter) {
+    const page = await apiFetch<{ items: ApiInboxItem[]; total: number }>("/bandeja/solicitudes", {
+      token: entityToken(), query: { limit: "200", ...(filter === "all" ? {} : { estado: filter }) },
+    });
+    return {
+      total: page.total,
+      rows: page.items.map((r): InboxRow => ({
+        folio: r.folio, doc: r.document_masked, supportLabel: r.support_type_label, programName: r.program_name ?? undefined,
+        comuna: r.comuna_name, tradeLabel: r.trade_label, channelLabel: r.channel_label, status: r.status,
+        statusLabel: r.status_label, daysWaiting: r.days_waiting,
+      })),
+    };
+  },
+
+  async getAlerts() {
+    const a = await alerts();
+    return {
+      disputes: a.disputes.map(disputeFrom),
+      duplicates: a.duplicate_alerts.map(duplicateFrom),
+      reportNotices: (a.report_notices ?? []).map((n) => ({ programName: n.program_name ?? undefined, count: n.count, message: n.message })),
+    };
   },
 
   async getRequestFile(folio): Promise<RequestFile> {

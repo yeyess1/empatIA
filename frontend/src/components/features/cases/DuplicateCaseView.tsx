@@ -12,7 +12,7 @@ import { CaseLoader, CaseRow } from "./CaseLoader";
 /** Ficha de una alerta de posible duplicado: no revela folio, entidad ni monto de la entrega previa. */
 export function DuplicateCaseView({ id }: { id: string }) {
   return (
-    <CaseLoader section="Alertas" load={(repo) => repo.getDuplicateAlert(id)}>
+    <CaseLoader section="Alertas" back={{ href: "/entidades/alertas", label: "Volver a Alertas" }} load={(repo) => repo.getDuplicateAlert(id)}>
       {(alert) => <DuplicateBody alert={alert} />}
     </CaseLoader>
   );

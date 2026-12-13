@@ -95,6 +95,48 @@ export interface DuplicateFile {
   createdAt: string;
 }
 
+/** Filtro de la Bandeja de solicitudes (Vista 2.5). `all` = todas. */
+export type InboxFilter = "received" | "in_review" | "approved" | "all";
+
+/** Una fila de la Bandeja de solicitudes. */
+export interface InboxRow {
+  folio: string;
+  doc: string; // enmascarado
+  supportLabel: string;
+  programName?: string;
+  comuna: string;
+  tradeLabel: string;
+  channelLabel: string;
+  status: string; // received, in_review, approved…
+  statusLabel: string;
+  daysWaiting: number;
+}
+
+export interface InboxPage {
+  rows: InboxRow[];
+  total: number;
+}
+
+/** Disputa en la lista de Alertas: con los días hábiles que quedan del plazo de 5. */
+export interface DisputeAlert extends DisputeFile {
+  businessDaysLeft: number;
+  overdue: boolean;
+}
+
+/** Aviso sin texto: hay reportes en revisión sobre un programa de la entidad. */
+export interface ReportNotice {
+  programName?: string;
+  count: number;
+  message: string;
+}
+
+/** Vista 2.7 · Alertas de la entidad. */
+export interface EntityAlerts {
+  disputes: DisputeAlert[];
+  duplicates: DuplicateFile[];
+  reportNotices: ReportNotice[];
+}
+
 export interface EntityHome {
   deliveries: number;
   amount: number; // suma solo las entregas con valor

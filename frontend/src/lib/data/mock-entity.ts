@@ -1,19 +1,45 @@
 import { DEMO_FOLIOS, MOCK_ENTITY_HOME, MOCK_ENTITY_USERS, mockBatchPreview } from "@/lib/mocks";
 import { MOCK_DISPUTES, MOCK_DUPLICATES, MOCK_KPI_DETAIL, MOCK_REQUESTS, MOCK_REQUEST_TOTAL, mockRequestFile } from "@/lib/mock-cases";
 import { formatDate, nowIso } from "@/lib/format";
-import type { AttentionCase, EntityHome } from "@/types/entity";
+import type { AttentionCase, DisputeAlert, EntityHome, InboxRow } from "@/types/entity";
 import { delay } from "./mock-store";
 import type { Repository } from "./repository";
 
 type EntityPart = Pick<
   Repository,
   | "entityLogin" | "entityDemoLogin" | "getEntityHome" | "previewBatch" | "confirmBatch"
-  | "getKpiDetail" | "getAttentionCases" | "getRequestFile" | "reviewRequest" | "markDelivered"
+  | "getKpiDetail" | "getAttentionCases" | "getInbox" | "getAlerts" | "getRequestFile" | "reviewRequest" | "markDelivered"
   | "getDispute" | "answerDispute" | "getDuplicateAlert" | "cancelDuplicate"
 >;
 
 // Casos resueltos en esta pestaña del navegador: salen de las listas y bajan los contadores.
-const resolved = new Map<string, string>();
+// Las aprobadas de ejemplo arrancan decididas para poder «Marcar como entregada».
+const resolved = new Map<string, string>(
+  MOCK_REQUESTS.filter((r) => r.status === "approved").map((r) => [r.folio, "Aprobada"]),
+);
+
+/** Etiqueta de decisión de la demo → estado de la API. */
+const STATUS_OF: Record<string, { status: string; label: string }> = {
+  Aprobada: { status: "approved", label: "Aprobada" },
+  Rechazada: { status: "rejected", label: "No aprobada" },
+  "Información pendiente": { status: "info_pending", label: "Te pedimos información" },
+  Entregada: { status: "delivered", label: "Entregada" },
+};
+
+/** Días hábiles (lunes a viernes) entre hoy y el plazo; negativo si ya venció. */
+function businessDaysLeft(dueIso: string): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(`${dueIso.slice(0, 10)}T00:00:00`);
+  const sign = due >= today ? 1 : -1;
+  const [lo, hi] = sign === 1 ? [today, due] : [due, today];
+  let count = 0;
+  for (const d = new Date(lo); d < hi; ) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) count += 1;
+  }
+  return sign * count;
+}
 
 const waiting = (days: number) => (days === 0 ? "hoy" : days === 1 ? "hace 1 día" : `hace ${days} días`);
 
@@ -61,7 +87,7 @@ export const mockEntityRepository: EntityPart = {
     await delay();
     let cases: AttentionCase[] = [];
     if (kind === "solicitudes") {
-      cases = MOCK_REQUESTS.filter((r) => !resolved.has(r.folio)).map((r) => ({
+      cases = MOCK_REQUESTS.filter((r) => !r.status && !resolved.has(r.folio)).map((r) => ({
         id: r.folio, folio: r.folio, title: r.supportLabel, doc: r.doc,
         detail: `${r.comuna} · ${r.channelLabel} · ${waiting(r.daysWaiting)}`,
         href: `/entidades/solicitudes/${r.folio}`,
@@ -80,6 +106,34 @@ export const mockEntityRepository: EntityPart = {
       }));
     }
     return cases;
+  },
+
+  async getInbox(filter) {
+    await delay();
+    const rows = MOCK_REQUESTS.map((r): InboxRow => {
+      const decided = resolved.get(r.folio);
+      const state = decided ? STATUS_OF[decided] : r.status === "in_review" ? { status: "in_review", label: "En revisión" } : { status: "received", label: "Recibida" };
+      return {
+        folio: r.folio, doc: r.doc, supportLabel: r.supportLabel, programName: `Reactívate Pereira – ${r.supportLabel}`,
+        comuna: r.comuna, tradeLabel: r.business, channelLabel: r.channelLabel, status: state.status,
+        statusLabel: state.label, daysWaiting: r.daysWaiting,
+      };
+    })
+      .filter((r) => filter === "all" || r.status === filter)
+      .sort((a, b) => b.daysWaiting - a.daysWaiting);
+    return { rows, total: rows.length };
+  },
+
+  async getAlerts() {
+    await delay();
+    return {
+      disputes: MOCK_DISPUTES.filter((d) => !resolved.has(d.id)).map((d): DisputeAlert => {
+        const left = businessDaysLeft(d.dueAt);
+        return { ...d, businessDaysLeft: left, overdue: left < 0 };
+      }),
+      duplicates: MOCK_DUPLICATES.filter((d) => !resolved.has(d.id)),
+      reportNotices: [{ programName: "Mercados para comerciantes", count: 1, message: "Hay un reporte en revisión sobre tu programa." }],
+    };
   },
 
   async getRequestFile(folio) {

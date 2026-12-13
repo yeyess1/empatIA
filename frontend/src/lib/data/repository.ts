@@ -23,8 +23,11 @@ import type {
   DisputeFile,
   DuplicateDecision,
   DuplicateFile,
+  EntityAlerts,
   EntityHome,
   EntitySession,
+  InboxFilter,
+  InboxPage,
   KpiDetail,
   KpiKind,
   RequestFile,
@@ -61,6 +64,10 @@ export interface Repository {
   getKpiDetail(kind: KpiKind): Promise<KpiDetail>;
   /** Lista corta de casos de una fila de «Necesitan tu atención». */
   getAttentionCases(kind: AttentionKind): Promise<AttentionCase[]>;
+  /** Vista 2.5 · Bandeja de solicitudes, de la más antigua a la más reciente. */
+  getInbox(filter: InboxFilter): Promise<InboxPage>;
+  /** Vista 2.7 · Disputas «No lo recibí», alertas de duplicado y avisos de reportes. */
+  getAlerts(): Promise<EntityAlerts>;
   getRequestFile(folio: string): Promise<RequestFile | null>;
   /** Devuelve el mensaje de confirmación de la API. */
   reviewRequest(folio: string, decision: ReviewDecision, checklist: Record<string, boolean>, reason?: string): Promise<string>;

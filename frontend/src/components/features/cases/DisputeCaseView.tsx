@@ -21,7 +21,7 @@ const ANSWERS: { value: DisputeAnswer; label: string; description: string }[] = 
 /** Ficha de una disputa «No lo recibí» con el formulario de respuesta (plazo de 5 días hábiles). */
 export function DisputeCaseView({ id }: { id: string }) {
   return (
-    <CaseLoader section="Disputas" load={(repo) => repo.getDispute(id)}>
+    <CaseLoader section="Disputas" back={{ href: "/entidades/alertas", label: "Volver a Alertas" }} load={(repo) => repo.getDispute(id)}>
       {(dispute) => (
         <div className="mt-1 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <Receipt folio={dispute.deliveryFolio} labelledBy="disputa-titulo">
