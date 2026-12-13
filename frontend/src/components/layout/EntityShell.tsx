@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BarChart3, Bell, ClipboardPlus, Home, Inbox, LogIn, LogOut, MapPin, Menu, Upload, UserRound, X } from "lucide-react";
@@ -144,7 +145,7 @@ export function EntityShell({ children }: { children: (session: EntitySession) =
 function Brand() {
   return (
     <Link href="/entidades/inicio" className="flex min-h-touch flex-col justify-center">
-      <span className="font-serif text-2xl font-semibold text-primary">EmpatIA</span>
+      <Logo size={34} />
       <span className="tabular text-xs tracking-widest text-muted uppercase">Entidades</span>
     </Link>
   );

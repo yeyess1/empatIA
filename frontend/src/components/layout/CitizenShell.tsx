@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/ui/Logo";
 import { ChatFab } from "./ChatFab";
 
 interface CitizenShellProps {
@@ -16,9 +17,9 @@ interface CitizenShellProps {
 export function CitizenShell({ children, action, wide = false, chat = true }: CitizenShellProps) {
   return (
     <div className={`mx-auto flex w-full ${wide ? "max-w-6xl" : "max-w-md"} flex-1 flex-col px-4 sm:px-6 ${chat ? "pb-28" : "pb-10"}`}>
-      <header className="flex min-h-16 items-center justify-between gap-3 border-b border-border">
-        <Link href="/" className="flex min-h-touch items-center font-serif text-2xl font-semibold text-primary" aria-label="EmpatIA, ir al inicio">
-          EmpatIA
+      <header className="relative flex min-h-16 items-center justify-between gap-2 border-b border-border">
+        <Link href="/" className="flex min-h-touch shrink-0 items-center" aria-label="EmpatIA, ir al inicio">
+          <Logo size={32} priority />
         </Link>
         {action}
       </header>

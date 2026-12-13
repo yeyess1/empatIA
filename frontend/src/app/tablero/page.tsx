@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 export default function DashboardPage() {
   return (
     <CitizenShell wide>
+      <ButtonLink href="/" variant="secondary" className="mb-4 self-start" icon={<ArrowLeft aria-hidden className="size-5" />}>
+        Volver al inicio
+      </ButtonLink>
       <p className="text-sm font-semibold uppercase tracking-wide text-muted">Tablero público · datos abiertos · sin cuenta</p>
       <h1 className="mb-4 mt-1 font-serif text-3xl font-semibold sm:text-4xl">Cómo se usan los recursos</h1>
       <DashboardView />
-      <ButtonLink href="/" variant="quiet" className="mt-6 self-start" icon={<ArrowLeft aria-hidden className="size-5" />}>
-        Volver al inicio
-      </ButtonLink>
     </CitizenShell>
   );
 }
