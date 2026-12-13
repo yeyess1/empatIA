@@ -1275,6 +1275,370 @@
         }
       }
     },
+    "/api/v1/tablero": {
+      "get": {
+        "tags": [
+          "tablero público"
+        ],
+        "summary": "Resumen, indicadores, barras, programas y tabla por comuna",
+        "operationId": "tablero_api_v1_tablero_get",
+        "parameters": [
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)",
+              "title": "Municipio"
+            },
+            "description": "Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)"
+          },
+          {
+            "name": "entidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id de la entidad que entrega",
+              "title": "Entidad"
+            },
+            "description": "Id de la entidad que entrega"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tipo de apoyo (p. ej. working_capital)",
+              "title": "Tipo"
+            },
+            "description": "Tipo de apoyo (p. ej. working_capital)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Municipio o entidad no encontrados"
+          },
+          "422": {
+            "description": "Tipo de apoyo no válido"
+          }
+        }
+      }
+    },
+    "/api/v1/tablero/mapa": {
+      "get": {
+        "tags": [
+          "tablero público"
+        ],
+        "summary": "GeoJSON de comunas con agregados protegidos (mapa coroplético)",
+        "operationId": "tablero_mapa_api_v1_tablero_mapa_get",
+        "parameters": [
+          {
+            "name": "municipio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)",
+              "title": "Municipio"
+            },
+            "description": "Código DIVIPOLA o nombre (p. ej. 66001 o Pereira)"
+          },
+          {
+            "name": "entidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Id de la entidad que entrega",
+              "title": "Entidad"
+            },
+            "description": "Id de la entidad que entrega"
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tipo de apoyo (p. ej. working_capital)",
+              "title": "Tipo"
+            },
+            "description": "Tipo de apoyo (p. ej. working_capital)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComunaFeatureCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Municipio o entidad no encontrados"
+          },
+          "422": {
+            "description": "Tipo de apoyo no válido"
+          }
+        }
+      }
+    },
+    "/api/v1/ofertas": {
+      "get": {
+        "tags": [
+          "ofertas"
+        ],
+        "summary": "Ofertas (programas) de mi entidad",
+        "operationId": "listar_ofertas_api_v1_ofertas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OfferOut"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Ofertas Api V1 Ofertas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "ofertas"
+        ],
+        "summary": "Publicar una oferta de apoyo de mi entidad",
+        "operationId": "crear_oferta_api_v1_ofertas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "422": {
+            "description": "Datos no válidos, comunas de otro municipio o fuera del convenio"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ofertas/{offer_id}": {
+      "patch": {
+        "tags": [
+          "ofertas"
+        ],
+        "summary": "Abrir/cerrar, cambiar cupos o fecha final",
+        "operationId": "actualizar_oferta_api_v1_ofertas__offer_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La oferta no existe o no es de su entidad"
+          },
+          "422": {
+            "description": "Cambio no válido"
+          }
+        }
+      }
+    },
+    "/api/v1/ofertas/{offer_id}/sugerencias": {
+      "get": {
+        "tags": [
+          "ofertas"
+        ],
+        "summary": "Comerciantes registrados sin apoyo sugeridos para la oferta (la entidad decide)",
+        "operationId": "sugerencias_api_v1_ofertas__offer_id__sugerencias_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permisos o sin entidad"
+          },
+          "404": {
+            "description": "La oferta no existe o no es de su entidad"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -2574,6 +2938,152 @@
         "title": "CitizenSpace",
         "description": "«Mi espacio»: lo que la persona tiene a su nombre."
       },
+      "ComunaFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "geometry": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Geometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/ComunaFeatureProperties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "geometry",
+          "properties"
+        ],
+        "title": "ComunaFeature"
+      },
+      "ComunaFeatureCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/ComunaFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "ComunaFeatureCollection"
+      },
+      "ComunaFeatureProperties": {
+        "properties": {
+          "comuna_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Comuna Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "municipality_code": {
+            "type": "string",
+            "title": "Municipality Code"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "people_supported": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Supported"
+          },
+          "people_supported_suppressed": {
+            "type": "boolean",
+            "title": "People Supported Suppressed"
+          },
+          "amount_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cop"
+          },
+          "registered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered"
+          },
+          "registered_suppressed": {
+            "type": "boolean",
+            "title": "Registered Suppressed"
+          },
+          "registered_without_support": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered Without Support"
+          },
+          "registered_without_support_suppressed": {
+            "type": "boolean",
+            "title": "Registered Without Support Suppressed"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Centro: 51 personas apoyadas con $ 40,2 millones"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "comuna_id",
+          "name",
+          "municipality_code",
+          "municipality_name",
+          "people_supported",
+          "people_supported_suppressed",
+          "amount_cop",
+          "registered",
+          "registered_suppressed",
+          "registered_without_support",
+          "registered_without_support_suppressed",
+          "label"
+        ],
+        "title": "ComunaFeatureProperties"
+      },
       "ComunaOut": {
         "properties": {
           "id": {
@@ -2659,6 +3169,56 @@
           "name"
         ],
         "title": "ComunaRef"
+      },
+      "ComunaRow": {
+        "properties": {
+          "comuna_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Comuna Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "municipality_code": {
+            "type": "string",
+            "title": "Municipality Code"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "people_supported": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "amount_cop": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "registered": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "registered_without_support": {
+            "$ref": "#/components/schemas/Metric"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comuna_id",
+          "code",
+          "name",
+          "municipality_code",
+          "municipality_name",
+          "people_supported",
+          "amount_cop",
+          "registered",
+          "registered_without_support"
+        ],
+        "title": "ComunaRow"
       },
       "ConsultaIn": {
         "properties": {
@@ -2774,6 +3334,163 @@
           "citizen_token"
         ],
         "title": "ConsultaOut"
+      },
+      "DashboardFilters": {
+        "properties": {
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio",
+            "description": "Código DIVIPOLA aplicado",
+            "examples": [
+              "66001"
+            ]
+          },
+          "municipio_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Name",
+            "examples": [
+              "Pereira"
+            ]
+          },
+          "entidad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entidad"
+          },
+          "entidad_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entidad Name"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "tipo_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Label",
+            "examples": [
+              "Capital de trabajo"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "DashboardFilters"
+      },
+      "DashboardOut": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "examples": [
+              "En Pereira se han apoyado 360 personas con $ 422,9 millones."
+            ]
+          },
+          "filters": {
+            "$ref": "#/components/schemas/DashboardFilters"
+          },
+          "options": {
+            "$ref": "#/components/schemas/FilterOptions"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/Indicators"
+          },
+          "by_support_type": {
+            "items": {
+              "$ref": "#/components/schemas/GroupBar"
+            },
+            "type": "array",
+            "title": "By Support Type"
+          },
+          "by_entity": {
+            "items": {
+              "$ref": "#/components/schemas/GroupBar"
+            },
+            "type": "array",
+            "title": "By Entity"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramBudget"
+            },
+            "type": "array",
+            "title": "Programs"
+          },
+          "comunas": {
+            "items": {
+              "$ref": "#/components/schemas/ComunaRow"
+            },
+            "type": "array",
+            "title": "Comunas"
+          },
+          "k_threshold": {
+            "type": "integer",
+            "title": "K Threshold",
+            "description": "Grupos con menos de este número de personas se muestran «<10»",
+            "default": 10
+          },
+          "privacy_note": {
+            "type": "string",
+            "title": "Privacy Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "filters",
+          "options",
+          "indicators",
+          "by_support_type",
+          "by_entity",
+          "programs",
+          "comunas",
+          "privacy_note"
+        ],
+        "title": "DashboardOut"
       },
       "DeliveryCreateIn": {
         "properties": {
@@ -3924,6 +4641,65 @@
         "title": "EntitySummaryOut",
         "description": "Cifras de «Inicio de la entidad» (Vista 2.3)."
       },
+      "FilterOptions": {
+        "properties": {
+          "municipalities": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Municipalities"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Entities"
+          },
+          "support_types": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Support Types"
+          }
+        },
+        "type": "object",
+        "required": [
+          "municipalities",
+          "entities",
+          "support_types"
+        ],
+        "title": "FilterOptions"
+      },
+      "GroupBar": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Código del tipo de apoyo o id de la entidad"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "people": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "amount_cop": {
+            "$ref": "#/components/schemas/Metric"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "people",
+          "amount_cop"
+        ],
+        "title": "GroupBar"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4062,6 +4838,66 @@
         ],
         "title": "ImpactIn"
       },
+      "Indicators": {
+        "properties": {
+          "people_supported": {
+            "$ref": "#/components/schemas/Metric",
+            "description": "Personas distintas con al menos una entrega no cancelada"
+          },
+          "money_delivered_cop": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "registered_total": {
+            "$ref": "#/components/schemas/Metric",
+            "description": "Comerciantes registrados (no cambia con entidad ni tipo)"
+          },
+          "registered_formal": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "registered_informal": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "registered_without_support": {
+            "$ref": "#/components/schemas/Metric",
+            "description": "Brecha: registrados sin ninguna entrega con los filtros"
+          },
+          "duplicates_avoided": {
+            "$ref": "#/components/schemas/Metric",
+            "description": "Alertas de duplicado en que la entidad canceló la entrega"
+          },
+          "affected_attended_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affected Attended Pct",
+            "description": "Siempre null por ahora: no hay datos del RUD"
+          },
+          "affected_attended_note": {
+            "type": "string",
+            "title": "Affected Attended Note",
+            "examples": [
+              "Sin datos RUD: aún no hay censo oficial de afectados."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "people_supported",
+          "money_delivered_cop",
+          "registered_total",
+          "registered_formal",
+          "registered_informal",
+          "registered_without_support",
+          "duplicates_avoided",
+          "affected_attended_note"
+        ],
+        "title": "Indicators"
+      },
       "LabeledCode": {
         "properties": {
           "code": {
@@ -4109,6 +4945,47 @@
           "comuna_id"
         ],
         "title": "LocationIn"
+      },
+      "Metric": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "null si el grupo tiene menos de 10 personas",
+            "examples": [
+              360
+            ]
+          },
+          "suppressed": {
+            "type": "boolean",
+            "title": "Suppressed",
+            "examples": [
+              false
+            ]
+          },
+          "display": {
+            "type": "string",
+            "title": "Display",
+            "examples": [
+              "360"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "suppressed",
+          "display"
+        ],
+        "title": "Metric",
+        "description": "Cifra protegida. `display` ya viene listo para mostrar («360», «$ 422,9 M» o «<10»)."
       },
       "MissingField": {
         "properties": {
@@ -4378,6 +5255,376 @@
           "name"
         ],
         "title": "NamedRef"
+      },
+      "OfferCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Name",
+            "examples": [
+              "Capital de trabajo para comerciantes del Centro y Cuba"
+            ]
+          },
+          "support_type": {
+            "type": "string",
+            "title": "Support Type",
+            "examples": [
+              "working_capital"
+            ]
+          },
+          "amount_per_person_cop": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Per Person Cop",
+            "examples": [
+              1200000
+            ]
+          },
+          "slots": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Slots",
+            "examples": [
+              200
+            ]
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$",
+            "title": "Municipality Code",
+            "examples": [
+              "66001"
+            ]
+          },
+          "comuna_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comuna Ids",
+            "description": "null o vacío = todo el municipio"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From",
+            "examples": [
+              "2026-12-15"
+            ]
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid To",
+            "examples": [
+              "2027-01-31"
+            ]
+          },
+          "budget_cop": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Cop",
+            "description": "Si no se envía: monto por persona × cupos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "support_type",
+          "amount_per_person_cop",
+          "slots",
+          "municipality_code",
+          "valid_from",
+          "valid_to"
+        ],
+        "title": "OfferCreate"
+      },
+      "OfferOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "support_types": {
+            "items": {
+              "$ref": "#/components/schemas/SupportTypeInfo"
+            },
+            "type": "array",
+            "title": "Support Types"
+          },
+          "amount_per_person_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Per Person Cop"
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slots"
+          },
+          "slots_taken": {
+            "type": "integer",
+            "title": "Slots Taken",
+            "description": "Entregas no canceladas registradas en este programa"
+          },
+          "budget_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Cop"
+          },
+          "municipalities": {
+            "items": {
+              "$ref": "#/components/schemas/NamedCode"
+            },
+            "type": "array",
+            "title": "Municipalities"
+          },
+          "comunas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NamedId"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comunas",
+            "description": "null = todo el municipio"
+          },
+          "coverage_label": {
+            "type": "string",
+            "title": "Coverage Label",
+            "examples": [
+              "Comunas: Centro, Cuba"
+            ]
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "published | scheduled | closed | expired",
+            "examples": [
+              "scheduled"
+            ]
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "examples": [
+              "Programada (abre el 15/12/2026)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "support_types",
+          "amount_per_person_cop",
+          "slots",
+          "slots_taken",
+          "budget_cop",
+          "municipalities",
+          "comunas",
+          "coverage_label",
+          "valid_from",
+          "valid_to",
+          "is_open",
+          "status",
+          "status_label"
+        ],
+        "title": "OfferOut"
+      },
+      "OfferPatch": {
+        "properties": {
+          "is_open": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Open"
+          },
+          "slots": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slots"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "OfferPatch"
+      },
+      "OptionOut": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "OptionOut"
+      },
+      "ProgramBudget": {
+        "properties": {
+          "program_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Program Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "entity_name": {
+            "type": "string",
+            "title": "Entity Name"
+          },
+          "budget_cop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Cop",
+            "description": "Presupuesto público del programa"
+          },
+          "delivered_cop": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "people": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "executed_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Executed Pct",
+            "description": "Entregado ÷ presupuesto × 100 (null si se suprime)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_id",
+          "name",
+          "entity_name",
+          "budget_cop",
+          "delivered_cop",
+          "people"
+        ],
+        "title": "ProgramBudget"
       },
       "ProgramOffer": {
         "properties": {
@@ -5081,6 +6328,121 @@
           "text"
         ],
         "title": "Seal"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "document_masked": {
+            "type": "string",
+            "title": "Document Masked",
+            "examples": [
+              "CC ****0303"
+            ]
+          },
+          "comuna": {
+            "$ref": "#/components/schemas/NamedId"
+          },
+          "trade": {
+            "type": "string",
+            "title": "Trade",
+            "examples": [
+              "Jugos"
+            ]
+          },
+          "formality": {
+            "type": "string",
+            "title": "Formality",
+            "examples": [
+              "Informal"
+            ]
+          },
+          "estimated_loss_range": {
+            "type": "string",
+            "title": "Estimated Loss Range",
+            "examples": [
+              "Entre $5.000.000 y $20.000.000"
+            ]
+          },
+          "losses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Losses",
+            "examples": [
+              [
+                "Puesto o local",
+                "Mercancía"
+              ]
+            ]
+          },
+          "registration_folio": {
+            "type": "string",
+            "title": "Registration Folio",
+            "examples": [
+              "REG-2026-000231"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "description": "Puntaje de prioridad (mayor = primero)"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "examples": [
+              "Declaró pérdidas entre $5 y $20 millones (puesto y mercancía) y no ha recibido apoyos."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_masked",
+          "comuna",
+          "trade",
+          "formality",
+          "estimated_loss_range",
+          "losses",
+          "registration_folio",
+          "score",
+          "reason"
+        ],
+        "title": "SuggestionOut"
+      },
+      "SuggestionsOut": {
+        "properties": {
+          "offer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Offer Id"
+          },
+          "total_candidates": {
+            "type": "integer",
+            "title": "Total Candidates"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOut"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "examples": [
+              "Solo es una sugerencia: la entidad decide a quién apoyar."
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "offer_id",
+          "total_candidates",
+          "suggestions",
+          "note"
+        ],
+        "title": "SuggestionsOut"
       },
       "SupportTypeInfo": {
         "properties": {

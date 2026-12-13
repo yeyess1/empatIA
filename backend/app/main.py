@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.api import dashboard as dashboard_api
+from app.api import offers as offers_api
 from app.api import batches, citizen, deliveries, my_entity, registration, requests
 from app.core.config import settings
 from app.db.session import engine
@@ -27,6 +29,8 @@ app.include_router(requests.router)
 app.include_router(my_entity.router)
 app.include_router(deliveries.router)
 app.include_router(deliveries.alerts_router)
+app.include_router(dashboard_api.router)
+app.include_router(offers_api.router)
 
 
 @app.get(
