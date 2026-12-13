@@ -4,6 +4,7 @@ import { nowIso, SUPPORT_LABEL } from "@/lib/format";
 import type { Certificate, CitizenSession, CitizenSpace, Report, SupportRequest } from "@/types";
 import { mockDashboard, mockDashboardMap } from "./mock-dashboard";
 import { mockEntityRepository } from "./mock-entity";
+import { mockPresentialRepository } from "./presential";
 import { changesFor, delay, readStore, updateStore } from "./mock-store";
 import type { Repository } from "./repository";
 
@@ -254,4 +255,5 @@ export const mockRepository: Repository = {
   },
 
   ...mockEntityRepository,
+  ...mockPresentialRepository,
 };

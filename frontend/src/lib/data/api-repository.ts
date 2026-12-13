@@ -18,6 +18,7 @@ import {
 } from "./api-mappers";
 import { apiCasesRepository } from "./api-cases";
 import { apiEntityRepository } from "./api-entity";
+import { apiPresentialRepository } from "./presential";
 import type { Repository } from "./repository";
 
 /* ---------- Constancias ----------
@@ -314,5 +315,6 @@ export const apiRepository: Repository = {
   },
 
   ...apiEntityRepository,
+  ...apiPresentialRepository,
   ...apiCasesRepository,
 };

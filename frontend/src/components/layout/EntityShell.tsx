@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { BarChart3, Bell, ClipboardPlus, Home, Inbox, LogIn, LogOut, Menu, Upload, UserRound, X } from "lucide-react";
+import { BarChart3, Bell, ClipboardPlus, Home, Inbox, LogIn, LogOut, MapPin, Menu, Upload, UserRound, X } from "lucide-react";
 import { CASE_UPDATED_EVENT } from "@/components/features/entity/AssistantCards";
 import { EntityAssistant } from "@/components/features/entity/EntityAssistant";
 import { ButtonLink } from "@/components/ui/Button";
@@ -22,6 +22,7 @@ const NAV: NavItem[] = [
   { label: "Registrar entrega", Icon: ClipboardPlus, href: "/entidades/entregas/nueva" },
   { label: "Cargar archivo", Icon: Upload, href: "/entidades/carga" },
   { label: "Tablero", Icon: BarChart3, href: "/tablero" },
+  { label: "Presencial", Icon: MapPin, href: "/entidades/presencial" },
 ];
 
 /** Pendientes del menú (solicitudes por revisar; duplicados + disputas). Se actualizan al resolver un caso. */

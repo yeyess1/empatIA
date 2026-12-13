@@ -1,6 +1,7 @@
 // Contrato que usan las vistas. Hay dos implementaciones: mock (demo) y api (FastAPI).
 // Las vistas solo conocen esta interfaz; cambiar de fuente es cambiar NEXT_PUBLIC_DATA_SOURCE.
 
+import type { PresentialDepartment, PresentialPlan } from "@/types/presential";
 import type {
   Certificate,
   CitizenSession,
@@ -86,4 +87,9 @@ export interface Repository {
   getDashboard(filters: DashboardFilters): Promise<Dashboard>;
   /** Polígonos de las comunas con sus cifras protegidas (mismos filtros). Se pide solo al abrir el mapa. */
   getDashboardMap(filters: DashboardFilters): Promise<ComunaMap>;
+
+  // Puntos de atención presencial sugeridos (modelo Weber sobre la encuesta TIC del MinTIC)
+  getPresentialDepartments(): Promise<PresentialDepartment[]>;
+  /** Ubica `points` puntos presenciales en el departamento minimizando la distancia ponderada. */
+  optimizePresentialPoints(department: string, points: number): Promise<PresentialPlan>;
 }
