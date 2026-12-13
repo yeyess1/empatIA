@@ -160,8 +160,21 @@ export interface ReportInput {
   story: string;
   anonymous: boolean;
   city?: City;
+  /** Barrio o sector, escrito por la persona (opcional). */
+  neighborhood?: string;
+  /** Fecha aproximada (AAAA-MM-DD). */
+  approxDate?: IsoDate;
   deliveryFolio?: string;
   token?: string;
+}
+
+/** Complemento de un reporte ya creado (p. ej. tras «No lo recibí»). Solo su dueño. */
+export interface ReportDetailsInput {
+  token: string;
+  reportFolio: string;
+  story?: string;
+  neighborhood?: string;
+  approxDate?: IsoDate;
 }
 
 /** Folio emitido con su constancia (solicitud, registro, reporte o lote). */

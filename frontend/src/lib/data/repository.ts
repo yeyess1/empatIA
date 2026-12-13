@@ -7,6 +7,7 @@ import type {
   CitizenSpace,
   IdentityInput,
   RegistrationInput,
+  ReportDetailsInput,
   ReportInput,
   RequestInput,
 } from "@/types";
@@ -36,6 +37,8 @@ export interface Repository {
   register(input: RegistrationInput): Promise<{ certificate: Certificate; session: CitizenSession }>;
   submitRequest(input: RequestInput): Promise<Certificate>;
   createReport(input: ReportInput): Promise<Certificate>;
+  /** Completa un reporte propio (PATCH /reportes/{folio}); el relato se agrega al existente. */
+  addReportDetails(input: ReportDetailsInput): Promise<Certificate>;
   getCertificate(folio: string): Promise<Certificate | null>;
 
   // Entidad (Módulo 2)

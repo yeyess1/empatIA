@@ -1,6 +1,6 @@
 // Catálogos de la solicitud y del registro. El servidor rechaza valores fuera de catálogo (spec · Chat).
 
-import type { City, Loss, LossRange, Modality, SupportType, Trade } from "@/types";
+import type { City, Loss, LossRange, Modality, ReportKind, SupportType, Trade } from "@/types";
 
 export const LOSS_OPTIONS: { value: Loss; label: string }[] = [
   { value: "puesto", label: "Puesto o local" },
@@ -63,4 +63,28 @@ export function lossLabel(value: Loss): string {
 
 export function modalityLabel(value?: Modality): string {
   return MODALITY_OPTIONS.find((o) => o.value === value)?.label ?? "Informal";
+}
+
+/** Tipos de irregularidad (mismo texto que usa el chat del servidor). */
+export const REPORT_KIND_OPTIONS: { value: ReportKind; label: string }[] = [
+  { value: "no_recibido", label: "Apoyo registrado que no recibí" },
+  { value: "recibio_menos", label: "Recibí menos de lo registrado" },
+  { value: "cobro", label: "Me cobraron por inscribirme o recibir" },
+  { value: "intermediario", label: "Un intermediario se quedó con una parte" },
+  { value: "no_afectados", label: "Le dieron a personas no afectadas" },
+  { value: "politico", label: "Me lo condicionaron a votar o apoyar a alguien" },
+  { value: "discriminacion", label: "Me trataron distinto o no me dejaron inscribir" },
+  { value: "otro", label: "Otra cosa" },
+];
+
+export function reportKindLabel(value: ReportKind): string {
+  return REPORT_KIND_OPTIONS.find((o) => o.value === value)?.label ?? value;
+}
+
+export function tradeLabel(value?: Trade): string {
+  return TRADE_OPTIONS.find((o) => o.value === value)?.label ?? "Negocio";
+}
+
+export function supportLabel(value?: SupportType): string {
+  return SUPPORT_OPTIONS.find((o) => o.value === value)?.label ?? "";
 }

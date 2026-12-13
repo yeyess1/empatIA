@@ -218,11 +218,29 @@ export const apiRepository: Repository = {
         kind: REPORT_KIND_TO_API[input.kind],
         municipality_code: municipality.code,
         description: input.story,
+        neighborhood: input.neighborhood ?? null,
+        approx_date: input.approxDate ?? null,
         is_anonymous: input.anonymous,
         delivery_folio: input.deliveryFolio ?? null,
         channel: "chat",
       },
     });
+    return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });
+  },
+
+  async addReportDetails(input) {
+    const out = await apiFetch<{ folio: string; kind_label: string; created_at: string }>(
+      `/reportes/${encodeURIComponent(input.reportFolio)}`,
+      {
+        method: "PATCH",
+        token: input.token,
+        body: {
+          description: input.story || null,
+          neighborhood: input.neighborhood ?? null,
+          approx_date: input.approxDate ?? null,
+        },
+      },
+    );
     return keepCert({ kind: "reporte", folio: out.folio, issuedAt: localIso(out.created_at), title: out.kind_label });
   },
 

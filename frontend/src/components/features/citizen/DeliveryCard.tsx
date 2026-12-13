@@ -60,7 +60,10 @@ export function DeliveryCard({ delivery, onDispute, onConfirm }: DeliveryCardPro
           <Link
             href="/chat/reportar"
             prefetch={false}
-            onClick={() => saveSessionValue(STORAGE_KEYS.disputedDelivery, delivery.folio)}
+            onClick={() => {
+              saveSessionValue(STORAGE_KEYS.disputedDelivery, delivery.folio);
+              saveSessionValue(STORAGE_KEYS.disputedReport, reportFolio);
+            }}
             className="mt-2 inline-flex min-h-touch items-center gap-2 font-semibold text-primary underline underline-offset-4"
           >
             <MessageSquareText aria-hidden className="size-5" />

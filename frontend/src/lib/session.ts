@@ -11,6 +11,7 @@ export const STORAGE_KEYS = {
   requestDraft: "empatia.borrador.solicitud",
   registrationDraft: "empatia.borrador.registro",
   disputedDelivery: "empatia.reporte.entrega", // entrega desde la que se abrió el chat de reporte
+  disputedReport: "empatia.reporte.folio", // reporte que creó «No lo recibí»; el chat lo completa
 } as const;
 
 const listeners = new Set<() => void>();
