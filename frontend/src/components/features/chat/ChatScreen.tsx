@@ -6,14 +6,17 @@ import { ArrowLeft, Check, NotebookPen, Phone, RotateCcw, SendHorizontal } from 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useCitizenSession } from "@/hooks/useCitizenSession";
+import { useReadAloud } from "@/hooks/useReadAloud";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { ApiError } from "@/lib/api/client";
 import { sendChatTurn, type ChatContext, type ChatEvent, type ChatInput, type ChatOption } from "@/lib/chat-client";
 import { saveRequestDraft } from "@/lib/drafts";
 import { saveSessionValue, STORAGE_KEYS } from "@/lib/session";
+import { eventSpeech, speak, stopSpeaking } from "@/lib/voice";
 import { businessLabel, IdentificationCard, RegistrationCard, ReportSummaryCard, RequestSummaryCard } from "./ChatCards";
 import { CHAT_TITLES, type ChatMode } from "./conversations";
 import { DeafQuestion } from "./DeafQuestion";
+import { ReadAloudToggle, VoiceQuestion } from "./ReadAloud";
 
 type NewItem = { from: "user"; text: string } | { from: "bot"; event: ChatEvent };
 type Item = NewItem & { id: number };
@@ -28,6 +31,8 @@ export function ChatScreen({ mode }: { mode: ChatMode }) {
   const remembered = useStoredValue<"si" | "no">(STORAGE_KEYS.deafAnswer);
   const [continued, setContinued] = useState(false);
   const showConversation = continued || remembered === "no";
+  const { answered: voiceAnswered } = useReadAloud();
+  const deafRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 sm:px-6">
@@ -36,19 +41,26 @@ export function ChatScreen({ mode }: { mode: ChatMode }) {
           <ArrowLeft aria-hidden className="size-5" />
           <span>Atrás</span>
         </Link>
-        {mode === "pedir" && (
-          <Link href="/solicitar" className="inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
-            <NotebookPen aria-hidden className="size-5" />
-            <span>Ver formulario</span>
-          </Link>
-        )}
+        <Link href={mode === "pedir" ? "/solicitar" : "/reportar"} className="inline-flex min-h-touch items-center gap-2 px-2 font-semibold text-primary">
+          <NotebookPen aria-hidden className="size-5" />
+          <span>Ver formulario</span>
+        </Link>
       </header>
 
       <main id="contenido" className="flex flex-1 flex-col pt-5">
         <h1 className="font-serif text-2xl font-semibold">{CHAT_TITLES[mode]}</h1>
+        {(showConversation || voiceAnswered) && (
+          <div className="mt-3">
+            <ReadAloudToggle />
+          </div>
+        )}
         {remembered !== undefined && !showConversation && (
-          <div className="mt-4">
+          <div className="mt-4 flex flex-col gap-4">
+            {/* Paso 0: primero la lectura en voz alta (personas ciegas), luego la pregunta de personas sordas. */}
+            <VoiceQuestion nextText={() => deafRef.current?.innerText ?? ""} />
+            <div ref={deafRef}>
             <DeafQuestion onContinue={() => setContinued(true)} />
+            </div>
           </div>
         )}
         {showConversation && <Conversation mode={mode} />}
@@ -71,6 +83,11 @@ function Conversation({ mode }: { mode: ChatMode }) {
   const nextId = useRef(0);
   const started = useRef(false);
   const listRef = useRef<HTMLOListElement>(null);
+  const { enabled: readAloud } = useReadAloud();
+  // Lo nuevo del asistente se anuncia al lector de pantalla (TalkBack/VoiceOver) en esta región…
+  const [announcement, setAnnouncement] = useState("");
+  // …o, si el foco se perdió (el botón tocado quedó deshabilitado), el foco pasa al primer mensaje nuevo.
+  const focusItem = useRef<number | null>(null);
 
   const push = useCallback((add: NewItem[]) => {
     setItems((prev) => [...prev, ...add.map((a) => ({ ...a, id: nextId.current++ }))]);
@@ -84,7 +101,12 @@ function Conversation({ mode }: { mode: ChatMode }) {
       try {
         const turn = await sendChatTurn({ modo: mode, estado, entrada: input, contexto });
         setEstado(turn.estado);
+        const firstNew = nextId.current;
         push(turn.eventos.map((event) => ({ from: "bot" as const, event })));
+        const spoken = turn.eventos.map(eventSpeech).join(" ");
+        if (readAloud) speak(spoken);
+        if (focusLost()) focusItem.current = firstNew;
+        else setAnnouncement((prev) => (prev === spoken ? `${spoken}\u00a0` : spoken));
         const summary = turn.eventos.find((e) => e.tipo === "resumen_solicitud");
         if (summary?.tipo === "resumen_solicitud") {
           // «Ver formulario» abre el mismo borrador, con los campos marcados «desde el chat».
@@ -105,11 +127,12 @@ function Conversation({ mode }: { mode: ChatMode }) {
             ? error.message
             : "No pudimos conectar con el asistente. Revisa tu señal e intenta de nuevo.";
         setFailed({ input, message });
+        if (readAloud) speak(message);
       } finally {
         setPending(false);
       }
     },
-    [estado, mode, push],
+    [estado, mode, push, readAloud],
   );
 
   // Primer turno: el contexto (sesión, negocios, entrega en disputa) viaja solo aquí.
@@ -138,8 +161,16 @@ function Conversation({ mode }: { mode: ChatMode }) {
 
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (!list) return;
+    const target = focusItem.current;
+    focusItem.current = null;
+    const item = target === null ? null : list.querySelector<HTMLElement>(`[data-item="${target}"]`);
+    if (item) item.focus();
+    else list.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [items.length]);
+
+  // Al salir del chat se calla la voz.
+  useEffect(() => stopSpeaking, []);
 
   // Solo el último evento interactivo responde; los anteriores quedan como historial.
   const lastInteractive = [...items].reverse().find((i) => i.from === "bot" && INTERACTIVE.has(i.event.tipo))?.id;
@@ -162,9 +193,12 @@ function Conversation({ mode }: { mode: ChatMode }) {
 
   return (
     <>
-      <ol ref={listRef} className="mt-4 flex flex-1 flex-col gap-3 pb-4" aria-label="Conversación" aria-live="polite">
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
+      <ol ref={listRef} className="mt-4 flex flex-1 flex-col gap-3 pb-4" aria-label="Conversación">
         {items.map((item) => (
-          <li key={item.id} className={itemClass(item)}>
+          <li key={item.id} className={`${itemClass(item)} scroll-mt-4`} data-item={item.id} tabIndex={item.from === "bot" ? -1 : undefined}>
             {item.from === "user" ? (
               <p>
                 <span className="sr-only">Tú: </span>
@@ -231,6 +265,12 @@ function Conversation({ mode }: { mode: ChatMode }) {
       </form>
     </>
   );
+}
+
+/** El foco quedó en la nada: en el cuerpo o en un botón que se deshabilitó al enviar. */
+function focusLost(): boolean {
+  const active = document.activeElement as HTMLElement | null;
+  return !active || active === document.body || (active as HTMLButtonElement).disabled === true;
 }
 
 /** Un evento interactivo sigue activo si después solo vinieron mensajes del asistente. */

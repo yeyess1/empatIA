@@ -162,12 +162,34 @@ export interface ReportInput {
   story: string;
   anonymous: boolean;
   city?: City;
+  /** Comuna (opcional), por nombre del catálogo. */
+  comuna?: string;
   /** Barrio o sector, escrito por la persona (opcional). */
   neighborhood?: string;
   /** Fecha aproximada (AAAA-MM-DD). */
   approxDate?: IsoDate;
+  /** Entidad y programa señalados (opcionales). */
+  entityId?: string;
+  programId?: string;
   deliveryFolio?: string;
   token?: string;
+  origin?: Origin;
+}
+
+export interface ReportEntityOption {
+  id: string;
+  name: string;
+}
+
+export interface ReportProgramOption {
+  id: string;
+  name: string;
+  entityId: string;
+}
+
+export interface ReportTargets {
+  entities: ReportEntityOption[];
+  programs: ReportProgramOption[];
 }
 
 /** Complemento de un reporte ya creado (p. ej. tras «No lo recibí»). Solo su dueño. */

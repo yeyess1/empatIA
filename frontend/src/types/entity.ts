@@ -1,6 +1,6 @@
 // Tipos de la vista de la entidad (Módulo 2).
 
-export type DemoRole = "alcaldia" | "fundacion" | "control" | "admin";
+export type DemoRole = "alcaldia" | "fundacion" | "admin";
 
 export interface EntitySession {
   email: string;
@@ -9,7 +9,7 @@ export interface EntitySession {
   entityName: string;
   onBehalfOf?: string; // «Encargada de Alcaldía de Pereira»
   agreement?: { number: string; validUntil: string };
-  kind: "entidad" | "control" | "admin";
+  kind: "entidad" | "admin";
   /** Access token de Supabase Auth (solo con la API real). */
   token?: string;
 }

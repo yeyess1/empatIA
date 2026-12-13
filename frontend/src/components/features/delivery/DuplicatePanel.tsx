@@ -41,7 +41,7 @@ export function DuplicatePanel({ alert, busy, onCancel, onRegister, onChangeSupp
         </div>
       ) : (
         <div className="mt-4 flex flex-col gap-3">
-          <Field id="justification" label="Justificación" hint="Queda visible para el ente de control." error={error}>
+          <Field id="justification" label="Justificación" hint="Queda en la bitácora." error={error}>
             <Textarea id="justification" maxLength={1000} placeholder="Segundo desembolso aprobado por comité del 30/10/2026" value={text} onChange={(e) => { setText(e.target.value); setError(undefined); }} aria-invalid={Boolean(error)} aria-describedby={describedBy("justification", true, error)} />
           </Field>
           <div className="flex flex-col gap-2 sm:flex-row">

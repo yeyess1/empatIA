@@ -43,7 +43,7 @@ export function BatchReview({ preview, decisions, onDecide, showMissing }: Props
 
       <section aria-labelledby="duplicados" className="rounded-xl border border-border bg-surface p-4">
         <h2 id="duplicados" className="font-semibold">Posibles duplicados: decide fila por fila</h2>
-        <p className="text-sm text-muted">Si registras de todas formas, la justificación queda visible para el ente de control.</p>
+        <p className="text-sm text-muted">Si registras de todas formas, la justificación queda en la bitácora.</p>
         <ul className="mt-3 flex flex-col gap-4">
           {preview.duplicates.map((d) => {
             const decision = decisions[d.row];

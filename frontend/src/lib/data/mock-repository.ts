@@ -1,4 +1,5 @@
 import { DEMO_FOLIOS, MOCK_PEOPLE } from "@/lib/mocks";
+import { reportKindLabel } from "@/lib/catalogs";
 import { nowIso, SUPPORT_LABEL } from "@/lib/format";
 import type { Certificate, CitizenSession, CitizenSpace, Report, SupportRequest } from "@/types";
 import { mockDashboard } from "./mock-dashboard";
@@ -165,16 +166,39 @@ export const mockRepository: Repository = {
     return certificate;
   },
 
+  async getReportTargets(city) {
+    await delay();
+    const entities = [
+      ...(city === "Manizales"
+        ? [{ id: "ent-alcaldia-manizales", name: "Alcaldía de Manizales" }]
+        : city === "Cali"
+          ? [{ id: "ent-alcaldia-cali", name: "Alcaldía de Cali" }]
+          : [{ id: "ent-alcaldia-pereira", name: "Alcaldía de Pereira" }]),
+      { id: "ent-fundacion-z", name: "Fundación Z" },
+      { id: "ent-fundacion-ejemplo", name: "Fundación Ejemplo" },
+    ];
+    const programs = [
+      ...(city === "Manizales"
+        ? [{ id: "prog-arriendo-manizales", name: "Auxilio de arriendo Manizales", entityId: "ent-alcaldia-manizales" }]
+        : city === "Cali"
+          ? [{ id: "prog-reactivate-cali", name: "Reactívate Cali", entityId: "ent-alcaldia-cali" }]
+          : [{ id: "prog-reactivate-pereira", name: "Reactívate Pereira – Capital de trabajo", entityId: "ent-alcaldia-pereira" }]),
+      { id: "prog-apoyo-fundacion-z", name: "Apoyo de emergencia – Fundación Z", entityId: "ent-fundacion-z" },
+    ];
+    return { entities, programs };
+  },
+
   async createReport(input) {
     await delay();
     const folio = nextFolio(DEMO_FOLIOS.reporte, "reporte");
-    const certificate: Certificate = { kind: "reporte", folio, issuedAt: nowIso(), title: "Reporte de irregularidad" };
+    const kindTitle = reportKindLabel(input.kind);
+    const certificate: Certificate = { kind: "reporte", folio, issuedAt: nowIso(), title: kindTitle };
     if (input.token && !input.anonymous) {
       const number = numberFromToken(input.token);
       updateStore((store) => {
         changesFor(store, number).reports.unshift({
           folio,
-          kind: "Reporte de irregularidad",
+          kind: kindTitle,
           stage: "recibido",
           createdAt: certificate.issuedAt.slice(0, 10),
         });

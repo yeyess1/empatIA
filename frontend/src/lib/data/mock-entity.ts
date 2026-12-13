@@ -116,7 +116,7 @@ export const mockEntityRepository: EntityPart = {
   async answerDispute(id, answer) {
     await delay();
     resolved.set(id, answer === "corrected" ? "Corregida" : answer === "acknowledged" ? "Reconocida" : "Respondida");
-    return "Enviamos tu respuesta. La persona la verá en Mi espacio y el ente de control puede revisarla.";
+    return "Enviamos tu respuesta. La persona la verá en Mi espacio.";
   },
 
   async getDuplicateAlert(id) {

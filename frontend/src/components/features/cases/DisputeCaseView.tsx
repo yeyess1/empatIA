@@ -92,7 +92,7 @@ function AnswerForm({ dispute }: { dispute: DisputeFile }) {
         </div>
         {errors.answer && <p id="respuesta-tipo-error" role="alert" className="mt-2 text-sm font-semibold text-danger">{errors.answer}</p>}
       </fieldset>
-      <Field id="respuesta-texto" label="Respuesta para la persona" hint="La verá en Mi espacio. El ente de control también puede leerla." error={errors.text}>
+      <Field id="respuesta-texto" label="Respuesta para la persona" hint="La verá en Mi espacio." error={errors.text}>
         <Textarea id="respuesta-texto" maxLength={2000} value={text} onChange={(e) => { setText(e.target.value); setErrors({}); }} aria-invalid={errors.text ? true : undefined} aria-describedby={describedBy("respuesta-texto", true, errors.text)} />
       </Field>
       {status === "error" && <p role="alert" className="font-semibold text-danger">{message ?? "No pudimos enviar la respuesta. Intenta de nuevo."}</p>}

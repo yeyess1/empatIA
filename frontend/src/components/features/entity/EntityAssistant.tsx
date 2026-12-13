@@ -41,7 +41,7 @@ function reply(intent: AssistantIntent, session: EntitySession): Omit<Message, "
         text:
           intent.topic === "entidad"
             ? "Eso no lo puedo decir: por privacidad nunca muestro qué entidad hizo una entrega anterior ni por cuánto. Sí puedo mostrarte la alerta y dejarte lista la decisión."
-            : "Eso no lo puedo decir: quién hace un reporte y lo que escribió solo lo ve el ente de control, que lo está revisando.",
+            : "Eso no lo puedo decir: quién hace un reporte y lo que escribió solo lo ve el equipo de EmpatIA, que lo está revisando.",
       };
     case "pendientes":
       return acts ? { text: "Esto es lo que tienes pendiente:", card: { type: "pendientes" } } : { text: noRole };

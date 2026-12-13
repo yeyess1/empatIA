@@ -462,7 +462,7 @@ export function DisputeCard({ id }: CardProps & { id: string }) {
           onBack={() => setConfirming(false)}
         >
           <blockquote className="border-l-4 border-divider pl-2 text-sm">«{text.trim()}»</blockquote>
-          <p className="text-sm text-muted">La persona la verá en Mi espacio y el ente de control puede leerla.</p>
+          <p className="text-sm text-muted">La persona la verá en Mi espacio.</p>
         </Confirm>
       ) : (
         <div className="flex flex-col gap-2">

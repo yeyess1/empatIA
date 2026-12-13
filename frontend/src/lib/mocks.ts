@@ -139,13 +139,6 @@ export const MOCK_ENTITY_USERS: Record<DemoRole, EntitySession> = {
     agreement: { number: "045-2026", validUntil: "2027-03-31" },
     kind: "entidad",
   },
-  control: {
-    email: "control@demo.gov.co",
-    userName: "Procuraduría Provincial",
-    role: "Ente de control",
-    entityName: "Procuraduría Provincial de Pereira",
-    kind: "control",
-  },
   admin: {
     email: "admin@demo.gov.co",
     userName: "Administración",

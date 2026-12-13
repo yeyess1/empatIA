@@ -81,7 +81,7 @@ function RouteB({ draft, errors, onChange }: StepProps) {
         </Field>
       </div>
       <ChoiceGroup id="custodyDeclared" legend="Declaración de custodia" error={errors.custodyDeclared}>
-        <Choice type="checkbox" checked={draft.custodyDeclared} onChange={(e) => onChange({ custodyDeclared: e.target.checked })} title="Declaro que mi entidad custodia el soporte de la autorización" description="El ente de control puede pedirlo en cualquier momento." />
+        <Choice type="checkbox" checked={draft.custodyDeclared} onChange={(e) => onChange({ custodyDeclared: e.target.checked })} title="Declaro que mi entidad custodia el soporte de la autorización" description="Pueden pedírtelo en cualquier momento en una auditoría." />
       </ChoiceGroup>
     </div>
   );

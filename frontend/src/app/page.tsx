@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BarChart3, Building2, FileSearch, Flag, Store } from "lucide-react";
+import { BarChart3, Building2, FileSearch, Store } from "lucide-react";
 import { ConsultForm } from "@/components/features/citizen/ConsultForm";
+import { ReportChoiceLink } from "@/components/features/report/ReportChoiceLink";
 import { CitizenShell } from "@/components/layout/CitizenShell";
 import { ButtonLink } from "@/components/ui/Button";
 import { Receipt } from "@/components/ui/Receipt";
@@ -37,12 +38,8 @@ export default function HomePage() {
 
       <nav className="mt-8 flex flex-col border-t border-border pt-4" aria-label="Otras opciones">
         <HomeLink href="/codigo" icon={<FileSearch aria-hidden className={icon} />}>Tengo un código de solicitud</HomeLink>
-        {/* El formulario de incidentes se construye aparte: por ahora el botón queda señalado. */}
-        <span aria-disabled className="flex min-h-touch items-center gap-3 border-b border-divider font-semibold text-muted">
-          <Flag aria-hidden className={icon} />
-          <span className="flex-1">Reportar un incidente</span>
-          <span className="rounded-md border border-border px-1.5 text-xs">Pronto</span>
-        </span>
+        {/* Reportar: abre la elección entre el formulario (/reportar) y el chat. */}
+        <ReportChoiceLink />
         <HomeLink href="/tablero" icon={<BarChart3 aria-hidden className={icon} />}>Ver cómo se usan los recursos</HomeLink>
       </nav>
     </CitizenShell>

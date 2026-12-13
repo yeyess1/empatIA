@@ -65,16 +65,16 @@ export function modalityLabel(value?: Modality): string {
   return MODALITY_OPTIONS.find((o) => o.value === value)?.label ?? "Informal";
 }
 
-/** Tipos de irregularidad (mismo texto que usa el chat del servidor). */
-export const REPORT_KIND_OPTIONS: { value: ReportKind; label: string }[] = [
-  { value: "no_recibido", label: "Apoyo registrado que no recibí" },
-  { value: "recibio_menos", label: "Recibí menos de lo registrado" },
-  { value: "cobro", label: "Me cobraron por inscribirme o recibir" },
-  { value: "intermediario", label: "Un intermediario se quedó con una parte" },
-  { value: "no_afectados", label: "Le dieron a personas no afectadas" },
-  { value: "politico", label: "Me lo condicionaron a votar o apoyar a alguien" },
-  { value: "discriminacion", label: "Me trataron distinto o no me dejaron inscribir" },
-  { value: "otro", label: "Otra cosa" },
+/** Tipos de irregularidad (mismo texto que usa el chat del servidor) con la ayuda del formulario /reportar. */
+export const REPORT_KIND_OPTIONS: { value: ReportKind; label: string; description: string }[] = [
+  { value: "no_recibido", label: "Apoyo registrado que no recibí", description: "Aparece entregado o aprobado, pero no me llegó" },
+  { value: "recibio_menos", label: "Recibí menos de lo registrado", description: "Me entregaron un monto o una ayuda incompleta" },
+  { value: "cobro", label: "Me cobraron por inscribirme o recibir", description: "Me pidieron plata para inscribirme o recibirlo" },
+  { value: "intermediario", label: "Un intermediario se quedó con una parte", description: "Alguien se quedó con parte de la ayuda" },
+  { value: "no_afectados", label: "Le dieron a personas no afectadas", description: "Entregaron ayudas a personas sin negocio afectado" },
+  { value: "politico", label: "Me lo condicionaron a votar o apoyar a alguien", description: "Me pidieron votos o apoyo a una campaña" },
+  { value: "discriminacion", label: "Me trataron distinto o no me dejaron inscribir", description: "Me negaron atención o me trataron mal" },
+  { value: "otro", label: "Otra cosa", description: "Otro problema con un trámite o una entrega" },
 ];
 
 export function reportKindLabel(value: ReportKind): string {

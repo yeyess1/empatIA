@@ -40,7 +40,7 @@ export function EntityHomeView({ session }: { session: EntitySession }) {
     return (
       <>
         <EntityPageHeader session={session} />
-        <Notice title={session.kind === "control" ? "La vista del ente de control llega en la siguiente entrega" : "La administración de la plataforma llega en la siguiente entrega"}>
+        <Notice title="La administración de la plataforma llega en la siguiente entrega">
           Mientras tanto, entra con el acceso de Alcaldía o Fundación para ver el inicio y la carga masiva.
         </Notice>
       </>

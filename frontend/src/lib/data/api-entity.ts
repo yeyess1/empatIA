@@ -48,16 +48,13 @@ export function entityToken(): string {
   throw new ApiError(401, "Tu sesión terminó. Vuelve a ingresar.");
 }
 
-const OTHER_KINDS: Record<"control" | "admin", Omit<EntitySession, "email" | "token">> = {
-  control: { userName: "Procuraduría Provincial", role: "Ente de control", entityName: "Procuraduría Provincial de Pereira", kind: "control" },
-  admin: { userName: "Administración", role: "Administrador de la plataforma", entityName: "EmpatIA", kind: "admin" },
-};
+const ADMIN_SESSION: Omit<EntitySession, "email" | "token"> =
+  { userName: "Administración", role: "Administrador de la plataforma", entityName: "EmpatIA", kind: "admin" };
 
-/** Con el token arma la sesión: /mi-entidad da entidad y convenio; control y admin no tienen entidad (403). */
+/** Con el token arma la sesión: /mi-entidad da entidad y convenio; admin no tiene entidad (403). */
 async function buildSession(grant: PasswordGrant, hint?: DemoRole): Promise<EntitySession> {
   const base = { email: grant.email, token: grant.accessToken };
-  const other = hint === "control" || hint === "admin" ? hint : null;
-  if (!other) {
+  if (hint !== "admin") {
     try {
       const me = await apiFetch<ApiMyEntity>("/mi-entidad", { token: grant.accessToken });
       return {
@@ -73,8 +70,7 @@ async function buildSession(grant: PasswordGrant, hint?: DemoRole): Promise<Enti
       if (!(error instanceof ApiError && error.status === 403)) throw error;
     }
   }
-  const kind = other ?? (grant.email.startsWith("admin") ? "admin" : "control");
-  return { ...base, ...OTHER_KINDS[kind] };
+  return { ...base, ...ADMIN_SESSION };
 }
 
 function attention(s: {

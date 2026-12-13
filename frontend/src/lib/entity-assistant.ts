@@ -26,7 +26,7 @@ export type AssistantIntent =
 export const FAQ: { q: string; a: string }[] = [
   { q: "¿Cómo reviso una solicitud?", a: "Pídeme «revisa la SOL-2026-000098» o abre «Solicitudes por revisar». Te muestro la ficha aquí, marcas la lista de verificación y eliges Aprobar, Pedir más información o Rechazar. Nada se guarda hasta que tocas «Confirmar»." },
   { q: "¿Qué hago con un duplicado?", a: "Pídeme «muéstrame los duplicados». Si la entrega nueva es un error, la cancelas desde aquí: no se registra y cuenta como duplicado evitado. Por privacidad no muestro quién hizo la entrega anterior." },
-  { q: "¿Cuánto tiempo tengo para una disputa?", a: "Tienes 5 días hábiles para responder un «No lo recibí». Si se vence, el caso aparece primero ante el ente de control. Pídeme «responder disputas» y la contestas desde aquí." },
+  { q: "¿Cuánto tiempo tengo para una disputa?", a: "Tienes 5 días hábiles para responder un «No lo recibí». Si se vence, el caso queda marcado como vencido. Pídeme «responder disputas» y la contestas desde aquí." },
   { q: "¿Cómo cargo muchas entregas?", a: "Pídeme «cargar archivo»: eliges el CSV (o el de ejemplo), te muestro filas listas, errores y posibles duplicados, y confirmas la carga con un botón." },
 ];
 
@@ -125,6 +125,6 @@ export function parseIntent(text: string, current: CaseRef | null = null): Assis
 }
 
 /** Qué acciones permite cada tipo de cuenta. Solo los operadores de una entidad deciden casos. */
-export function canAct(kind: "entidad" | "control" | "admin"): boolean {
+export function canAct(kind: "entidad" | "admin"): boolean {
   return kind === "entidad";
 }
