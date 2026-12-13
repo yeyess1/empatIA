@@ -33,6 +33,10 @@ export interface RegistrationDraft {
   comuna: string;
   losses: Loss[];
   estimatedLoss?: LossRange;
+  /** Apoyo que pide al registrarse: el registro también envía la solicitud. */
+  supportType?: SupportType;
+  /** Comentarios u observaciones: viajan como relato de la solicitud. */
+  notes: string;
   fromChat: string[];
 }
 
@@ -47,6 +51,7 @@ export const EMPTY_REGISTRATION_DRAFT: RegistrationDraft = {
   address: "",
   comuna: "",
   losses: [],
+  notes: "",
   fromChat: [],
 };
 

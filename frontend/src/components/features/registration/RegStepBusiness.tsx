@@ -1,11 +1,11 @@
 import { Choice } from "@/components/ui/Choice";
 import { describedBy, Field, Input } from "@/components/ui/Field";
-import { MODALITY_OPTIONS, TRADE_OPTIONS } from "@/lib/catalogs";
+import { MODALITY_OPTIONS } from "@/lib/catalogs";
 import type { RegistrationDraft } from "@/lib/drafts";
 import { FromChat } from "../request/FromChat";
 import { FieldError, type StepProps } from "./shared";
 
-/** Paso 2 · Tu negocio. Informal: oficio y modalidad. Formal: NIT o RUT, matrícula y dirección. */
+/** Paso 2 · Tu negocio. Informal: modalidad. Formal: NIT o RUT, matrícula y dirección. */
 export function RegStepBusiness({ draft, onChange, errors }: StepProps) {
   const chat = (field: string) => <FromChat show={draft.fromChat.includes(field)} />;
   const text = (id: string, field: keyof RegistrationDraft, label: string, hint?: string, error?: string) => (
@@ -35,15 +35,6 @@ export function RegStepBusiness({ draft, onChange, errors }: StepProps) {
 
       {draft.formal === false && (
         <>
-          <fieldset>
-            <legend className="mb-2 text-lg font-semibold">¿Qué vendes?{chat("trade")}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {TRADE_OPTIONS.map((o) => (
-                <Choice key={o.value} type="radio" name="oficio" checked={draft.trade === o.value} onChange={() => onChange({ trade: o.value })} title={o.label} />
-              ))}
-            </div>
-            <FieldError id="trade" error={errors.trade} />
-          </fieldset>
           <fieldset>
             <legend className="mb-2 text-lg font-semibold">¿Cómo trabajas?{chat("modality")}</legend>
             <div className="flex flex-col gap-2">

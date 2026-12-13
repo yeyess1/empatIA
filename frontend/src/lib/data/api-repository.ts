@@ -137,7 +137,9 @@ export const apiRepository: Repository = {
         },
         business: {
           formality: input.formal ? "formal" : "informal",
+          // El formulario ya no pregunta el oficio: va «otro» con el nombre del negocio como descripción.
           trade: TRADE_TO_API[input.trade ?? "otro"],
+          trade_other: input.trade && input.trade !== "otro" ? null : input.businessName.slice(0, 80) || "Sin especificar",
           modality: input.modality ? MODALITY_TO_API[input.modality] : null,
           nit: input.nit ?? null,
           mercantile_registration: input.registryNumber ?? null,

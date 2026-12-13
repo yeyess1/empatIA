@@ -29,6 +29,7 @@ export function RegistrationWizard() {
   const [errors, setErrors] = useState<RegErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [problem, setProblem] = useState<string | null>(null);
+  const [registered, setRegistered] = useState<{ folio: string; token: string } | null>(null);
 
   useEffect(() => saveRegistrationDraft(draft), [draft]);
 
@@ -53,30 +54,48 @@ export function RegistrationWizard() {
     if (draft.step < TOTAL) return goTo(draft.step + 1);
 
     const verified = validateIdentity(identity).identity;
-    if (!verified || draft.formal === null || !draft.city || !draft.estimatedLoss) return goTo(1);
+    if (!verified || draft.formal === null || !draft.city || !draft.estimatedLoss || !draft.supportType) return goTo(1);
     setStatus("sending");
+    const origin = draft.fromChat.length ? "chat" : "formulario";
+    const phone = draft.phone.replace(/\D/g, "");
     try {
       const { repo } = await import("@/lib/data");
-      const { certificate, session } = await repo.register({
-        identity: verified,
-        fullName: draft.fullName.trim(),
-        phone: draft.phone.replace(/\D/g, ""),
-        formal: draft.formal,
-        businessName: draft.businessName.trim(),
-        trade: draft.formal ? undefined : draft.trade,
-        modality: draft.formal ? undefined : draft.modality,
-        nit: draft.formal ? draft.nit.replace(/[.\s]/g, "") : undefined,
-        registryNumber: draft.registryNumber || undefined,
-        address: draft.address || undefined,
-        city: draft.city,
-        comuna: draft.comuna,
+      // 1) Registro (una sola vez: si la solicitud falló, al reintentar no se registra de nuevo).
+      let done = registered;
+      if (!done) {
+        const { certificate, session } = await repo.register({
+          identity: verified,
+          fullName: draft.fullName.trim(),
+          phone,
+          formal: draft.formal,
+          businessName: draft.businessName.trim(),
+          modality: draft.formal ? undefined : draft.modality,
+          nit: draft.formal ? draft.nit.replace(/[.\s]/g, "") : undefined,
+          registryNumber: draft.registryNumber || undefined,
+          address: draft.address || undefined,
+          city: draft.city,
+          comuna: draft.comuna,
+          losses: draft.losses,
+          estimatedLoss: draft.estimatedLoss,
+          origin,
+        });
+        saveCitizenSession(session);
+        done = { folio: certificate.folio, token: session.token };
+        setRegistered(done);
+      }
+      // 2) Solicitud del apoyo con las observaciones como relato.
+      const request = await repo.submitRequest({
+        token: done.token,
+        businessFolio: done.folio,
         losses: draft.losses,
-        estimatedLoss: draft.estimatedLoss,
-        origin: draft.fromChat.length ? "chat" : "formulario",
+        supportType: draft.supportType,
+        story: draft.notes.trim(),
+        phone,
+        consent: true,
+        origin,
       });
-      saveCitizenSession(session);
       saveRegistrationDraft(null);
-      router.push(`/constancia/${certificate.folio}`);
+      router.push(`/constancia/${request.folio}`);
     } catch (error) {
       // Los mensajes de la API ya vienen en español (p. ej. «Ya tienes una solicitud abierta…»).
       setProblem(error instanceof ApiError && error.status >= 400 && error.status < 500 ? error.message : null);
@@ -92,8 +111,8 @@ export function RegistrationWizard() {
           Atrás
         </Button>
       )}
-      <h1 className="mt-1 font-serif text-2xl font-semibold">Registro de tu negocio</h1>
-      <p className="mt-1 text-muted">Una sola vez. Luego puedes pedir apoyos cuando quieras.</p>
+      <h1 className="mt-1 font-serif text-2xl font-semibold">Registro y solicitud de apoyo</h1>
+      <p className="mt-1 text-muted">Registras tu negocio y pides tu apoyo en el mismo formulario.</p>
       <div className="mt-3">
         <Steps current={draft.step} total={TOTAL} title={REG_TITLES[draft.step - 1]} />
       </div>
@@ -104,16 +123,21 @@ export function RegistrationWizard() {
         {draft.step === 4 && <RegStepLoss {...stepProps} />}
         {draft.step === 5 && <RegStepConsent draft={draft} consent={consent} onConsent={(v) => { setConsent(v); setErrors({}); }} errors={errors} />}
       </div>
-      {status === "error" && <p role="alert" className="mt-4 font-semibold text-danger">{problem ?? "No pudimos registrarte. Tu borrador sigue guardado: intenta de nuevo."}</p>}
+      {status === "error" && (
+        <p role="alert" className="mt-4 font-semibold text-danger">
+          {registered && <>Tu negocio quedó registrado con el código <span className="tabular">{registered.folio}</span>, pero no pudimos enviar la solicitud. </>}
+          {problem ?? (registered ? "Intenta de nuevo." : "No pudimos registrarte. Tu borrador sigue guardado: intenta de nuevo.")}
+        </p>
+      )}
       <Button
         className="mt-6"
         block
         onClick={next}
         pending={status === "sending"}
-        pendingLabel="Registrando…"
+        pendingLabel="Enviando…"
         icon={draft.step === TOTAL ? <Store aria-hidden className="size-5" /> : <ArrowRight aria-hidden className="size-5" />}
       >
-        {draft.step === TOTAL ? "Registrarme" : "Siguiente"}
+        {draft.step === TOTAL ? (registered ? "Enviar la solicitud" : "Registrarme y enviar") : "Siguiente"}
       </Button>
     </div>
   );

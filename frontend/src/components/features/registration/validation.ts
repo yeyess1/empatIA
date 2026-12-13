@@ -4,13 +4,13 @@ import { validateIdentity, type IdentityValue } from "../citizen/IdentityFields"
 export type RegErrors = Partial<
   Record<
     | "number" | "holderNumber" | "date" | "fullName" | "phone"
-    | "formal" | "businessName" | "trade" | "modality" | "nit"
-    | "city" | "comuna" | "losses" | "estimatedLoss" | "consent",
+    | "formal" | "businessName" | "modality" | "nit"
+    | "city" | "comuna" | "losses" | "estimatedLoss" | "supportType" | "notes" | "consent",
     string
   >
 >;
 
-export const REG_TITLES = ["Quién eres", "Tu negocio", "Dónde trabajas", "Qué te pasó", "Autorización"];
+export const REG_TITLES = ["Quién eres", "Tu negocio", "Dónde trabajas", "Qué te pasó y qué necesitas", "Autorización"];
 
 export function validateRegistrationStep(
   step: number,
@@ -27,7 +27,6 @@ export function validateRegistrationStep(
   if (step === 2) {
     if (draft.formal === null) e.formal = "Elige si tu negocio es formal o informal.";
     if (draft.businessName.trim().length < 3) e.businessName = "Ponle un nombre corto a tu negocio.";
-    if (draft.formal === false && !draft.trade) e.trade = "Elige qué vendes.";
     if (draft.formal === false && !draft.modality) e.modality = "Elige cómo trabajas.";
     if (draft.formal === true && !/^\d{6,10}(-?\d)?$/.test(draft.nit.replace(/[.\s]/g, ""))) e.nit = "Escribe el NIT o RUT, solo números.";
   }
@@ -38,6 +37,8 @@ export function validateRegistrationStep(
   if (step === 4) {
     if (draft.losses.length === 0) e.losses = "Marca al menos una cosa.";
     if (!draft.estimatedLoss) e.estimatedLoss = "Elige un rango aproximado.";
+    if (!draft.supportType) e.supportType = "Elige el apoyo que necesitas.";
+    if (draft.notes.trim().length < 10) e.notes = "Cuéntanos un poco más (al menos 10 letras).";
   }
   if (step === 5 && !consent) e.consent = "Para registrarte, marca la autorización.";
   return e;
