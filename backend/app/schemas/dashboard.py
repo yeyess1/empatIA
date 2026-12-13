@@ -30,12 +30,17 @@ class DashboardFilters(BaseModel):
     entidad_name: str | None = None
     tipo: str | None = Field(None, examples=["working_capital"])
     tipo_label: str | None = Field(None, examples=["Capital de trabajo"])
+    comuna: uuid.UUID | None = Field(None, description="Id de la comuna aplicada")
+    comuna_name: str | None = Field(None, examples=["Centro"])
 
 
 class FilterOptions(BaseModel):
     municipalities: list[OptionOut]
-    entities: list[OptionOut]
+    entities: list[OptionOut] = Field(
+        description="Solo las entidades que operan en el municipio o comuna elegidos (entregas o programas allí)")
     support_types: list[OptionOut]
+    comunas: list[OptionOut] = Field(
+        default_factory=list, description="Comunas del municipio elegido; vacío si no se eligió municipio")
 
 
 class Indicators(BaseModel):

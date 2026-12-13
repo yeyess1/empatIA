@@ -4,8 +4,13 @@ Reglas de protección:
 - Solo se agregan entregas con `status <> 'cancelled'`.
 - Todo conteo de personas < K (incluido 0) tras los filtros se devuelve suprimido («<10»), y el monto
   del mismo grupo también. Nunca se devuelve una persona, un documento ni un barrio.
+
+Filtro de comuna: acota indicadores, barras, programas, registrados y duplicados. La tabla y el mapa por
+comuna siguen mostrando toda la ciudad (contexto), y el front resalta la comuna elegida.
+Entidades del filtro: solo las que operan en el alcance geográfico (entregas allí o un programa que lo cubre).
 """
 
+import re
 import uuid
 from dataclasses import dataclass
 from types import SimpleNamespace
@@ -14,7 +19,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.models import Entity, Municipality
+from app.models import Comuna, Entity, Municipality
 from app.schemas.dashboard import (
     ComunaFeature, ComunaFeatureCollection, ComunaFeatureProperties, ComunaRow, DashboardFilters, DashboardOut,
     FilterOptions, GroupBar, Indicators, Metric, OptionOut, ProgramBudget,
@@ -44,13 +49,17 @@ class Scope:
     municipality: Municipality | None
     entity: Entity | None
     support_type: str | None
+    comuna: Comuna | None = None
 
-    def delivery_where(self, alias: str = "d") -> tuple[str, dict[str, Any]]:
+    def delivery_where(self, alias: str = "d", *, with_comuna: bool = True) -> tuple[str, dict[str, Any]]:
         clauses = [f"{alias}.status <> 'cancelled'"]
         params: dict[str, Any] = {}
         if self.municipality is not None:
             clauses.append(f"{alias}.municipality_code = :muni")
             params["muni"] = self.municipality.divipola_code
+        if with_comuna and self.comuna is not None:
+            clauses.append(f"{alias}.comuna_id = :comuna")
+            params["comuna"] = self.comuna.id
         if self.entity is not None:
             clauses.append(f"{alias}.entity_id = :ent")
             params["ent"] = self.entity.id
@@ -96,12 +105,24 @@ def count_metric(n: int) -> Metric:
 # --- Filtros -----------------------------------------------------------------------------------
 
 
-def resolve_scope(db: Session, *, municipio: str | None, entidad: uuid.UUID | None, tipo: str | None) -> Scope:
+def resolve_scope(
+    db: Session, *, municipio: str | None, entidad: uuid.UUID | None, tipo: str | None,
+    comuna: uuid.UUID | None = None,
+) -> Scope:
     muni = None
     if municipio:
         muni = resolve_municipality(db, municipio)
         if muni is None:
             raise DashboardError(404, "Ese municipio no está en EmpatIA. Elige Pereira, Manizales o Cali.")
+    comuna_row = None
+    if comuna is not None:
+        comuna_row = db.get(Comuna, comuna)
+        if comuna_row is None:
+            raise DashboardError(404, "Esa comuna no está en EmpatIA.")
+        if muni is None:
+            muni = db.get(Municipality, comuna_row.municipality_code)
+        elif comuna_row.municipality_code != muni.divipola_code:
+            raise DashboardError(422, f"La comuna {comuna_row.name} no pertenece a {muni.name}.")
     entity = None
     if entidad is not None:
         entity = db.get(Entity, entidad)
@@ -109,24 +130,49 @@ def resolve_scope(db: Session, *, municipio: str | None, entidad: uuid.UUID | No
             raise DashboardError(404, "Esa entidad no entrega apoyos en EmpatIA.")
     if tipo and tipo not in SUPPORT_TYPE_LABELS:
         raise DashboardError(422, "Ese tipo de apoyo no existe. Usa uno de: " + ", ".join(SUPPORT_TYPE_LABELS) + ".")
-    return Scope(municipality=muni, entity=entity, support_type=tipo or None)
+    return Scope(municipality=muni, entity=entity, support_type=tipo or None, comuna=comuna_row)
 
 
 _MUNIS_SQL = "SELECT divipola_code AS code, name FROM municipality ORDER BY name"
-_ENTITIES_SQL = """
-    SELECT e.id, e.name,
-           e.kind IN ('public', 'foundation', 'company')
-           AND (EXISTS (SELECT 1 FROM delivery d WHERE d.entity_id = e.id)
-                OR EXISTS (SELECT 1 FROM program p WHERE p.entity_id = e.id)) AS selectable
-    FROM entity e ORDER BY e.name
-"""
 
 
-def _options(munis: list[Any], entities: list[Any]) -> FilterOptions:
+def _entities_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
+    """Entidades que operan en el alcance geográfico: con entregas allí o con un programa que lo cubre.
+
+    Así, al elegir Cali no aparece la Alcaldía de Pereira (no entrega ni tiene programas en Cali).
+    """
+    d_clauses = ["d.entity_id = e.id", "d.status <> 'cancelled'"]
+    p_clauses = ["p.entity_id = e.id"]
+    params: dict[str, Any] = {}
+    if scope.municipality is not None:
+        d_clauses.append("d.municipality_code = :muni")
+        p_clauses.append(":muni = ANY(p.municipalities)")
+        params["muni"] = scope.municipality.divipola_code
+    if scope.comuna is not None:
+        d_clauses.append("d.comuna_id = :comuna")
+        p_clauses.append("(p.comuna_ids IS NULL OR :comuna = ANY(p.comuna_ids))")
+        params["comuna"] = scope.comuna.id
+    return f"""
+        SELECT e.id, e.name,
+               e.kind IN ('public', 'foundation', 'company')
+               AND (EXISTS (SELECT 1 FROM delivery d WHERE {' AND '.join(d_clauses)})
+                    OR EXISTS (SELECT 1 FROM program p WHERE {' AND '.join(p_clauses)})) AS selectable
+        FROM entity e ORDER BY e.name
+    """, params
+
+
+def _natural(name: str) -> list[Any]:
+    """«Comuna 2» antes que «Comuna 10»."""
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", name)]
+
+
+def _options(munis: list[Any], entities: list[Any], comunas: list[Any], scope: Scope) -> FilterOptions:
     return FilterOptions(
         municipalities=[OptionOut(value=m.code, label=m.name) for m in munis],
         entities=[OptionOut(value=str(e.id), label=e.name) for e in entities if e.selectable],
         support_types=[OptionOut(value=k, label=v) for k, v in SUPPORT_TYPE_LABELS.items()],
+        comunas=[OptionOut(value=str(c.id), label=c.name) for c in sorted(comunas, key=lambda c: _natural(c.name))]
+        if scope.municipality is not None else [],
     )
 
 
@@ -149,9 +195,12 @@ def _delivery_groups_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
 def _registered_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
     """Filas: total (g=1) y por formalidad, con registrados y sin apoyo."""
     where, params = scope.delivery_where()
-    pu_where = "TRUE"
+    pu_clauses = ["TRUE"]
     if scope.municipality is not None:
-        pu_where = "pu.municipality_code = :muni"
+        pu_clauses.append("pu.municipality_code = :muni")
+    if scope.comuna is not None:
+        pu_clauses.append("pu.comuna_id = :comuna")
+    pu_where = " AND ".join(pu_clauses)
     return f"""
         WITH supported AS (SELECT DISTINCT d.person_key FROM delivery d WHERE {where})
         SELECT GROUPING(pu.formality) AS g, pu.formality,
@@ -170,6 +219,9 @@ def _duplicates_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
     if scope.municipality is not None:
         clauses.append("p.municipality_code = :muni")
         params["muni"] = scope.municipality.divipola_code
+    if scope.comuna is not None:
+        clauses.append("p.comuna_id = :comuna")
+        params["comuna"] = scope.comuna.id
     if scope.entity is not None:
         clauses.append("a.entity_id = :ent")
         params["ent"] = scope.entity.id
@@ -188,6 +240,10 @@ def _programs_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
     if scope.municipality is not None:
         clauses.append(":muni = ANY(p.municipalities)")
         params["muni"] = scope.municipality.divipola_code
+    if scope.comuna is not None:
+        # comuna_ids NULL = el programa cubre todo el municipio.
+        clauses.append("(p.comuna_ids IS NULL OR :comuna = ANY(p.comuna_ids))")
+        params["comuna"] = scope.comuna.id
     if scope.entity is not None:
         clauses.append("p.entity_id = :ent")
         params["ent"] = scope.entity.id
@@ -201,8 +257,11 @@ def _programs_sql(scope: Scope) -> tuple[str, dict[str, Any]]:
 
 
 def _comuna_stats_sql(scope: Scope, *, with_geometry: bool = False) -> tuple[str, dict[str, Any]]:
-    """Una fila por comuna del alcance: personas apoyadas, monto, registrados y brecha (sin supresión aún)."""
-    where, params = scope.delivery_where()
+    """Una fila por comuna del alcance: personas apoyadas, monto, registrados y brecha (sin supresión aún).
+
+    Ignora el filtro de comuna a propósito: la tabla y el mapa muestran toda la ciudad como contexto.
+    """
+    where, params = scope.delivery_where(with_comuna=False)
     pu_where = "TRUE"
     comuna_where = "TRUE"
     if scope.municipality is not None:
@@ -265,11 +324,21 @@ def _filters_out(scope: Scope) -> DashboardFilters:
         entidad_name=scope.entity.name if scope.entity else None,
         tipo=scope.support_type,
         tipo_label=label(SUPPORT_TYPE_LABELS, scope.support_type) if scope.support_type else None,
+        comuna=scope.comuna.id if scope.comuna else None,
+        comuna_name=scope.comuna.name if scope.comuna else None,
     )
 
 
 def _summary(scope: Scope, people: int, amount: int, gap: int) -> str:
-    where = f"En {scope.municipality.name}" if scope.municipality else "En Pereira, Manizales y Cali"
+    if scope.comuna is not None and scope.municipality is not None:
+        # «En la Comuna 3 de Cali» o «En la comuna Centro de Pereira».
+        name = scope.comuna.name
+        where = f"En la {name}" if name.lower().startswith("comuna") else f"En la comuna {name}"
+        where += f" de {scope.municipality.name}"
+    elif scope.municipality is not None:
+        where = f"En {scope.municipality.name}"
+    else:
+        where = "En Pereira, Manizales y Cali"
     extra = [x for x in (scope.entity.name if scope.entity else None,
                          label(SUPPORT_TYPE_LABELS, scope.support_type) if scope.support_type else None) if x]
     qualifier = f" ({' · '.join(extra)})" if extra else ""
@@ -290,7 +359,7 @@ def dashboard(db: Session, scope: Scope) -> DashboardOut:
         "programs": _programs_sql(scope),
         "comunas": _comuna_stats_sql(scope),
         "munis": (_MUNIS_SQL, {}),
-        "entities": (_ENTITIES_SQL, {}),
+        "entities": _entities_sql(scope),
     }, scalars=("duplicates",))
     groups = data["groups"]
     total = next((g for g in groups if g.g_type and g.g_ent and g.g_prog), None)
@@ -333,7 +402,7 @@ def dashboard(db: Session, scope: Scope) -> DashboardOut:
     return DashboardOut(
         summary=_summary(scope, people, amount, gap_total),
         filters=_filters_out(scope),
-        options=_options(data["munis"], data["entities"]),
+        options=_options(data["munis"], data["entities"], data["comunas"], scope),
         indicators=Indicators(
             people_supported=people_metric(people),
             money_delivered_cop=amount_metric(amount, people),
