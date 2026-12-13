@@ -8,7 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import type { Dashboard, DashboardFilters, DashboardOption } from "@/types/dashboard";
 import { ComunaSection, preloadMap } from "./ComunaSection";
 import { DashboardBody } from "./DashboardBody";
-import { MEASURES, type Measure } from "./measure";
+import type { Measure } from "./measure";
 import { OpenData } from "./OpenData";
 
 type Load = { status: "loading" } | { status: "error" } | { status: "ready"; data: Dashboard; key: string };
@@ -128,7 +128,7 @@ export function DashboardView() {
       {/* Versión liviana: el resumen en texto va antes que cualquier gráfico. */}
       <p className="max-w-4xl font-serif text-xl leading-snug sm:text-2xl" aria-live="polite">{data.summary}</p>
 
-      <div className="grid items-end gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+      <div className="grid items-end gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
         <Filter id="f-municipio" label="Ciudad" value={filters.municipio} options={data.options.municipalities} all="Las tres ciudades" onChange={changeCity} />
         <Filter
           id="f-comuna"
@@ -141,9 +141,8 @@ export function DashboardView() {
         />
         <Filter id="f-entidad" label="Entidad" value={filters.entidad} options={data.options.entities} all="Todas las entidades" onChange={(v) => change({ entidad: v })} />
         <Filter id="f-tipo" label="Tipo de apoyo" value={filters.tipo} options={data.options.supportTypes} all="Todos los apoyos" onChange={(v) => change({ tipo: v })} />
-        <MeasureToggle value={measure} onChange={setMeasure} />
         {notice && (
-          <p role="status" className="flex items-start gap-2 rounded-lg bg-viz-track px-3 py-2 text-sm sm:col-span-2 lg:col-span-5">
+          <p role="status" className="flex items-start gap-2 rounded-lg bg-viz-track px-3 py-2 text-sm sm:col-span-2 lg:col-span-4">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
             {notice}
           </p>
@@ -151,7 +150,7 @@ export function DashboardView() {
         {filtered && (
           <Button
             variant="quiet"
-            className="justify-self-start sm:col-span-2 lg:col-span-5"
+            className="justify-self-start sm:col-span-2 lg:col-span-4"
             onClick={() => change({ municipio: DEFAULT_FILTERS.municipio, comuna: undefined, entidad: undefined, tipo: undefined })}
             icon={<X aria-hidden className="size-5" />}
           >
@@ -161,11 +160,12 @@ export function DashboardView() {
       </div>
 
       <div className={`flex flex-col gap-6 transition-opacity ${refreshing ? "opacity-60" : ""}`} aria-busy={refreshing}>
-        <DashboardBody data={data} measure={measure}>
+        <DashboardBody data={data}>
           <ComunaSection
             comunas={data.comunas}
             filters={filters}
             measure={measure}
+            onMeasureChange={setMeasure}
             cities={data.options.municipalities}
             onSelectCity={changeCity}
             onSelectComuna={(comuna) => change({ comuna })}
@@ -206,27 +206,5 @@ function Filter({ id, label, value, options, all, disabled, onChange }: FilterPr
         ))}
       </Select>
     </Field>
-  );
-}
-
-/** «Ver cifras en»: personas o dinero. Cambia el color del mapa y el largo de las barras. */
-function MeasureToggle({ value, onChange }: { value: Measure; onChange: (m: Measure) => void }) {
-  return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 font-semibold">Ver cifras en</legend>
-      <div className="inline-flex gap-1 rounded-lg border border-field bg-surface p-0.5">
-        {(Object.keys(MEASURES) as Measure[]).map((m) => (
-          <label
-            key={m}
-            className={`inline-flex min-h-touch cursor-pointer items-center rounded-md px-4 font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-primary ${
-              value === m ? "bg-primary text-white" : "text-primary hover:bg-divider"
-            }`}
-          >
-            <input type="radio" name="medida" value={m} checked={value === m} onChange={() => onChange(m)} className="sr-only" />
-            {MEASURES[m].option}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

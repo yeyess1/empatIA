@@ -6,6 +6,7 @@ import { Map as MapIcon, Table2 } from "lucide-react";
 import { Notice } from "@/components/ui/Notice";
 import type { ComunaRow, DashboardFilters, DashboardOption, Metric } from "@/types/dashboard";
 import { MEASURES, type Measure } from "./measure";
+import { MeasureToggle } from "./MeasureToggle";
 import { colombiaDepartments, comunaShapes } from "./static-geo";
 
 // El mapa (código y polígonos) se descarga solo cuando alguien abre la pestaña «Mapa».
@@ -36,13 +37,14 @@ interface Props {
   comunas: ComunaRow[];
   filters: DashboardFilters;
   measure: Measure;
+  onMeasureChange: (m: Measure) => void;
   cities: DashboardOption[];
   onSelectCity: (code: string | undefined) => void;
   onSelectComuna: (id: string | undefined) => void;
 }
 
-/** «Dónde llegan los apoyos»: mapa coroplético por comuna y su tabla equivalente. */
-export function ComunaSection({ comunas, filters, measure, cities, onSelectCity, onSelectComuna }: Props) {
+/** «Dónde llegan los apoyos»: mapa coroplético por comuna y su tabla equivalente, con el selector personas/dinero al lado. */
+export function ComunaSection({ comunas, filters, measure, onMeasureChange, cities, onSelectCity, onSelectComuna }: Props) {
   const [view, setView] = useState<View>(() => (mapFirst() ? "mapa" : "tabla"));
 
   return (
@@ -54,13 +56,16 @@ export function ComunaSection({ comunas, filters, measure, cities, onSelectCity,
             {MEASURES[measure].label} por comuna · toca una comuna para filtrar
           </p>
         </div>
-        <div role="tablist" aria-label="Ver por comuna como" className="inline-flex rounded-lg border border-border bg-background p-1">
-          <Tab id="mapa" current={view} onSelect={setView} icon={<MapIcon aria-hidden className="size-5" />}>
-            Mapa
-          </Tab>
-          <Tab id="tabla" current={view} onSelect={setView} icon={<Table2 aria-hidden className="size-5" />}>
-            Tabla
-          </Tab>
+        <div className="flex flex-wrap items-end gap-3">
+          <MeasureToggle value={measure} onChange={onMeasureChange} />
+          <div role="tablist" aria-label="Ver por comuna como" className="inline-flex rounded-lg border border-border bg-background p-1">
+            <Tab id="mapa" current={view} onSelect={setView} icon={<MapIcon aria-hidden className="size-5" />}>
+              Mapa
+            </Tab>
+            <Tab id="tabla" current={view} onSelect={setView} icon={<Table2 aria-hidden className="size-5" />}>
+              Tabla
+            </Tab>
+          </div>
         </div>
       </div>
 

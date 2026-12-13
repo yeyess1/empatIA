@@ -7,13 +7,15 @@ import { compactMoney, MEASURES, type Measure } from "./measure";
 
 /** Indicadores, barras por tipo y entidad, presupuesto por programa y comerciantes registrados. */
 /** `children` va justo después de los indicadores (la sección por comuna, con el mapa). */
-export function DashboardBody({ data, measure, children }: { data: Dashboard; measure: Measure; children?: ReactNode }) {
+/** El selector personas/dinero vive junto al mapa y solo lo afecta a él: barras y torta van siempre en personas. */
+export function DashboardBody({ data, children }: { data: Dashboard; children?: ReactNode }) {
   const i = data.indicators;
+  const measure: Measure = "people";
   return (
     <>
       <section aria-labelledby="t-indicadores" className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <h2 id="t-indicadores" className="sr-only">Indicadores principales</h2>
-        <Hero metric={i.peopleSupported} money={i.moneyDelivered} />
+        <Hero metric={i.peopleSupported} />
         <dl className="grid grid-cols-2 gap-4">
           <Tile icon={<Banknote aria-hidden className="size-5" />} label="Dinero entregado" metric={i.moneyDelivered} />
           <Tile icon={<Users aria-hidden className="size-5" />} label="Registrados aún sin apoyo" metric={i.registeredWithoutSupport} />
@@ -50,15 +52,12 @@ function Card({ labelledBy, children, className = "" }: { labelledBy: string; ch
   );
 }
 
-/** La cifra con la que abre el tablero (una sola por vista). */
-function Hero({ metric, money }: { metric: Metric; money: Metric }) {
+/** La cifra con la que abre el tablero (una sola por vista). El dinero va en su propia tarjeta, no se repite aquí. */
+function Hero({ metric }: { metric: Metric }) {
   return (
     <div className="flex flex-col justify-center rounded-2xl bg-primary p-6 text-white sm:p-8">
       <p className="text-sm font-semibold uppercase tracking-wide text-white/80">Personas apoyadas</p>
       <p className="mt-1 text-6xl font-semibold leading-none sm:text-7xl">{metric.display}</p>
-      <p className="mt-3 text-lg text-white/90">
-        {money.suppressed ? "Monto protegido: menos de 10 personas" : `con ${money.display} entregados`}
-      </p>
     </div>
   );
 }
